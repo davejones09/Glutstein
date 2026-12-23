@@ -2417,7 +2417,7 @@ function seasonDaysLeft(){ const end=SEASON_START+(seasonIdx()+1)*SEASON_DAYS*86
 
 /* ====== Musik und Töne ====== */
 /* Musik: pro Bereich mehrere Stücke. Beim Betreten wird zufällig eins gewählt, danach wechseln sie sich ab. */
-const POOLS={prolog:['prolog'],menue:['menue-2','menue'],karte:['karte','karte-2'],kampf:['kampf','kampf-2'],endgegner:['endgegner','endgegner-2'],arena:['arena','arena-2']}, LOOPS=[].concat(...Object.values(POOLS)), JINGLES=['sieg','niederlage','truhe','aufstieg'];
+const POOLS={prolog:['prolog'],menue:['menue-2','menue'],karte:['karte','karte-2'],kampf:['kampf','kampf-2'],endgegner:['endgegner','endgegner-2'],arena:['arena','arena-2'],xmas:['weihnacht'],xmaskampf:['weihnacht-kampf']}, LOOPS=[].concat(...Object.values(POOLS)), JINGLES=['sieg','niederlage','truhe','aufstieg'];
 let AC=null, mOut=null, sOut=null, aOut=null, vOut=null, mDuck=null, AU={}, curLoop=null, curCat=null, wantLoop='karte', duckT=0, menuFirst=true;
 function audioInit(){
   if(AC) return true;
@@ -2454,7 +2454,9 @@ function jingle(n,keepDuck){
   if(!AC||!AU[n]) return; const j=AU[n]; try{ j.a.currentTime=0; }catch(e){} j.g.gain.value=1; j.a.play().catch(()=>{});
   if(curLoop&&!keepDuck){ const g=AU[curLoop].g; fade(g,.25,.2); clearTimeout(duckT); duckT=setTimeout(()=>{ if(curLoop) fade(AU[curLoop].g,1,.8); },(j.a.duration||4)*1000); }
 }
-function tabMusic(){ return menuOn?'menue':tab==='arena'?'arena':tab==='map'||tab==='event'||tab==='turm'?'karte':'menue'; }
+/* Weihnachtsmusik nur im Weihnachts-Event und am 24.12. im Menü. */
+function xmasOn(){ return (S.ev&&S.ev.set==='weihnacht'&&S.ev.day===dayKey())||isXmas(); }
+function tabMusic(){ if(xmasOn()&&(menuOn||tab==='event')) return 'xmas'; return menuOn?'menue':tab==='arena'?'arena':tab==='map'||tab==='event'||tab==='turm'?'karte':'menue'; }
 function tone(f,d,type,vol,when,slide){
   const t=AC.currentTime+(when||0), o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
   if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);
@@ -3427,7 +3429,7 @@ function startBattle(c){
   if(c.mode==='kampagne'&&!c.stage.boss&&!(STAGE_COND[c.stage.id]||[]).length&&AREA_HAZ[c.stage.area]&&Math.random()<HAZ_CHANCE){ const L=AREA_HAZ[c.stage.area]; c.haz=L[Math.floor(Math.random()*L.length)]; applyHaz(B,c.haz); }
   if(c.mode==='heraus'){ const R=c.rule; if(R.noHero){ B.p.hp=B.p.maxHp=Math.round(B.p.maxHp*.3); } if(R.eShield) B.e.pile.concat(B.e.lanes).forEach(x=>{ if(x) x.k.schild=(x.k.schild||0)+1; }); if(R.decay) B.decay=R.decay; }
   $('#battle').hidden=false; $('#battle').dataset.haz=c.haz?HAZ[c.haz].e:''; if(FXC.cv) fxSize(); battleShell(); renderBattle(); if(c.haz) hazBanner(c.haz);
-  { const mc=((c.mode==='kampagne'||c.mode==='event')&&c.stage.boss)||(c.mode==='turm'&&c.fl===TURM_N)?'endgegner':'kampf'; music(mc,curCat!==mc); }
+  { const mc=c.mode==='event'&&S.ev&&S.ev.set==='weihnacht'?'xmaskampf':((c.mode==='kampagne'||c.mode==='event')&&c.stage.boss)||(c.mode==='turm'&&c.fl===TURM_N)?'endgegner':'kampf'; music(mc,curCat!==mc); }
   { const id=++battleId; if(c.haz) setTimeout(()=>{ if(battleId===id) runBattle(id); },2200); else runBattle(id); }
 }
 
