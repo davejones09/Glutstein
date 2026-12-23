@@ -668,14 +668,22 @@ img.pt.bi-pt{width:min(46vh,240px);height:min(46vh,240px);filter:drop-shadow(0 0
 
 /* Holokarten: Regenbogen, der mit Neigen oder Maus wandert */
 :root{--hx:50%;--hy:50%}
-.card .holo-l{position:absolute;inset:var(--iy,0) var(--ix,0);z-index:3;pointer-events:none;border-radius:2%;mix-blend-mode:screen;opacity:.9;
- background:linear-gradient(115deg,transparent 18%,rgba(255,70,120,.32) 28%,rgba(255,215,70,.32) 36%,rgba(70,255,140,.32) 44%,rgba(70,200,255,.32) 52%,rgba(170,80,255,.32) 60%,transparent 70%),
-  radial-gradient(circle at var(--hx) var(--hy),rgba(255,255,255,.28),transparent 40%),
-  repeating-linear-gradient(55deg,rgba(255,255,255,0) 0 6px,rgba(255,255,255,.05) 6px 7px);
- background-size:260% 260%,100% 100%,100% 100%;background-position:var(--hx) var(--hy),0 0,0 0;transition:background-position .15s linear}
+.card .holo-l{position:absolute;inset:var(--iy,0) var(--ix,0);z-index:0;pointer-events:none;border-radius:2%;overflow:hidden}
+.card .holo-l i{position:absolute;inset:0;display:block}
+/* feiner Regenbogenschleier, folgt dem Neigen */
+.card .holo-l .hv{mix-blend-mode:soft-light;opacity:.22;background:linear-gradient(125deg,#ff4d8a,#ffd84d,#5dff9a,#4dc8ff,#b05dff,#ff4d8a,#ffd84d);background-size:300% 300%;background-position:var(--hx) var(--hy);transition:background-position .2s linear}
+/* schmaler Schimmerstreifen, der von selbst über die Karte wandert */
+.card .holo-l .hs{inset:-20% -60%;mix-blend-mode:screen;opacity:1;background:linear-gradient(110deg,transparent 42%,rgba(255,90,150,.22) 45%,rgba(255,225,110,.28) 47%,rgba(120,255,170,.28) 49%,rgba(110,210,255,.28) 51%,rgba(190,120,255,.22) 53%,transparent 56%);
+ animation:holoSweep 4.2s ease-in-out infinite;animation-delay:var(--hd,0s);translate:calc((var(--hx) - 50%) * .25) 0}
+@keyframes holoSweep{0%{transform:translateX(-45%)}55%,100%{transform:translateX(45%)}}
+/* kleine Glitzerpunkte */
+.card .holo-l .hg{mix-blend-mode:screen;background:radial-gradient(circle at 22% 30%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 70% 18%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 60% 62%,rgba(255,255,255,.9) 0 1px,transparent 3px);opacity:0;animation:holoGlit 3.1s ease-in-out infinite;animation-delay:var(--hd,0s)}
+.card .holo-l .hg+.hg{background:radial-gradient(circle at 38% 48%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 82% 40%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 30% 75%,rgba(255,255,255,.9) 0 1px,transparent 3px);animation-duration:3.7s;animation-delay:calc(var(--hd,0s) - 1.6s)}
+@keyframes holoGlit{0%,60%,100%{opacity:0}70%{opacity:1}80%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.card .holo-l .hs,.card .holo-l .hg{animation:none}}
 .card.holo{box-shadow:0 0 0 2px var(--fr),0 0 12px rgba(160,200,255,.55),0 4px 10px rgba(0,0,0,.45)}
 .card.holo .nm::before{content:"🌈 ";font-size:.8em}
-#battle .card .holo-l{opacity:.5}
+#battle .card .holo-l{opacity:.6}
 body.holoflash::after{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;background:conic-gradient(from 0deg,#ff4d6d,#ffd84d,#5dff8a,#4dd2ff,#b04dff,#ff4d6d);mix-blend-mode:screen;animation:holofl 1.3s ease-out forwards}
 @keyframes holofl{0%{opacity:0}15%{opacity:.75}100%{opacity:0}}
 .lt.holo{background:linear-gradient(90deg,#ff6b8a,#ffd84d,#5dff8a,#4dd2ff,#b04dff);color:#1a1410}
