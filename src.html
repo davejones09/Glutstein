@@ -713,6 +713,19 @@ body.tremble{animation:tremble .35s}
 .art-img video{width:100%;height:100%;object-fit:contain}
 .animrev{display:flex;gap:20px;align-items:center}.animrev .big{position:relative;width:min(170px,42vh);flex:none;margin:8px 0}.animrev .skinband{top:-10px}
 .animhint{font-size:.85em}
+.hazban{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:60;max-width:min(520px,86vw);padding:10px 16px;border-radius:12px;background:rgba(20,14,10,.92);border:1px solid #e0a040;box-shadow:0 6px 24px #000a;display:flex;flex-direction:column;gap:3px;text-align:center;animation:hazIn .4s ease-out;cursor:pointer}
+.hazban b{color:#ffc860;font-size:1.05em}.hazban span{color:#f2e6d0}.hazban small{color:#bfae90}
+.hazban.out{opacity:0;transition:opacity .5s}
+@keyframes hazIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+#battle[data-haz]:not([data-haz=""])::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1}
+#battle[data-haz="feuer"]::after{background:radial-gradient(ellipse at 50% 120%,rgba(255,90,20,.22),transparent 60%);animation:hazPulse 3s ease-in-out infinite}
+#battle[data-haz="wasser"]::after{background:repeating-linear-gradient(100deg,rgba(170,210,255,.07) 0 1px,transparent 1px 22px);background-size:200px 200px;animation:hazRain .5s linear infinite}
+#battle[data-haz="erde"]::after{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(60,110,40,.28));animation:hazPulse 4s ease-in-out infinite}
+#battle[data-haz="schatten"]::after{background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(10,0,25,.55));animation:hazPulse 5s ease-in-out infinite}
+#battle[data-haz="licht"]::after{background:radial-gradient(ellipse at 50% 0%,rgba(255,250,220,.25),transparent 60%);animation:hazPulse 2.5s ease-in-out infinite}
+@keyframes hazPulse{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes hazRain{from{background-position:0 0}to{background-position:-40px 200px}}
+@media (prefers-reduced-motion:reduce){#battle::after{animation:none!important}}
 </style>
 </head>
 <body>
