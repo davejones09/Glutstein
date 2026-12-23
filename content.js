@@ -587,6 +587,7 @@ const LORE={
 };
 const ACH=[
  {id:'sieg1',t:'Erster Sieg',d:'Gewinne einen Kampf.',g:5,ok:()=>S.wins>=1},
+ {id:'anim1',t:'Es lebt!',d:'Lass ein animiertes Motiv erwachen.',g:15,ok:()=>Object.keys(S.animSeen||{}).length>=1},
  {id:'holo1',t:'Erste Holokarte',d:'Finde eine Holokarte in einer Truhe.',g:10,ok:()=>Object.keys(S.holo||{}).length>=1},
  {id:'holoset',t:'Regenbogensammler',d:'Finde alle 6 Karten eines Sets in Holo.',g:50,ok:()=>Object.keys(SETS).some(k=>{ const c=BASE.filter(x=>x.set===k); return c.length===6&&c.every(x=>(S.holo||{})[x.id]); })},
  {id:'evdone',t:'Eventbezwinger',d:'Schließe ein Event komplett ab.',g:15,ok:()=>(S.evDone||[]).length>=1},
