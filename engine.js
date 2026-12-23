@@ -43,7 +43,7 @@ const SETS={
   teehof:{n:'Bergamotts Hof',l:'VII',cat:'feuer',col:'#8a3a2a',foe:1},
   /* Event-Sets: nie in normalen Truhen, nur aus Eventtruhen des Tages-Events. */
   walgesang:{n:'Walgesang',l:'WG',cat:'wasser',cats:['wasser','schatten'],col:'#1f5f9a',ev:1},
-  stationnull:{n:'Station Null',l:'SN',cat:'schatten',cats:['schatten','licht'],col:'#6a3a8a',ev:1},
+  stationnull:{n:'Station Null',l:'SN',cat:'schatten',cats:['schatten','licht'],col:'#6a3a8a',ev:1,story:5},
   roteschlucht:{n:'Rote Schlucht',l:'RS',cat:'feuer',cats:['feuer','erde'],col:'#b8482a',ev:1},
   frostmark:{n:'Frostmark',l:'FM',cat:'wasser',cats:['wasser','erde'],col:'#5aa0c8',ev:1},
   sternenkurs:{n:'Sternenkurs',l:'SK',cat:'licht',cats:['licht','wasser'],col:'#3a6ab8',ev:1},
@@ -54,7 +54,15 @@ const SETS={
   maerchen:{n:'Dornenmärchen',l:'DM',cat:'schatten',cats:['erde','schatten'],col:'#7a3a7a',ev:1},
   amazonen:{n:'Amazonenreich',l:'AR',cat:'erde',cats:['erde','feuer'],col:'#5a8a2a',ev:1},
   gladiatoren:{n:'Arena der Gladiatoren',l:'AG',cat:'feuer',cats:['feuer','licht'],col:'#b8442a',ev:1},
-  abteilung:{n:'Die Abteilung',l:'DA',cat:'licht',cats:['licht','wasser'],col:'#3a6a5a',ev:1}
+  abteilung:{n:'Die Abteilung',l:'DA',cat:'licht',cats:['licht','wasser'],col:'#3a6a5a',ev:1,story:6},
+  hafengosse:{n:'Hafengosse',l:'HG',cat:'schatten',cats:['schatten','wasser'],col:'#4a5a5a',ev:1},
+  mechkrieg:{n:'Mechkrieg',l:'MK',cat:'feuer',cats:['feuer','licht'],col:'#8a5a2a',ev:1},
+  fremdwelt:{n:'Fremdwelt',l:'FW',cat:'erde',cats:['erde','schatten'],col:'#3a8a6a',ev:1},
+  welten:{n:'Zwischen den Welten',l:'ZW',cat:'licht',cats:['licht','schatten'],col:'#6a5ab8',ev:1},
+  /* Weihnachtszauber: jedes Jahr am 24. Dezember, nicht in der normalen Rotation. */
+  weihnacht:{n:'Weihnachtszauber',l:'WZ',cat:'licht',cats:['licht','wasser'],col:'#b83a3a',ev:1,fest:1},
+  /* Spiegelbruch: Premium-Set, nur aus dem Spiegelturm. */
+  spiegelbruch:{n:'Spiegelbruch',l:'SB',cat:'feuer',cats:['feuer','schatten'],col:'#8a2a6a',ev:1,turm:1}
 };
 Object.values(SETS).forEach(x=>{ if(!x.cats) x.cats=[x.cat]; });
 /* Setbonus ab 3 verschiedenen Karten eines Sets im Deck, großer Bonus ab 6. */
@@ -95,7 +103,9 @@ const SET_FX={
   abyss:[{hp:.1,atk:.1},{kw:{heilung:5/8}}], schmiede:[{kw:{schild:1/3},atk:.05},{atk1:.25,atk:.05}], mangrove:[{atk:.1,hp:.1},{grow:.015}],
   daemmerung:[{atk:.2,hp:.2},{elem:1.75}], totenwald:[{curse:.03,atk:.1},{revive:.5}], kristall:[{dr1:.2,hp:.1,atk:.1},{mend:.06}],
   erwachen:[{fear:.15,atk:.1},{scare:.2}], luft:[{flyHero:.3,hp:.15,atk:.1},{hp:.1}], raeder:[{hp:.1,atk:.1},{kw:{heilung:.5}}],
-  bruecke:[{hp:.1},{atk:.1,hp:.1}], horde:[{atk:.1},{kw:{einschlag:1}}], gefolge:[{heroHp:.15},{kw:{schild:1}}], brut:[{hp:.1,atk:.1},{kw:{heilung:1}}], hof:[{kw:{rache:1}},{atk:.1,hp:.1}], orden:[{hp:.15,atk:.2},{heroRegen:.03,atk:.1,hp:.1}], schlaefer:[{hp:.15,atk:.1},{kw:{rache:1}}], teehof:[{hp:.1,atk:.1},{curse:.015}], abteilung:[{atk:.15,hp:.1},{atk1:.2,dr1:.1}], perle:[{heroHp:.15,atk:.1,hp:.1},{nets:.05}], variete:[{atk:.05},{curse:.015}], wueste:[{hp:.1,atk:.15},{grow:.025,hp:.1}], orkan:[{atk:.1,hp:.05},{atk1:.15}]
+  bruecke:[{hp:.1},{atk:.1,hp:.1}], horde:[{atk:.1},{kw:{einschlag:1}}], gefolge:[{heroHp:.15},{kw:{schild:1}}], brut:[{hp:.1,atk:.1},{kw:{heilung:1}}], hof:[{kw:{rache:1}},{atk:.1,hp:.1}], orden:[{hp:.15,atk:.2},{heroRegen:.03,atk:.1,hp:.1}], schlaefer:[{hp:.15,atk:.1},{kw:{rache:1}}], teehof:[{hp:.1,atk:.1},{curse:.015}], abteilung:[{atk:.15,hp:.1},{atk1:.2,dr1:.1}], perle:[{heroHp:.15,atk:.1,hp:.1},{nets:.05}], variete:[{atk:.05},{curse:.015}], wueste:[{hp:.1,atk:.15},{grow:.025,hp:.1}], orkan:[{atk:.1,hp:.05},{atk1:.15}],
+  weihnacht:[{atk:.2,hp:.2},{kw:{heilung:1},atk:.15}], hafengosse:[{curse:.01,atk:.05},{atk:.1,hp:.05}], mechkrieg:[{kw:{schild:1/3},atk:.1},{atk1:.2,hp:.1}],
+  fremdwelt:[{grow:.015,hp:.1},{curse:.015,atk:.1}], welten:[{atk:.15,hp:.15},{atk:.1,hp:.05}], spiegelbruch:[{atk:.1,hp:.1},{revive:.12,atk:.05}]
 };
 /* Setbonus-Texte werden aus den Werten erzeugt, damit Text und Wirkung immer übereinstimmen. */
 const KW_LABEL={schild:'Schild',einschlag:'Einschlag',heilung:'Heilung',segen:'Segen',rache:'Rache'};
@@ -373,7 +383,49 @@ const BASE=[
  ['butler','Butler Pembroke','abteilung',1,3,6,{schild:1},'wasser'],
  ['tueftler','Tüftler Oswin','abteilung',1,5,3,{einschlag:1}],
  ['chefin','Die Chefin','abteilung',2,3,6,{anfuehrer:1,schild:1}],
- ['laura','Agentin Laura','abteilung',3,6,6,{einschlag:1,durchbruch:1}]
+ ['laura','Agentin Laura','abteilung',3,6,6,{einschlag:1,durchbruch:1}],
+ /* Weihnachtszauber */
+ ['lebkuchenwicht','Lebkuchenwicht','weihnacht',0,4,3,{wut:1}],
+ ['schneemann','Schneemann','weihnacht',0,2,6,{schild:1},'wasser'],
+ ['frostrentier','Frostrentier','weihnacht',1,4,5,{flug:1},'wasser'],
+ ['werkstattwichtel','Werkstattwichtel','weihnacht',1,3,5,{segen:1}],
+ ['lichterkoenigin','Die Lichterkönigin','weihnacht',2,4,6,{heilung:1,segen:1}],
+ ['weihnachtsmann','Der Weihnachtsmann','weihnacht',3,5,9,{flug:1,anfuehrer:1},'wasser'],
+ /* Hafengosse */
+ ['taschendiebin','Taschendiebin','hafengosse',0,4,3,{durchbruch:1}],
+ ['rattenfaenger','Rattenfänger','hafengosse',0,3,4,{rache:1}],
+ ['schmugglerin','Schmugglerin','hafengosse',1,4,5,{schild:1},'wasser'],
+ ['gossentaucher','Gossentaucher','hafengosse',1,5,4,{einschlag:1},'wasser'],
+ ['hehlerin','Die Hehlerin','hafengosse',2,4,6,{segen:1,rache:1}],
+ ['gossenkoenig','Der Gossenkönig','hafengosse',3,6,7,{anfuehrer:1,durchbruch:1},'wasser'],
+ /* Mechkrieg */
+ ['mechanikerin','Mechanikerin','mechkrieg',0,3,5,{heilung:1}],
+ ['drohnenschwarm','Drohnenschwarm','mechkrieg',0,3,3,{flug:1},'licht'],
+ ['spaehermech','Späher-Mech','mechkrieg',1,5,4,{einschlag:1},'licht'],
+ ['veteranenpilot','Veteranenpilot','mechkrieg',1,4,6,{wut:1}],
+ ['kommandantin','Die Kommandantin','mechkrieg',2,4,6,{anfuehrer:1},'licht'],
+ ['kolossmech','Der Koloss','mechkrieg',3,6,9,{schild:1,einschlag:1}],
+ /* Fremdwelt */
+ ['xenobiologin','Xenobiologin','fremdwelt',0,3,4,{heilung:1}],
+ ['sporenschwaermer','Sporenschwärmer','fremdwelt',0,3,3,{flug:1},'schatten'],
+ ['rankenwandler','Rankenwandler','fremdwelt',1,4,6,{schild:1}],
+ ['sechsbeiner','Sechsbeiner','fremdwelt',1,6,4,{wut:1},'schatten'],
+ ['expeditionsleiter','Der Expeditionsleiter','fremdwelt',2,5,5,{anfuehrer:1}],
+ ['schwarmkoenigin','Die Schwarmkönigin','fremdwelt',3,5,9,{rache:1,heilung:1},'schatten'],
+ /* Zwischen den Welten */
+ ['fliegerin','Fliegerin','welten',0,4,3,{flug:1}],
+ ['steinzeitjaeger','Steinzeitjäger','welten',0,4,4,{wut:1},'schatten'],
+ ['legionaer','Legionär','welten',1,3,7,{schild:1}],
+ ['jazzsaengerin','Jazzsängerin','welten',1,4,5,{segen:1},'schatten'],
+ ['astronautin','Die Astronautin','welten',2,5,5,{flug:1,einschlag:1}],
+ ['weltenwanderer','Der Weltenwanderer','welten',3,5,8,{segen:1,durchbruch:1},'schatten'],
+ /* Spiegelbruch (Spiegelturm) */
+ ['aschefunke','Aschefunke','spiegelbruch',0,4,3,{einschlag:1}],
+ ['spiegelmerle','Spiegel-Merle','spiegelbruch',0,3,5,{rache:1},'schatten'],
+ ['spiegeljuna','Spiegel-Juna','spiegelbruch',1,5,4,{durchbruch:1},'schatten'],
+ ['spiegellaura','Spiegel-Laura','spiegelbruch',1,6,4,{wut:1}],
+ ['spiegelseda','Spiegel-Seda','spiegelbruch',2,5,6,{einschlag:1,rache:1}],
+ ['gefallenerkartenbinder','Der Gefallene Kartenbinder','spiegelbruch',3,6,9,{anfuehrer:1,rache:1,schild:1},'schatten']
 ].map(([id,n,set,r,a0,h0,k,cat])=>{
   /* Grundwerte je Seltenheit liegen eng beieinander. Jede Karte hat ihr eigenes Verhältnis von Angriff zu Leben (30–70 %). */
   const x=hashS(id), u=(x%1000)/1000, T=Math.round(RAR_BASE[r]*(1+((x>>10)%7-3)/100)/10)*10;
@@ -501,7 +553,7 @@ function inst(d,bon){
   if(f.atk) a=Math.round(a*(1+f.atk)); if(f.hp) h=Math.round(h*(1+f.hp));
   if(f.kw) for(const y in f.kw) k[y]=(k[y]||0)+f.kw[y];
   ['atk1','elem','flyHero','dr1','grow','scare'].forEach(x=>{ if(f[x]) fx[x]=f[x]; });
-  return {uid:UID++,id:d.id,set:c.set,cat:c.cat,lvl:d.lvl||1,star:d.star||1,a,a0:a,h,mh:h,k,fx,fresh:true,skin:d.skin||0,lend:d.lend?1:0};
+  return {uid:UID++,id:d.id,set:c.set,cat:c.cat,lvl:d.lvl||1,star:d.star||1,a,a0:a,h,mh:h,k,fx,fresh:true,skin:d.skin||0,holo:d.holo?1:0,lend:d.lend?1:0};
 }
 function shuffle(a,rnd){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const other=s=>s==='p'?'e':'p';

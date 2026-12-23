@@ -664,6 +664,39 @@ img.pt.bi-pt{width:min(46vh,240px);height:min(46vh,240px);filter:drop-shadow(0 0
 .conds li::before{content:"⚑ ";color:#e8c46a}
 .lendb{position:absolute;left:50%;top:38%;transform:translateX(-50%) rotate(-8deg);z-index:4;padding:2px 7px;border-radius:5px;background:rgba(40,90,160,.92);color:#fff;font:800 10px/1.2 var(--body);letter-spacing:.03em;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 .pback{display:block;width:100%;height:100%;aspect-ratio:2/3;border-radius:6px;background:var(--ruecken) center/cover no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.evback{display:flex;gap:10px;align-items:center}.evback img{width:46px;height:64px;border-radius:6px;object-fit:cover;flex:none;box-shadow:0 2px 6px #0008}
+
+/* Holokarten: Regenbogen, der mit Neigen oder Maus wandert */
+:root{--hx:50%;--hy:50%}
+.card .holo-l{position:absolute;inset:var(--iy,0) var(--ix,0);z-index:3;pointer-events:none;border-radius:2%;mix-blend-mode:screen;opacity:.9;
+ background:linear-gradient(115deg,transparent 18%,rgba(255,70,120,.32) 28%,rgba(255,215,70,.32) 36%,rgba(70,255,140,.32) 44%,rgba(70,200,255,.32) 52%,rgba(170,80,255,.32) 60%,transparent 70%),
+  radial-gradient(circle at var(--hx) var(--hy),rgba(255,255,255,.28),transparent 40%),
+  repeating-linear-gradient(55deg,rgba(255,255,255,0) 0 6px,rgba(255,255,255,.05) 6px 7px);
+ background-size:260% 260%,100% 100%,100% 100%;background-position:var(--hx) var(--hy),0 0,0 0;transition:background-position .15s linear}
+.card.holo{box-shadow:0 0 0 2px var(--fr),0 0 12px rgba(160,200,255,.55),0 4px 10px rgba(0,0,0,.45)}
+.card.holo .nm::before{content:"🌈 ";font-size:.8em}
+#battle .card .holo-l{opacity:.5}
+body.holoflash::after{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;background:conic-gradient(from 0deg,#ff4d6d,#ffd84d,#5dff8a,#4dd2ff,#b04dff,#ff4d6d);mix-blend-mode:screen;animation:holofl 1.3s ease-out forwards}
+@keyframes holofl{0%{opacity:0}15%{opacity:.75}100%{opacity:0}}
+.lt.holo{background:linear-gradient(90deg,#ff6b8a,#ffd84d,#5dff8a,#4dd2ff,#b04dff);color:#1a1410}
+.skinband.holob{background:linear-gradient(90deg,#ff6b8a,#ffd84d,#5dff8a,#4dd2ff,#b04dff);color:#1a1410;top:auto;bottom:-14px}
+.skinnote.holon{background:linear-gradient(90deg,#ff6b8a,#ffd84d,#5dff8a,#4dd2ff,#b04dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Spiegelbruch: roter Riss, kurz blitzt die helle alte Version durch, darüber Spiegelglanz */
+.card.sb{--fr:#8a2a6a}
+.card .sbx{position:absolute;inset:var(--iy,0) var(--ix,0);z-index:2;pointer-events:none;border-radius:2%;overflow:hidden}
+.card .sbx i{position:absolute;inset:0;display:block}
+.card .sbo{background:var(--art) center 28%/cover no-repeat;filter:brightness(1.35) saturate(.5) sepia(.3) hue-rotate(160deg);opacity:0;
+ clip-path:polygon(38% 0,52% 0,47% 22%,60% 35%,48% 52%,58% 70%,45% 100%,30% 100%,40% 70%,30% 52%,44% 36%,34% 22%);animation:sbOld 5s ease-in-out infinite;animation-delay:var(--sbd)}
+.card .sbc{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cpath d='M45 0 L49 30 L54 49 L44 73 L52 98 L46 140 M49 30 L68 38 L80 33 M54 49 L33 58 L20 54 M44 73 L62 84 M52 98 L30 110' fill='none' stroke='%23ff3a8a' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+ filter:drop-shadow(0 0 2px #ff2a6a) drop-shadow(0 0 5px #a02aff);animation:sbCrack 2.6s ease-in-out infinite;animation-delay:var(--sbd);opacity:.85}
+.card .sbs{background:linear-gradient(120deg,transparent 35%,rgba(230,220,255,.35) 47%,rgba(255,180,230,.18) 52%,transparent 64%);background-size:280% 100%;animation:glint 4.4s linear infinite;animation-delay:var(--sbd);mix-blend-mode:screen}
+@keyframes sbCrack{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes sbOld{0%,72%,100%{opacity:0}78%{opacity:.9}86%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.card .sbo,.card .sbc,.card .sbs{animation:none}}
+.turmbox{display:flex;gap:10px;align-items:center}.turmbox img{width:84px;height:56px;object-fit:cover;border-radius:6px;flex:none;box-shadow:0 0 10px rgba(200,80,220,.5)}.turmbox h3{margin:.1em 0 .4em}.turmbox.locked img{filter:grayscale(.8) brightness(.6);box-shadow:none}
+.turmmap .mnode.elite .mn{box-shadow:0 0 0 2px #d86ab8,0 0 10px #d86ab8}
+.grid.mini{gap:4px}
+.hero.mirror .hb{transform:scaleX(-1);filter:hue-rotate(270deg) saturate(1.3) brightness(.85)}
 </style>
 </head>
 <body>

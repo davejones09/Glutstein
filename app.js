@@ -41,8 +41,14 @@ function lvChest(L){ return LV_MILE.includes(L)?'gold':(L<=20?L%5===0:L%10===0)?
 /* Kartenrücken: rein optisch, für Glutsteine. */
 const BACKS={standard:{n:'Glutstein',p:0},abyss:{n:'Tiefsee',p:40},schmiede:{n:'Zwergenschmiede',p:40},mangrove:{n:'Mangroven',p:40},daemmerung:{n:'Dämmerung',p:40},totenwald:{n:'Totenwald',p:40},erwachen:{n:'Das Erwachen',p:40},kristall:{n:'Kristallsee',p:40},raeder:{n:'Räderwerk',p:40},
   glut:{n:'Glut',p:40},flut:{n:'Flut',p:40},hain:{n:'Hain',p:40},nacht:{n:'Nacht',p:40},sonne:{n:'Sonne',p:40},luft:{n:'Wolkenhimmel',p:40},
-  bruecke:{n:'Brückenstadt',p:40},perle:{n:'Perlhafen',p:40},variete:{n:'Varieté',p:40},wueste:{n:'Wüstensand',p:40},orkan:{n:'Orkanflotte',p:40},stationnull:{n:'Station Null',p:40},teestunde:{n:'Tee um Fünf',p:40},
+  bruecke:{n:'Brückenstadt',p:40},perle:{n:'Perlhafen',p:40},variete:{n:'Varieté',p:40},wueste:{n:'Wüstensand',p:40},orkan:{n:'Orkanflotte',p:40},stationnull:{n:'Station Null',p:0,earn:'Schließe Folge 1 ab'},teestunde:{n:'Tee um Fünf',p:0,earn:'Schließe Folge 2 ab'},
   champion:{n:'Champion',p:0,earn:'Erreiche die Glutliga'}};
+/* Event-Rücken: gibt es nur für ein abgeschlossenes Event (Endgegner im vierten Abschnitt besiegt). Spiegelbruch kommt von der Turmspitze. */
+const EV_BACK={abteilung:'teestunde'};
+['walgesang','roteschlucht','frostmark','sternenkurs','neonstadt','savanne','kirschbluete','riff','maerchen','amazonen','gladiatoren','hafengosse','mechkrieg','fremdwelt','welten','weihnacht','spiegelbruch'].forEach(k=>{
+  BACKS[k]={n:SETS[k].n,p:0,earn:k==='spiegelbruch'?'Erreiche die Spitze des Spiegelturms':k==='weihnacht'?'Schließe das Weihnachtsevent ab':`Schließe das Event „${SETS[k].n}“ ab`}; });
+function evBackKey(set){ return EV_BACK[set]||(BACKS[set]&&!SETS[set].story?set:null); }
+function giveBack(k){ if(k&&BACKS[k]&&!S.backs.includes(k)){ S.backs.push(k); return true; } return false; }
 /* Der Champion-Rücken ist nicht käuflich: er gehört dir, sobald du einmal die Glutliga erreicht hast. */
 function champCheck(){ if(S.league>=4&&!S.backs.includes('champion')) S.backs.push('champion'); }
 function backSrc(k){ return k==='standard'?'bilder/rueckseite.jpg':`bilder/ruecken-${k}.jpg`; }
@@ -51,6 +57,8 @@ const AREA_BACK=['glut','flut','hain','nacht','sonne','stationnull','teestunde']
 function foeBack(c){
   const pool=Object.keys(BACKS).filter(k=>k!==S.back&&k!=='champion');
   if(c.mode==='kampagne'){ const k=AREA_BACK[c.stage.area]; if(k&&k!==S.back) return k; }
+  if(c.mode==='event'&&S.ev){ const k=evBackKey(S.ev.set); if(k&&k!==S.back) return k; }
+  if(c.mode==='turm'&&S.back!=='spiegelbruch') return 'spiegelbruch';
   const r=c.mode==='arena'&&c.rival?rng(hash('rb'+c.rival.s))():Math.random();
   return pool[Math.floor(r*pool.length)]||'standard';
 }
@@ -67,7 +75,12 @@ const THEMES={
   totenwald:{n:'Totenwald',img:'bilder/tisch-totenwald.jpg',c:['#2a2016','#120d08','#3d3020'],p:100,fx:'totenwald'},
   kristall:{n:'Kristallsee',img:'bilder/tisch-kristall.jpg',c:['#123038','#08181d','#1d4a55'],p:100,fx:'kristall'},
   wolken:{n:'Wolkendeck',img:'bilder/tisch-wolken.jpg',c:['#2e1e14','#160e08','#4a3020'],p:100,fx:'wolken'},
-  werkstatt:{n:'Werkstatt',img:'bilder/tisch-werkstatt.jpg',c:['#2a1810','#140a06','#46281a'],p:100,fx:'werkstatt'}
+  werkstatt:{n:'Werkstatt',img:'bilder/tisch-werkstatt.jpg',c:['#2a1810','#140a06','#46281a'],p:100,fx:'werkstatt'},
+  winternacht:{n:'Winternacht',img:'bilder/tisch-winternacht.jpg',c:['#141c34','#080c1a','#22304f'],p:100,fx:'winternacht'},
+  neonnacht:{n:'Neonnacht',img:'bilder/tisch-neonnacht.jpg',c:['#16141f','#08070e','#2a2236'],p:100,fx:'neonnacht'},
+  leuchtwald:{n:'Leuchtwald',img:'bilder/tisch-leuchtwald.jpg',c:['#173418','#0a1a0b','#24492a'],p:100,fx:'leuchtwald'},
+  hafenkeller:{n:'Hafenkeller',img:'bilder/tisch-hafenkeller.jpg',c:['#2a1e14','#140d08','#3e2c1c'],p:100,fx:'hafenkeller'},
+  zwischenwelt:{n:'Zwischenwelt',img:'bilder/tisch-zwischenwelt.jpg',c:['#2a1430','#140818','#40204a'],p:150,fx:'zwischenwelt'}
 };
 const TFX={
   basis:{d:'Staub im Kerzenlicht, Kaminknistern'},
@@ -76,7 +89,12 @@ const TFX={
   totenwald:{d:'Bodennebel und Geisterlichter, Wind und knarzende Äste'},
   kristall:{d:'Glitzernde Lichtpunkte, Plätschern und Kristallklang'},
   wolken:{d:'Ziehende Wolken, Wind, knarrende Taue und ein ferner Propeller'},
-  werkstatt:{d:'Dampfschwaden und Zahnräder, Uhrwerkticken und Zischen'}
+  werkstatt:{d:'Dampfschwaden und Zahnräder, Uhrwerkticken und Zischen'},
+  winternacht:{d:'Schneefall, flackernde Kerzen, dampfender Tee und Glöckchen'},
+  neonnacht:{d:'Schräger Regen, flackernde Neonröhre, Datenpulse und Hologramm'},
+  leuchtwald:{d:'Leuchtende Sporen, pulsierende Pilze und Eier, Zirpen aus dem Dickicht'},
+  hafenkeller:{d:'Nebel, flackernde Laterne, Tropfen, Knarren und ein fernes Nebelhorn'},
+  zwischenwelt:{d:'Der Riss atmet und reißt manchmal ganz auf: ein Blick in andere Welten'}
 };
 const IAP=[{id:'gs80',gems:80,price:'0,99 €'},{id:'gs500',gems:500,price:'4,99 €'},{id:'gs1200',gems:1200,price:'9,99 €'}];
 function buyIAP(id){ /* Hier später den Zahlungsanbieter anbinden und bei Erfolg S.gems erhöhen. */ toast('Echtgeld-Käufe sind im Prototyp ausgeschaltet.'); }
@@ -97,6 +115,7 @@ const SKINS={}; ['funkenwicht','glutwolf','brandbogner','flammenhexe','schlacken
 SKINS.mitternachtsfuerstin=2; SKINS.lichtritter=2; SKINS.leuchtturmwaerterin=1;
 /* Station Null: Sondermotive aus Folge 1. Sie gibt es nur in der Geschichte (STORY_REW), nicht in Truhen. */
 ['wartungsdrohne','sporenbrut','infizierter','androidin','reaktording'].forEach(id=>SKINS[id]=1); SKINS.kryoschlaeferin=2;
+['taschendiebin','schmugglerin','mechanikerin','kommandantin','spiegelmerle','spiegeljuna','spiegellaura','spiegelseda'].forEach(id=>SKINS[id]=1);
 SKINS.doktorlind=1; /* Gegner-Karte: Motiv kommt mit dem heroisch geschafften Gebiet (heroSkin in AREAS). */
 const STORY_ONLY={wartungsdrohne:[1],sporenbrut:[1],infizierter:[1],androidin:[1],reaktording:[1],kryoschlaeferin:[2],doktorlind:[1]};
 ['wahrsagerin','pilzhueterin','ghul','netzflickerin','fischerin','zirkusdirektor','fliegerass','totenherrin','dschinn','abgrundkoenigin','messingkoloss','runenschmiedin','messerwerferin','sphinx','geisterschiff','erwachter','schwanenritter','enterkapitaen','eklipsenwaechter','vampirjaegerin','himmelsschiff','mangrovenriese','tiefenkrake'].forEach(id=>SKINS[id]=1);
@@ -134,7 +153,7 @@ function fresh(){
   const decks=[STARTER.slice(),STARTER.slice(),STARTER.slice()];
   return {v:6,gold:150,gems:0,skips:0,items:Object.fromEntries(Object.keys(CATS).map(c=>[c,[0,0,0,0]])),chests:[],cards:Object.fromEntries(STARTER.map(id=>[id,{lvl:1,star:1,dup:0}])),decks,di:0,unlocked:[],setsOpen:[],stars:{},hstars:{},foeSets:[],campV:2,skinNew:{},hero:'sammler',heroes:FREE_HEROES.slice(),sex:'m',skins:{},skinOn:{},album:{},seen:{},stat:{fights:0,kills:0,best:null},lastSave:Date.now(),remind:'',ch:{wk:0,prog:{},all:0},chDecks:{},xp:0,plvl:1,back:'standard',backs:['standard'],
   vol:{m:.6,s:.8,a:.45,v:1},fxOff:false,muted:false,speed:1,opened:0,name:'Neuling_'+(100+Math.floor(Math.random()*900)),tr:0,league:0,aw:0,al:0,wins:0,theme:'tanne',themes:['tanne'],
-  table:mkTable(0),daily:null,uid:Math.floor(Math.random()*1e9),tut:true,tipSeen:{},ach:{},flags:{},season:seasonIdx(),seasonBest:0,seasonMsg:null};
+  table:mkTable(0),daily:null,uid:Math.floor(Math.random()*1e9),tut:true,tipSeen:{},ach:{},flags:{},holo:{},holoOff:{},evPlayed:[],evDone:[],turm:null,season:seasonIdx(),seasonBest:0,seasonMsg:null};
 }
 function cleanDeck(d,cards){ return [...new Set(Array.isArray(d)?d:[])].filter(id=>cards[id]).slice(0,DECK_MAX); }
 function sane(j){
@@ -149,23 +168,29 @@ function sane(j){
   s.unlocked=(Array.isArray(j.unlocked)?j.unlocked:[]).filter(id=>CARD[id]);
   s.setsOpen=(Array.isArray(j.setsOpen)?j.setsOpen:[]).filter(x=>SETS[x]);
   ['gold','gems','skips','opened','tr','aw','al','wins','seasonBest'].forEach(k=>s[k]=Math.max(0,s[k]|0));
-  ['stars','hstars','skins','skinOn','album','tipSeen','ach','flags','seen'].forEach(k=>s[k]=j[k]&&typeof j[k]==='object'?j[k]:{});
+  ['stars','hstars','skins','skinOn','album','tipSeen','ach','flags','seen','holo','holoOff'].forEach(k=>s[k]=j[k]&&typeof j[k]==='object'?j[k]:{});
   s.league=Math.min(LEAGUES.length-1,Math.max(leagueOf(s.tr),s.league|0));
   s.speed=[1,2,4].includes(s.speed)?s.speed:1;
   const cl=v=>Math.min(1,Math.max(0,+v||0));
   s.vol=s.vol&&typeof s.vol==='object'?{m:cl(s.vol.m),s:cl(s.vol.s),a:s.vol.a==null?f.vol.a:cl(s.vol.a),v:s.vol.v==null?f.vol.v:cl(s.vol.v)}:f.vol;
   s.fxOff=!!s.fxOff; if(s.ev&&(!SETS[s.ev.set]||!Array.isArray(s.ev.pts)||!Array.isArray(s.ev.tasks))) s.ev=null; if(!Array.isArray(s.foeSets)) s.foeSets=[];
   if(s.league>=4&&Array.isArray(s.backs)&&!s.backs.includes('champion')) s.backs.push('champion');
+  if(!Array.isArray(s.evPlayed)) s.evPlayed=[]; s.evPlayed=s.evPlayed.filter(x=>SETS[x]);
+  if(!Array.isArray(s.evDone)) s.evDone=[]; s.evDone=s.evDone.filter(x=>SETS[x]);
   s.heroes=(Array.isArray(s.heroes)?s.heroes:[]).filter(k=>HEROES[k]); FREE_HEROES.slice().reverse().forEach(k=>{ if(!s.heroes.includes(k)) s.heroes.unshift(k); }); if(!s.heroes.includes(s.hero)) s.hero='sammler'; if(s.sex!=='w') s.sex=s.hero==='sammlerin'?'w':'m';
   /* Kampagne 16 statt 8: jedes alte Gefecht zählt für die beiden neuen an seiner Stelle. */
   if((s.campV|0)<2){ ['stars','hstars'].forEach(k=>{ const o=s[k]||{}, n={}; for(const id in o){ const x=+id-1, a=Math.floor(x/8), j=x%8; if(a<5){ n[a*16+2*j+1]=o[id]; n[a*16+2*j+2]=o[id]; } } s[k]=n; }); s.campV=2; }
   s.stat=Object.assign({fights:0,kills:0,best:null},s.stat||{}); if(!s.lastSave) s.lastSave=Date.now(); if(typeof s.remind!=='string') s.remind='';
   if(!s.ch||typeof s.ch!=='object') s.ch={wk:0,prog:{},all:0}; if(!s.chDecks||typeof s.chDecks!=='object') s.chDecks={};
   s.plvl=Math.min(PMAX,Math.max(1,s.plvl|0)); s.xp=Math.max(0,s.xp|0);
-  s.backs=(Array.isArray(s.backs)?s.backs:[]).filter(b=>BACKS[b]); if(!s.backs.includes('standard')) s.backs.unshift('standard'); if(!s.backs.includes(s.back)) s.back='standard';
+  s.backs=(Array.isArray(s.backs)?s.backs:[]).filter(b=>BACKS[b]); if(!s.backs.includes('standard')) s.backs.unshift('standard');
+  /* Folgen-Rücken gibt es nur noch für die geschaffte Folge, wer sie schon hat, bekommt sie nachgereicht. */
+  [[5,'stationnull'],[6,'teestunde']].forEach(([a,k])=>{ if(AREAS[a]&&s.stars[BOSS_ID(a)]&&!s.backs.includes(k)) s.backs.push(k); });
+  if(!s.backs.includes(s.back)) s.back='standard';
   /* Sondermotive: früher 1 = besessen, jetzt Liste der gefundenen Motive. */
   for(const id in s.skins){ const v=s.skins[id]; s.skins[id]=Array.isArray(v)?v.filter(x=>x>=1&&x<=(SKINS[id]||0)):(v&&SKINS[id]?[1]:[]); if(!s.skins[id].length) delete s.skins[id]; }
   if(!s.skinNew||typeof s.skinNew!=='object') s.skinNew={};
+  for(const id in s.holo){ if(!CARD[id]||!(s.holo[id]>0)) delete s.holo[id]; else s.holo[id]=s.holo[id]|0; }
   for(const id in s.skinOn){ const v=s.skinOn[id]|0; s.skinOn[id]=(s.skins[id]||[]).includes(v)?v:0; }
   s.name=(typeof s.name==='string'&&s.name.trim()?s.name.trim():f.name).slice(0,16);
   s.themes=(Array.isArray(s.themes)?s.themes:[]).filter(t=>THEMES[t]); if(!s.themes.includes('tanne')) s.themes.unshift('tanne');
@@ -200,12 +225,16 @@ function showLvUp(){
 function isUnlocked(id){ const c=CARD[id]; if(SETS[c.set].ev) return !!S.cards[id]; if(SETS[c.set].foe) return false; if(c.r===0) return true; if(SETS[c.set].free) return elemOpen(c.cat); return STARTER.includes(id)||S.unlocked.includes(id)||S.setsOpen.includes(c.set); }
 function needLeft(o){ let n=0; for(let s=o.star+1;s<=MAXSTAR;s++) n+=STAR_UP[s].d; return n; }
 function ownSkins(id){ return Array.isArray(S.skins[id])?S.skins[id]:[]; }
+/* Holokarten: jede Karte aus einer Truhe kann mit kleiner Chance als Holo kommen. Rein optisch, zählt trotzdem als Doppelte. */
+const HOLO_CHANCE=.02;
+function holoOn(id){ return !!(S.holo&&S.holo[id])&&!(S.holoOff&&S.holoOff[id]); }
 function grant(id,skin){
   const o=S.cards[id]; let kind;
   if(!o){ S.cards[id]={lvl:1,star:1,dup:0}; kind='neu'; }
   else if(o.dup>=needLeft(o)){ const g=DUP_GOLD[CARD[id].r]; addGold(g); kind='gold'; }
   else{ o.dup++; kind='dup'; }
   const r={id,kind}; if(kind==='gold') r.gold=DUP_GOLD[CARD[id].r];
+  if(Math.random()<HOLO_CHANCE){ const first=!S.holo[id]; S.holo[id]=(S.holo[id]||0)+1; r.holo=1; if(first) delete S.holoOff[id]; }
   if(skin){ const own=ownSkins(id), free=[]; for(let v=1;v<=(SKINS[id]||0);v++) if(!own.includes(v)&&!(STORY_ONLY[id]||[]).includes(v)) free.push(v);
     if(free.length){ const v=free[Math.floor(Math.random()*free.length)]; S.skins[id]=own.concat(v).sort(); S.skinOn[id]=v; (S.skinNew=S.skinNew||{})[id]=1; r.skin=v; } }
   return r;
@@ -259,7 +288,7 @@ function giveItems(list){ list.forEach(x=>S.items[x.cat][x.q]+=x.n); }
 function canLevel(id){ const o=S.cards[id]; if(!o||o.lvl>=o.star*5) return false; const c=lvlCost(o.lvl), d=CARD[id]; return S.items[d.cat][d.r]>=c.n&&S.gold>=c.g; }
 function canStar(id){ const o=S.cards[id]; if(!o||o.star>=MAXSTAR) return false; const u=STAR_UP[o.star+1]; return o.dup>=u.d&&S.gold>=u.g; }
 function canUp(id){ return canLevel(id)||canStar(id); }
-function deckObjs(){ return deck().map(id=>({id,lvl:S.cards[id].lvl,star:S.cards[id].star,skin:skinOn(id)})); }
+function deckObjs(){ return deck().map(id=>({id,lvl:S.cards[id].lvl,star:S.cards[id].star,skin:skinOn(id),holo:holoOn(id)?1:0})); }
 function deckLim(){ const d=deckObjs(); return {n:d.length,r:Math.max(...d.map(c=>CARD[c.id].r)),l:Math.max(1,Math.round(d.reduce((a,c)=>a+c.lvl,0)/d.length))}; }
 function byDist(){ return S.table.rivals.slice().sort((a,b)=>Math.abs(a.t-S.tr)-Math.abs(b.t-S.tr)); }
 function rivalDeck(r){ return botDeck(r.s,r.p,S.table.lg===0?deckLim():null); }
@@ -328,7 +357,7 @@ function jingle(n,keepDuck){
   if(!AC||!AU[n]) return; const j=AU[n]; try{ j.a.currentTime=0; }catch(e){} j.g.gain.value=1; j.a.play().catch(()=>{});
   if(curLoop&&!keepDuck){ const g=AU[curLoop].g; fade(g,.25,.2); clearTimeout(duckT); duckT=setTimeout(()=>{ if(curLoop) fade(AU[curLoop].g,1,.8); },(j.a.duration||4)*1000); }
 }
-function tabMusic(){ return menuOn?'menue':tab==='arena'?'arena':tab==='map'||tab==='event'?'karte':'menue'; }
+function tabMusic(){ return menuOn?'menue':tab==='arena'?'arena':tab==='map'||tab==='event'||tab==='turm'?'karte':'menue'; }
 function tone(f,d,type,vol,when,slide){
   const t=AC.currentTime+(when||0), o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
   if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);
@@ -356,17 +385,18 @@ document.addEventListener('pointerdown',()=>{ if(audioInit()){ if(AC.state==='su
 document.addEventListener('visibilitychange',()=>{ if(!AC) return; if(document.hidden) AC.suspend(); else AC.resume(); });
 
 /* ====== Tischeffekte: bewegte Teilchen am Tisch, Treffer-Effekte und Umgebungsgeräusche je Spieltisch ====== */
-const FXC={cv:null,g:null,w:0,h:0,dpr:1,parts:[],bursts:[],kind:'',run:false,last:0,t:0,gears:0};
+const FXC={cv:null,g:null,w:0,h:0,dpr:1,parts:[],bursts:[],kind:'',run:false,last:0,t:0,gears:0,top:0,sc:1,sp:{}};
 function fxKind(){ return THEMES[S.theme].fx; }
 function fxOn(){ return !S.fxOff&&!RM; }
 function ambApply(){
   if(!FXC.cv){ FXC.cv=document.createElement('canvas'); FXC.cv.id='amb'; FXC.cv.setAttribute('aria-hidden','true'); document.body.appendChild(FXC.cv); FXC.g=FXC.cv.getContext('2d'); addEventListener('resize',fxSize); fxSize(); }
-  const k=fxKind(); if(k!==FXC.kind){ FXC.kind=k; FXC.parts=[]; }
+  const k=fxKind();
+  if(k!==FXC.kind){ FXC.kind=k; FXC.parts=[]; FXC.sp={}; }
   FXC.cv.style.display=fxOn()?'block':'none'; fxSize();
   if(fxOn()&&!FXC.run){ FXC.run=true; FXC.last=performance.now(); requestAnimationFrame(fxLoop); }
   ambSound();
 }
-function fxSize(){ const c=FXC.cv, hd=document.querySelector('header'), top=hd&&$('#battle').hidden?Math.round(hd.getBoundingClientRect().bottom):0; c.style.top=top+'px'; c.style.height=`calc(100% - ${top}px)`; FXC.dpr=Math.min(2,devicePixelRatio||1); FXC.w=innerWidth; FXC.h=innerHeight-top; c.width=FXC.w*FXC.dpr; c.height=FXC.h*FXC.dpr; FXC.g.setTransform(FXC.dpr,0,0,FXC.dpr,0,0); }
+function fxSize(){ const c=FXC.cv, hd=document.querySelector('header'), top=hd&&$('#battle').hidden?Math.round(hd.getBoundingClientRect().bottom):0; c.style.top=top+'px'; FXC.top=top; FXC.sc=Math.max(innerWidth/1080,innerHeight/720); c.style.height=`calc(100% - ${top}px)`; FXC.dpr=Math.min(2,devicePixelRatio||1); FXC.w=innerWidth; FXC.h=innerHeight-top; c.width=FXC.w*FXC.dpr; c.height=FXC.h*FXC.dpr; FXC.g.setTransform(FXC.dpr,0,0,FXC.dpr,0,0); }
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* Ein Teilchen der Umgebung je Tisch. x/y in Pixeln, v Geschwindigkeit, l Lebenszeit in s. */
 function spawnAmb(k,init){
@@ -378,9 +408,72 @@ function spawnAmb(k,init){
   else if(k==='kristall') Object.assign(p,{x:rnd(0,W),y:rnd(0,H),vx:rnd(-3,3),vy:rnd(-4,2),r:rnd(1,2.6),l:rnd(2,5),c:Math.random()<.5?'255,250,230':'190,240,255',a:rnd(.5,1),star:1});
   else if(k==='wolken') Object.assign(p,{x:init?rnd(-200,W):-220,y:rnd(0,H),vx:rnd(12,28),vy:rnd(-1,1),r:rnd(80,180),l:rnd(14,26),c:'255,255,255',a:rnd(.04,.08),fog:1});
   else if(k==='werkstatt') Object.assign(p,{x:Math.random()<.5?rnd(-20,W*.25):rnd(W*.75,W+20),y:H+30,vx:rnd(-6,6),vy:rnd(-35,-15),r:rnd(20,45),l:rnd(4,8),c:'215,205,190',a:rnd(.05,.11),fog:1,grow:1});
+  else if(k==='winternacht') Object.assign(p,{x:rnd(-40,W+40),y:init?rnd(0,H):-8,vx:rnd(-8,4),vy:rnd(18,42),r:rnd(.8,2.4),l:rnd(12,22),c:'240,246,255',a:rnd(.45,.9),sway:rnd(0,6)});
+  else if(k==='neonnacht') Object.assign(p,{x:rnd(0,W+H*.25),y:init?rnd(0,H):rnd(-60,-10),vx:-150,vy:rnd(620,780),r:rnd(9,16),l:2,c:Math.random()<.15?'255,120,220':'170,215,255',a:rnd(.12,.28),rain:1});
+  else if(k==='leuchtwald') Object.assign(p,{x:Math.random()<.5?rnd(0,W*.3):rnd(W*.7,W),y:init?rnd(0,H):H+6,vx:rnd(-4,4),vy:rnd(-22,-8),r:rnd(1,2.6),l:rnd(8,15),c:['140,255,120','120,240,255','220,140,255'][Math.floor(Math.random()*3)],a:rnd(.4,.85),glow:1,sway:rnd(0,6)});
+  else if(k==='hafenkeller') Object.assign(p,{x:init?rnd(W*.3,W+150):W+rnd(100,200),y:rnd(H*.1,H),vx:rnd(-22,-9),vy:rnd(-2,2),r:rnd(70,150),l:rnd(14,24),c:'190,195,200',a:rnd(.05,.1),fog:1});
+  else if(k==='zwischenwelt'){ const [rx,ry]=tp(.85,.11,40); Object.assign(p,{x:rx+rnd(-20,20),y:ry+rnd(-10,10),vx:rnd(-24,-4),vy:rnd(-6,18),r:rnd(2,4.5),l:rnd(4,8),c:Math.random()<.5?'220,150,255':'255,140,200',a:rnd(.5,.9),shardA:1,rot:rnd(0,6),vr:rnd(-2,2)}); if(init){ p.t=rnd(0,p.l*.8); p.x+=p.vx*p.t; p.y+=p.vy*p.t; } }
   return p;
 }
-const AMB_N={basis:28,schmiede:34,tiefsee:26,totenwald:24,kristall:30,wolken:9,werkstatt:12};
+const AMB_N={basis:28,schmiede:34,tiefsee:26,totenwald:24,kristall:30,wolken:9,werkstatt:12,winternacht:46,neonnacht:60,leuchtwald:30,hafenkeller:10,zwischenwelt:16};
+/* Punkt im Tischbild (Bruchteil von Breite und Höhe) auf den Bildschirm umrechnen. cl hält ihn sichtbar. */
+function tp(u,v,cl){ const sc=FXC.sc, x=(innerWidth-1080*sc)/2+u*1080*sc, y=(innerHeight-720*sc)/2+v*720*sc-FXC.top; return cl?[Math.min(FXC.w-cl,Math.max(cl,x)),Math.min(FXC.h-cl,Math.max(cl,y))]:[x,y]; }
+function glowAt(g,x,y,r,c,a){ if(a<=0) return; const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,`rgba(${c},${a})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(x-r,y-r,r*2,r*2); }
+function jag(g,x0,y0,x1,y1,n,amp){ g.beginPath(); g.moveTo(x0,y0); for(let i=1;i<n;i++){ const f=i/n; g.lineTo(x0+(x1-x0)*f+rnd(-amp,amp),y0+(y1-y0)*f+rnd(-amp,amp)); } g.lineTo(x1,y1); g.stroke(); }
+/* Besondere Ebenen der neuen Thementische: Licht, Flackern, seltene Gäste und der große Moment am Riss. */
+function fxSpecial(g,k,dt,W,H){
+  const t=FXC.t, P=FXC.sp, s=FXC.sc;
+  if(k==='winternacht'){
+    [[.089,.05],[.963,.43]].forEach(([u,v],i)=>{ const [x,y]=tp(u,v,14), f=.55+.25*Math.sin(t*9+i*3)+.15*Math.sin(t*23+i); glowAt(g,x,y,70*s+10,'255,200,110',.22*f); glowAt(g,x,y,14,'255,235,170',.5*f); });
+    const [cx,cy]=tp(.852,.6,20); g.save(); g.lineCap='round'; for(let i=0;i<3;i++){ const ph=(t*.35+i/3)%1, y=cy-ph*70*s-6, x=cx+(i-1)*8+Math.sin(t*1.7+i*2+ph*5)*7*(ph+.3); g.strokeStyle=`rgba(235,235,240,${.16*Math.sin(ph*Math.PI)})`; g.lineWidth=6+ph*10; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+Math.sin(t*2+i)*10,y-14,x+Math.sin(t+i)*6,y-26); g.stroke(); } g.restore();
+  }
+  if(k==='neonnacht'){
+    if(!P.nf||t>P.nf){ P.nf=t+rnd(.05,P.off?.25:2.5); P.off=!P.off&&Math.random()<.55; }
+    const [nx,ny]=tp(.68,.04,10), on=P.off?.08:1; g.save(); g.globalCompositeOperation='lighter'; glowAt(g,nx,ny,120*s+20,'255,60,200',.22*on); g.fillStyle=`rgba(255,170,240,${.5*on})`; g.fillRect(nx-60*s,ny-2,120*s,4);
+    [[.083,.667,'0,220,255'],[.963,.53,'0,220,255'],[.35,.92,'255,60,200']].forEach(([u,v,c],i)=>glowAt(g,...tp(u,v,10),60*s+10,c,.12+.06*Math.sin(t*3+i*2)));
+    const [hx,hy]=tp(.083,.62,30), hf=Math.random()<.04?.2:1; glowAt(g,hx,hy,50*s+10,'80,230,255',.18*hf); g.strokeStyle=`rgba(120,240,255,${.25*hf})`; g.lineWidth=1; for(let i=0;i<6;i++){ const yy=hy-30*s+((i*10+t*30)%(60*s)); g.beginPath(); g.moveTo(hx-22*s,yy); g.lineTo(hx+22*s,yy); g.stroke(); }
+    const path=[[0,H*.96],[W*.32,H*.96],[W*.36,H*.99],[W,H*.99]]; for(let j=0;j<3;j++){ const f=(t*.22+j/3)%1, seg=f*3, i=Math.floor(seg), q=seg-i, a=path[i], b=path[i+1]||path[i]; const x=a[0]+(b[0]-a[0])*q, y=a[1]+(b[1]-a[1])*q-6; glowAt(g,x,y,10,j%2?'255,80,210':'60,230,255',.8); }
+    for(let j=0;j<2;j++){ const f=(t*.3+j/2)%1, y=H*(.15+.7*f); glowAt(g,W-6,y,9,'60,230,255',.7); glowAt(g,6,H-y,9,'255,80,210',.6); }
+    g.restore();
+  }
+  if(k==='leuchtwald'){
+    g.save(); g.globalCompositeOperation='lighter';
+    [[.87,.08,'140,255,90',2.2],[.44,.04,'210,120,255',1.6],[.59,.92,'210,120,255',1.4],[.13,.08,'255,170,90',1.1],[.07,.25,'90,240,255',1.8],[.83,.83,'255,200,90',2.6],[.94,.62,'210,120,255',1.3]].forEach(([u,v,c,sp],i)=>glowAt(g,...tp(u,v,12),55*s+12,c,.16+.12*Math.sin(t*sp+i*1.7)));
+    if(!P.jt) P.jt=t+rnd(8,14); if(!P.jel&&t>P.jt){ P.jel={x:Math.random()<.5?-30:W+30,y:rnd(H*.25,H*.75),t:0}; P.jel.vx=P.jel.x<0?rnd(18,28):-rnd(18,28); }
+    const J=P.jel; if(J){ J.t+=dt; J.x+=J.vx*dt; const bob=Math.sin(J.t*2.2)*10, y=J.y+bob, pul=1+.12*Math.sin(J.t*4.4), r=14*pul; glowAt(g,J.x,y,r*3,'120,240,255',.18); g.fillStyle='rgba(150,240,255,.28)'; g.beginPath(); g.ellipse(J.x,y,r,r*.75,0,Math.PI,0); g.fill(); g.strokeStyle='rgba(150,240,255,.35)'; g.lineWidth=1.2; for(let i=0;i<4;i++){ const x0=J.x-r*.6+i*r*.4; g.beginPath(); g.moveTo(x0,y); g.quadraticCurveTo(x0+Math.sin(J.t*3+i)*5,y+14,x0+Math.sin(J.t*2+i)*7,y+26); g.stroke(); } if(J.x<-60||J.x>W+60){ P.jel=null; P.jt=t+rnd(14,24); } }
+    g.restore();
+  }
+  if(k==='hafenkeller'){
+    const [lx,ly]=tp(.139,.11,16), f=.7+.2*Math.sin(t*7)+.1*Math.sin(t*19)+(Math.random()<.03?-.4:0); glowAt(g,lx,ly,110*s+20,'255,190,90',.2*f); glowAt(g,lx,ly,22,'255,230,160',.45*f);
+    if(!P.dt) P.dt=t+rnd(1,3); if(t>P.dt){ P.dt=t+rnd(2,5); (P.rip=P.rip||[]).push({x:rnd(W*.55,W*.95),y:rnd(H*.82,H*.97),t:0}); }
+    (P.rip||[]).forEach(r=>{ r.t+=dt; for(let i=0;i<2;i++){ const q=r.t-i*.25; if(q<0) continue; g.strokeStyle=`rgba(200,210,220,${Math.max(0,.35-q*.3)})`; g.lineWidth=1; g.beginPath(); g.ellipse(r.x,r.y,q*26,q*9,0,0,7); g.stroke(); } }); if(P.rip) P.rip=P.rip.filter(r=>r.t<1.4);
+    if(!P.rt) P.rt=t+rnd(25,45); if(!P.rat&&t>P.rt){ const [rx,ry]=tp(.78,.055,22); P.rat={x:rx,y:ry,t:0,dir:Math.random()<.5?-1:1}; }
+    const Rt=P.rat; if(Rt){ Rt.t+=dt; const sp=Rt.t<.4?0:110; Rt.x+=Rt.dir*sp*dt; const hop=Math.abs(Math.sin(Rt.t*16))*2; g.save(); g.translate(Rt.x,Rt.y-hop); g.scale(Rt.dir,1); g.fillStyle='rgba(20,16,14,.85)'; g.beginPath(); g.ellipse(0,0,10,5,0,0,7); g.fill(); g.beginPath(); g.ellipse(9,-1,5,3.5,.2,0,7); g.fill(); g.beginPath(); g.arc(9,-5,2,0,7); g.fill(); g.strokeStyle='rgba(30,22,18,.85)'; g.lineWidth=1.3; g.beginPath(); g.moveTo(-9,1); g.quadraticCurveTo(-18,4+Math.sin(Rt.t*10)*3,-24,0); g.stroke(); g.fillStyle='rgba(255,200,120,.8)'; g.fillRect(11,-2,1.2,1.2); g.restore(); if(Rt.x<-40||Rt.x>W+40){ P.rat=null; P.rt=t+rnd(40,70); } }
+  }
+  if(k==='zwischenwelt'){
+    const [rx,ry]=tp(.85,.11,44), M=P.mom; let open=0;
+    if(!P.mt) P.mt=t+rnd(8,14);
+    if(!M&&t>P.mt){ P.mom={t:0,sc:Math.floor(Math.random()*3)}; zwSound(1); }
+    if(M){ M.t+=dt; const T=M.t; open=T<.5?T/.5:T<3.2?1:T<3.8?1-(T-3.2)/.6:0; if(T>3.2&&!M.cl){ M.cl=1; zwSound(2); } if(T>3.9){ P.mom=null; P.mt=t+rnd(20,30); } }
+    const br=1+.08*Math.sin(t*1.3), R0=(46*s+16)*br*(1+open*.8);
+    g.save(); g.globalCompositeOperation='lighter';
+    glowAt(g,rx,ry,R0*2.2,'170,60,255',.18+.25*open); glowAt(g,rx,ry,R0*1.2,'255,90,200',.12+.2*open);
+    g.save(); g.translate(rx,ry); g.rotate(t*.25); for(let i=0;i<5;i++){ g.rotate(Math.PI*2/5); glowAt(g,R0*.45,0,R0*.7,i%2?'120,80,255':'255,80,190',.08+.1*open); } g.restore();
+    if(Math.random()<.12+open*.5){ g.strokeStyle=`rgba(${Math.random()<.5?'230,180,255':'255,160,230'},${.5+open*.4})`; g.lineWidth=1+open; const a=rnd(0,Math.PI*2); jag(g,rx,ry,rx+Math.cos(a)*R0*rnd(.8,1.6),ry+Math.sin(a)*R0*rnd(.5,1.1),6,6+open*8); }
+    g.restore();
+    if(open>0){ const M2=P.mom, rw=R0*.78, rh=R0*.52; g.save(); g.beginPath(); g.ellipse(rx,ry,rw*open,rh*open,-.3,0,7); g.clip();
+      const sc=M2?M2.sc:0;
+      if(sc===0){ const gr=g.createLinearGradient(0,ry-rh,0,ry+rh); gr.addColorStop(0,'#cfe6f5'); gr.addColorStop(1,'#f4f8fb'); g.fillStyle=gr; g.fillRect(rx-rw,ry-rh,rw*2,rh*2); g.fillStyle='#4a3424'; [[-.35,1],[.25,.8]].forEach(([o,z])=>{ const x=rx+rw*o+(M2?M2.t*6:0), y=ry+rh*.35, m=rh*.5*z; g.beginPath(); g.ellipse(x,y-m*.6,m*.9,m*.6,0,0,7); g.fill(); g.beginPath(); g.arc(x+m*.8,y-m*.75,m*.35,0,7); g.fill(); g.fillRect(x-m*.6,y-m*.3,m*.18,m*.7); g.fillRect(x+m*.3,y-m*.3,m*.18,m*.7); g.strokeStyle='#efe6d0'; g.lineWidth=m*.08; g.beginPath(); g.moveTo(x+m*1.05,y-m*.6); g.quadraticCurveTo(x+m*1.4,y-m*.2,x+m*1.25,y-m*.05); g.stroke(); }); g.fillStyle='#fff'; g.fillRect(rx-rw,ry+rh*.35,rw*2,rh); }
+      else if(sc===1){ const gr=g.createLinearGradient(0,ry-rh,0,ry+rh); gr.addColorStop(0,'#f6b46a'); gr.addColorStop(1,'#a8566a'); g.fillStyle=gr; g.fillRect(rx-rw,ry-rh,rw*2,rh*2); const x=rx-rw*.25+(M2?M2.t*rw*.12:0), y=ry-rh*.18, m=rh*.22; g.fillStyle='rgba(255,240,200,.5)'; g.beginPath(); g.arc(rx+rw*.45,ry+rh*.3,rh*.25,0,7); g.fill(); const bg=g.createLinearGradient(0,y-m*.6,0,y+m*.6); bg.addColorStop(0,'#8a5a3a'); bg.addColorStop(1,'#3a2218'); g.fillStyle=bg; g.beginPath(); g.ellipse(x,y,m*1.9,m*.62,0,0,7); g.fill(); g.strokeStyle='rgba(30,16,10,.7)'; g.lineWidth=.8; for(let i=-1;i<=1;i++){ g.beginPath(); g.ellipse(x,y,m*1.9,m*.62*Math.abs(i*.6+.01),0,0,7); g.stroke(); } g.beginPath(); g.moveTo(x-m*1.9,y); g.lineTo(x-m*2.4,y-m*.45); g.lineTo(x-m*2.4,y+m*.45); g.closePath(); g.fillStyle='#3a2218'; g.fill(); g.strokeStyle='#2a1810'; g.beginPath(); g.moveTo(x-m*.6,y+m*.55); g.lineTo(x-m*.35,y+m*1.05); g.moveTo(x+m*.6,y+m*.55); g.lineTo(x+m*.35,y+m*1.05); g.stroke(); g.fillStyle='#2a1810'; g.fillRect(x-m*.45,y+m*1.0,m*.9,m*.3); g.fillStyle='rgba(60,30,40,.55)'; g.beginPath(); g.moveTo(rx-rw,ry+rh); for(let i=0;i<=8;i++) g.lineTo(rx-rw+i*rw/4,ry+rh*.5-((i*37)%5)*rh*.06); g.lineTo(rx+rw,ry+rh); g.fill(); }
+      else { g.fillStyle='#05060c'; g.fillRect(rx-rw,ry-rh,rw*2,rh*2); for(let i=0;i<30;i++){ g.fillStyle='rgba(255,255,255,.8)'; g.fillRect(rx-rw+((i*73)%100)/100*rw*2,ry-rh+((i*37)%100)/100*rh*2,1,1); } const ex=rx+rw*.15, ey=ry-rh*.05, er=rh*.42, gr=g.createRadialGradient(ex-er*.3,ey-er*.3,er*.1,ex,ey,er); gr.addColorStop(0,'#7ec4ff'); gr.addColorStop(.6,'#2a6ad0'); gr.addColorStop(1,'#0a1a40'); g.fillStyle=gr; g.beginPath(); g.arc(ex,ey,er,0,7); g.fill(); g.fillStyle='rgba(90,170,90,.8)'; g.beginPath(); g.ellipse(ex-er*.2,ey-er*.1,er*.3,er*.2,.6,0,7); g.fill(); g.fillStyle='#9a9a9e'; g.beginPath(); g.ellipse(rx,ry+rh*1.1,rw*1.4,rh*.75,0,0,7); g.fill(); }
+      g.restore(); g.save(); g.globalCompositeOperation='lighter'; g.strokeStyle=`rgba(255,200,255,${.7*open})`; g.lineWidth=2; g.beginPath(); g.ellipse(rx,ry,rw*open,rh*open,-.3,0,7); g.stroke(); g.restore();
+      if(M&&M.t<.25){ g.fillStyle=`rgba(255,230,255,${.35*(1-M.t/.25)})`; g.fillRect(0,0,W,H); }
+      const [hx,hy]=tp(.89,.78,30); glowAt(g,hx,hy,40*s+10,'255,200,255',.35*open);
+    }
+    const [wx,wy]=tp(.083,.14,24), wr=14*s+4; g.save(); g.strokeStyle='rgba(60,40,20,.9)'; g.lineCap='round'; const ha=-t*.9, ma=-t*5.5; g.lineWidth=2; g.beginPath(); g.moveTo(wx,wy); g.lineTo(wx+Math.cos(ha)*wr*.55,wy+Math.sin(ha)*wr*.55); g.stroke(); g.lineWidth=1.2; g.beginPath(); g.moveTo(wx,wy); g.lineTo(wx+Math.cos(ma)*wr*.85,wy+Math.sin(ma)*wr*.85); g.stroke(); g.restore();
+    const [mx,my]=tp(.45,.55); g.save(); g.globalCompositeOperation='lighter'; for(let i=1;i<=3;i++){ g.strokeStyle=`rgba(230,190,120,${.04+.04*Math.max(0,Math.sin(t*.8-i*1.3))+.08*open})`; g.lineWidth=1; g.beginPath(); g.arc(mx,my,i*90*s,0,7); g.stroke(); } g.restore();
+  }
+}
 function burstAt(el,str){
   if(!fxOn()||!el||skip) return; const r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, k=FXC.kind, n=Math.round((k==='totenwald'||k==='werkstatt'?9:16)*(str||1));
   for(let i=0;i<n;i++){ const a=rnd(0,Math.PI*2), sp=rnd(60,220)*(str||1), p={x,y,t:0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,rot:rnd(0,6),vr:rnd(-8,8)};
@@ -390,6 +483,11 @@ function burstAt(el,str){
     else if(k==='kristall') Object.assign(p,{l:rnd(.5,.9),r:rnd(3,6),c:Math.random()<.5?'235,250,255':'150,225,245',g:420,shard:1});
     else if(k==='wolken') Object.assign(p,{l:rnd(.3,.6),r:rnd(14,34),c:'255,255,255',g:0,streak:1,vx:rnd(250,420)*(Math.random()<.5?-1:1),vy:rnd(-20,20)});
     else if(k==='werkstatt') Object.assign(p,{l:rnd(.6,1),r:rnd(3,6),c:Math.random()<.6?'205,160,80':'150,140,130',g:600,gear:Math.random()<.5});
+    else if(k==='winternacht') Object.assign(p,{l:rnd(.6,1.1),r:rnd(1.2,3),c:'245,250,255',g:60,vx:p.vx*.5,vy:p.vy*.5});
+    else if(k==='neonnacht') Object.assign(p,{l:rnd(.3,.6),r:rnd(1,1.8),c:Math.random()<.5?'255,80,210':'60,230,255',g:300,line:1});
+    else if(k==='leuchtwald') Object.assign(p,{l:rnd(.7,1.3),r:rnd(1.5,3.5),c:['140,255,120','120,240,255','220,140,255'][i%3],g:-60,vx:p.vx*.4,vy:p.vy*.4});
+    else if(k==='hafenkeller') Object.assign(p,{l:rnd(.5,.9),r:rnd(2,4),c:'150,110,70',g:520,shard:1});
+    else if(k==='zwischenwelt') Object.assign(p,{l:rnd(.5,1),r:rnd(2.5,5),c:Math.random()<.5?'220,150,255':'255,140,210',g:0,shard:1,vx:p.vx*.7,vy:p.vy*.7});
     else Object.assign(p,{l:rnd(.4,.8),r:rnd(1.5,3),c:'235,215,170',g:120,vx:p.vx*.6,vy:p.vy*.6});
     FXC.bursts.push(p); }
 }
@@ -403,14 +501,17 @@ function fxLoop(now){
   while(FXC.parts.length<want) FXC.parts.push(spawnAmb(k,FXC.parts.length<want-2&&FXC.t<1));
   if(FXC.parts.length>want) FXC.parts.length=want;
   if(k==='tiefsee'){ for(let i=0;i<3;i++){ const x=W*(.2+.3*i)+Math.sin(FXC.t*.2+i*2)*W*.08, gr=g.createLinearGradient(x,0,x+W*.12,H*.75); gr.addColorStop(0,'rgba(140,230,240,.10)'); gr.addColorStop(1,'rgba(140,230,240,0)'); g.fillStyle=gr; g.beginPath(); g.moveTo(x-W*.04,0); g.lineTo(x+W*.06,0); g.lineTo(x+W*.22,H*.75); g.lineTo(x+W*.02,H*.75); g.fill(); } }
+  fxSpecial(g,k,dt,W,H);
   if(k==='werkstatt'){ FXC.gears+=dt*.35; g.save(); g.globalAlpha=.22; g.fillStyle='#b8893f'; [[-10,H*.3,58,12,1],[-6,H*.3+92,38,9,-1.55],[W+10,H*.62,64,13,-1],[W+4,H*.62-100,34,8,1.9]].forEach(([x,y,R,t,dir])=>{ gearPath(g,x,y,R,t,FXC.gears*dir); g.fill(); }); g.globalAlpha=.5; g.fillStyle='#2a1810'; [[-10,H*.3,16],[-6,H*.3+92,10],[W+10,H*.62,18],[W+4,H*.62-100,9]].forEach(([x,y,r])=>{ g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }); g.restore(); }
   FXC.parts.forEach((p,i)=>{
-    p.t+=dt; if(p.t>p.l||p.y<-200||p.x>W+260){ FXC.parts[i]=spawnAmb(k,false); return; }
+    p.t+=dt; if(p.t>p.l||p.y<-200||p.x>W+260||p.y>H+40||p.x<-260){ FXC.parts[i]=spawnAmb(k,false); return; }
     p.x+=(p.vx+(p.sway?Math.sin(FXC.t*1.5+p.sway)*12:0))*dt; p.y+=p.vy*dt; if(p.grow) p.r+=dt*8;
     const life=p.t/p.l, fade=Math.min(1,p.t*1.5)*Math.min(1,(1-life)*3), a=p.a*fade*(p.star?(.5+.5*Math.sin(FXC.t*6+p.sway*3+i)):1);
     if(a<=.003) return;
     if(p.fog){ const gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r); gr.addColorStop(0,`rgba(${p.c},${a})`); gr.addColorStop(1,`rgba(${p.c},0)`); g.fillStyle=gr; g.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2); }
     else if(p.ring){ g.strokeStyle=`rgba(${p.c},${a})`; g.lineWidth=1; g.beginPath(); g.arc(p.x,p.y,p.r,0,7); g.stroke(); g.fillStyle=`rgba(255,255,255,${a*.6})`; g.fillRect(p.x-p.r*.4,p.y-p.r*.5,1.2,1.2); }
+    else if(p.rain){ const L=p.r/Math.hypot(p.vx,p.vy); g.strokeStyle=`rgba(${p.c},${a})`; g.lineWidth=1; g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(p.x-p.vx*L,p.y-p.vy*L); g.stroke(); }
+    else if(p.shardA){ p.rot+=p.vr*dt; g.save(); g.translate(p.x,p.y); g.rotate(p.rot); g.globalCompositeOperation='lighter'; g.fillStyle=`rgba(${p.c},${a})`; g.beginPath(); g.moveTo(0,-p.r*1.8); g.lineTo(p.r*.6,0); g.lineTo(0,p.r*1.8); g.lineTo(-p.r*.6,0); g.fill(); g.restore(); }
     else if(p.star){ g.strokeStyle=`rgba(${p.c},${a})`; g.lineWidth=1; const r=p.r*2.2; g.beginPath(); g.moveTo(p.x-r,p.y); g.lineTo(p.x+r,p.y); g.moveTo(p.x,p.y-r); g.lineTo(p.x,p.y+r); g.stroke(); g.fillStyle=`rgba(${p.c},${a})`; g.beginPath(); g.arc(p.x,p.y,p.r*.6,0,7); g.fill(); }
     else { if(p.glow||k==='schmiede'){ g.fillStyle=`rgba(${p.c},${a*.25})`; g.beginPath(); g.arc(p.x,p.y,p.r*3.5,0,7); g.fill(); } g.fillStyle=`rgba(${p.c},${a})`; g.beginPath(); g.arc(p.x,p.y,p.r,0,7); g.fill(); }
   });
@@ -438,6 +539,12 @@ function ambLoop(buf,type,freq,q,gain){ const s=AC.createBufferSource(); s.buffe
 function ambBurst(type,freq,q,gain,dur,when){ const t=AC.currentTime+(when||0), s=AC.createBufferSource(); s.buffer=AMB.noise; const f=AC.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q; const g=AC.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(gain,t+Math.min(.01,dur/4)); g.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(f); f.connect(g); g.connect(aOut); s.start(t,Math.random()); s.stop(t+dur+.05); }
 function ambTone(f0,f1,type,gain,dur,when,dest){ const t=AC.currentTime+(when||0), o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+dur*.6); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(gain,t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); g.connect(dest||aOut); o.start(t); o.stop(t+dur+.05); }
 function creak(gain){ const t=AC.currentTime, o=AC.createOscillator(), f=AC.createBiquadFilter(), g=AC.createGain(), d=rnd(.5,1.1); o.type='sawtooth'; o.frequency.setValueAtTime(rnd(55,80),t); o.frequency.linearRampToValueAtTime(rnd(90,130),t+d); f.type='bandpass'; f.frequency.value=rnd(600,900); f.Q.value=6; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(gain,t+.08); g.gain.linearRampToValueAtTime(gain*.6,t+d*.7); g.gain.linearRampToValueAtTime(0,t+d); o.connect(f); f.connect(g); g.connect(aOut); o.start(t); o.stop(t+d+.05); }
+function ambOsc(type,freq,gain,lp){ const o=AC.createOscillator(), f=AC.createBiquadFilter(), g=AC.createGain(); o.type=type; o.frequency.value=freq; f.type='lowpass'; f.frequency.value=lp||800; g.gain.value=gain; o.connect(f); f.connect(g); g.connect(aOut); o.start(); AMB.nodes.push(o); return {o,f,g}; }
+function bells(){ const base=rnd(2200,2800); for(let i=0;i<5;i++){ const w=i*rnd(.06,.11); ambTone(base*rnd(.97,1.03),0,'sine',.025,.5,w); ambTone(base*2.7,0,'sine',.01,.25,w); ambBurst('highpass',6000,.7,.02,.04,w); } }
+/* Der große Moment am Riss: 1 = Aufreißen (Blitz und Grollen), 2 = Schließen (Zischen). */
+function zwSound(n){ if(!AC||AC.state!=='running'||S.muted||S.vol.a<=0||!AMB.noise) return;
+  if(n===1){ ambBurst('lowpass',120,.8,.5,2.6); ambTone(70,35,'sawtooth',.12,2.4,0); ambBurst('highpass',3000,.8,.18,.25); for(let i=0;i<6;i++) ambBurst('bandpass',rnd(1500,4000),2,rnd(.08,.18),.03,rnd(0,1.5)); }
+  else { ambBurst('highpass',2500,.6,.12,.9); ambTone(400,90,'sine',.06,.6); } }
 function anvil(){ [1,2.76,5.4,8.93].forEach((m,i)=>ambTone(510*m,0,'sine',.09/(i+1),1.6/(1+i*.4))); ambBurst('highpass',3000,.7,.12,.05); }
 const AMB_EV={
   basis:{crack:[.08,.45,()=>ambBurst('bandpass',rnd(1800,4500),1.5,rnd(.04,.2),rnd(.01,.03))],pop:[3,9,()=>{ for(let i=0;i<3;i++) ambBurst('bandpass',rnd(1500,3000),2,rnd(.1,.25),.02,i*rnd(.03,.08)); }]},
@@ -446,11 +553,16 @@ const AMB_EV={
   totenwald:{wind:[1.5,3,()=>{ const w=AMB.wind; if(w){ const t=AC.currentTime; w.f.frequency.setTargetAtTime(rnd(250,800),t,1.2); w.g.gain.setTargetAtTime(rnd(.05,.16),t,1.5); } }],creak:[5,11,()=>creak(.05)]},
   kristall:{drop:[.25,1.1,()=>ambBurst('highpass',rnd(1200,2500),.8,rnd(.02,.05),rnd(.04,.09))],chime:[2.5,6,()=>{ const f=[1318,1568,1760,2093,2637][Math.floor(Math.random()*5)]; ambTone(f,0,'sine',.035,2.6); ambTone(f*2.01,0,'sine',.012,1.4); }]},
   wolken:{wind:[1.2,2.5,()=>{ const w=AMB.wind; if(w){ const t=AC.currentTime; w.f.frequency.setTargetAtTime(rnd(300,1000),t,1); w.g.gain.setTargetAtTime(rnd(.08,.22),t,1.2); } }],creak:[4,9,()=>creak(.045)],prop:[14,24,()=>{ const t=AC.currentTime, o=AC.createOscillator(), f=AC.createBiquadFilter(), g=AC.createGain(); o.type='sawtooth'; o.frequency.value=rnd(20,26); f.type='lowpass'; f.frequency.value=220; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.14,t+3); g.gain.linearRampToValueAtTime(0,t+6.5); o.connect(f); f.connect(g); g.connect(aOut); o.start(t); o.stop(t+6.6); }]},
+  winternacht:{bells:[9,18,bells],crack:[.15,.7,()=>ambBurst('bandpass',rnd(1800,4000),1.5,rnd(.02,.08),rnd(.01,.03))]},
+  neonnacht:{drip:[.4,1.6,()=>ambBurst('bandpass',rnd(2500,5000),3,rnd(.03,.07),.02)],zap:[5,12,()=>{ for(let i=0;i<3;i++) ambBurst('bandpass',rnd(800,1600),4,.06,.04,i*rnd(.05,.12)); }]},
+  leuchtwald:{chirp:[1.5,4.5,()=>{ const f=rnd(1800,3200), n=1+Math.floor(Math.random()*3); for(let i=0;i<n;i++) ambTone(f,f*rnd(1.3,1.8),'sine',.03,.12,i*.14); }],coo:[6,12,()=>{ ambTone(rnd(300,420),rnd(180,240),'sine',.05,.7); ambTone(rnd(600,800),0,'triangle',.015,.5,.1); }]},
+  hafenkeller:{drip:[1.5,4,()=>{ const f=rnd(900,1400); ambTone(f,f*.35,'sine',.06,.12); }],creak:[6,12,()=>creak(.045)],horn:[22,40,()=>{ const t=AC.currentTime, o=AC.createOscillator(), f=AC.createBiquadFilter(), g=AC.createGain(); o.type='sawtooth'; o.frequency.value=rnd(68,78); f.type='lowpass'; f.frequency.value=300; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.09,t+.8); g.gain.setValueAtTime(.09,t+2.6); g.gain.linearRampToValueAtTime(0,t+4); o.connect(f); f.connect(g); g.connect(aOut); o.start(t); o.stop(t+4.1); }]},
+  zwischenwelt:{tick:[.5,.5,()=>{ AMB.tk=!AMB.tk; ambTone(AMB.tk?1700:2300,0,'square',.015,.015); }],crack:[.3,1.2,()=>ambBurst('bandpass',rnd(2000,5000),2,rnd(.02,.06),.02)],swell:[7,13,()=>{ const h=AMB.hum; if(h){ const t=AC.currentTime; h.g.gain.setTargetAtTime(rnd(.03,.07),t,1.5); } }]},
   werkstatt:{tick:[.5,.5,()=>{ AMB.tk=!AMB.tk; ambTone(AMB.tk?2600:1900,0,'square',.025,.018); }],hiss:[5,10,()=>ambBurst('highpass',rnd(2500,4500),.7,rnd(.05,.1),rnd(.8,1.6))],clank:[8,16,()=>{ ambTone(rnd(700,1100),0,'triangle',.05,.25); ambTone(rnd(1500,2200),0,'sine',.03,.4,.04); }]}
 };
 function ambSound(){
   if(!AC||!aOut) return; const k=fxKind(); if(k===AMB.kind) return; AMB.kind=k; ambBufs();
-  AMB.nodes.forEach(n=>{ try{ n.stop(); }catch(e){} }); AMB.nodes=[]; AMB.wind=null; AMB.next={};
+  AMB.nodes.forEach(n=>{ try{ n.stop(); }catch(e){} }); AMB.nodes=[]; AMB.wind=null; AMB.hum=null; AMB.next={};
   if(k==='basis') ambLoop(AMB.brown,'lowpass',300,.7,.06);
   if(k==='schmiede') ambLoop(AMB.brown,'lowpass',200,.7,.1);
   if(k==='tiefsee') ambLoop(AMB.brown,'lowpass',130,.7,.35);
@@ -458,6 +570,11 @@ function ambSound(){
   if(k==='kristall') ambLoop(AMB.noise,'bandpass',900,.6,.012);
   if(k==='wolken') AMB.wind=ambLoop(AMB.noise,'bandpass',600,1,.14);
   if(k==='werkstatt') ambLoop(AMB.brown,'lowpass',160,.7,.06);
+  if(k==='winternacht'){ ambLoop(AMB.noise,'bandpass',400,.8,.03); ambLoop(AMB.brown,'lowpass',250,.7,.04); }
+  if(k==='neonnacht'){ ambLoop(AMB.noise,'highpass',1800,.6,.05); ambLoop(AMB.noise,'bandpass',700,.5,.03); ambOsc('sawtooth',100,.012,400); }
+  if(k==='leuchtwald'){ ambLoop(AMB.brown,'lowpass',180,.7,.05); ambOsc('sine',73,.02,300); }
+  if(k==='hafenkeller'){ ambLoop(AMB.brown,'lowpass',220,.7,.12); }
+  if(k==='zwischenwelt'){ AMB.hum=ambOsc('sawtooth',55,.04,240); ambOsc('sine',82.5,.02,400); ambLoop(AMB.noise,'bandpass',1200,.8,.012); }
   if(!AMB.timer) AMB.timer=setInterval(ambTick,90);
 }
 function ambTick(){
@@ -584,12 +701,12 @@ function chAllowed(w,id){ const R=RULE[w.rid], c=CARD[id], o=S.cards[id]; return
 function chMax(w){ return RULE[w.rid].max||DECK_MAX; }
 function chDeck(w){ const k=w.rid+(w.p||''); return (S.chDecks[k]=(S.chDecks[k]||[]).filter(id=>chAllowed(w,id)).slice(0,chMax(w))); }
 function chValid(w){ const d=chDeck(w), R=RULE[w.rid]; return d.length>=DECK_MIN&&rarOk(d)&&(!R.sets||new Set(d.map(id=>CARD[id].set)).size<=R.sets); }
-function chObjs(w){ return chDeck(w).map(id=>({id,lvl:S.cards[id].lvl,star:S.cards[id].star,skin:skinOn(id)})); }
+function chObjs(w){ return chDeck(w).map(id=>({id,lvl:S.cards[id].lvl,star:S.cards[id].star,skin:skinOn(id),holo:holoOn(id)?1:0})); }
 /* Gegner: Stärke nach Kartenbinder-Level, jeder der drei Kämpfe etwas härter. */
 function chEnemy(w,k,pd){
   const R=RULE[w.rid], q=Math.min(1,S.plvl/60+k*.07), seed=weekNo()*101+RULES.indexOf(R)*17+k, base=botDeck(seed,q), lvl=Math.round(base.reduce((x,c)=>x+c.lvl,0)/base.length);
   const mk=ids=>capRar(ids,r=>{ const p=BASE.filter(c=>c.r===r&&!SETS[c.set].foe&&!ids.includes(c.id)); return p.length?p[0].id:null; }).map(id=>({id,lvl,star:Math.min(MAXSTAR,Math.ceil(lvl/5))}));
-  if(R.enemy==='mirror') return pd.map(d=>Object.assign({},d,{skin:0}));
+  if(R.enemy==='mirror') return pd.map(d=>Object.assign({},d,{skin:0,holo:0}));
   if(R.enemy==='freeset') return mk(BASE.filter(c=>c.set===w.p).map(c=>c.id));
   if(R.enemy==='advantage'){ const cnt={}; pd.forEach(d=>{ const c=CARD[d.id].cat; cnt[c]=(cnt[c]||0)+1; }); const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0], beat=Object.keys(STRONG).filter(c=>STRONG[c]===main);
     const r=rng(seed), pool=shuffle(BASE.filter(c=>beat.includes(c.cat)&&c.r<=Math.max(...base.map(b=>CARD[b.id].r))),r); return mk(pool.slice(0,base.length).map(c=>c.id)); }
@@ -622,8 +739,8 @@ function kwLine(k){ return Object.entries(k).map(([x,v])=>KW[x].n+(KWP[x]?' '+v*
 function kwLong(k){ return Object.entries(k).map(([x,v])=>`<b>${KW[x].n}${KWP[x]?' '+v*KWP[x]+' %':''}:</b> ${KW[x].d(v)}`); }
 function skinOn(id){ const v=S.skinOn[id]|0; return ownSkins(id).includes(v)?v:0; }
 function cardHTML(c,cls){
-  const d=CARD[c.id], lvl=c.lvl||1, star=c.star||1, st=stats(c.id,lvl,star), a=c.a??st.a, h=c.h??st.h, mh=c.mh??st.h, k=c.k||kwOf(c.id,star), kw=kwLine(k), sk=c.skin??skinOn(c.id), src=skinSrc(c.id,sk);
-  return `<span class="card r${d.r}${sk?' sp':''} ${cls||''}" style="--art:url(${src});--ec:${CCOL[d.cat][1]}"><span class="frm"></span><img class="elc" src="bilder/items/${d.cat}-1.png" alt="" title="${CATS[d.cat]}">${sk?'<span class="glint"></span>':''}${c.lend?'<span class="lendb">Leihkarte</span>':''}<span class="setb" style="--fc:${SCOL(d.set)}" title="Set ${SETS[d.set].n}">${SETS[d.set].l}</span><span class="lvl">${lvl}</span><span class="plate"><span class="stc">${'★'.repeat(star)}</span><b class="nm">${d.n}</b>${kw?`<span class="kw">${kw}</span>`:''}</span><span class="atk${a>st.a?' up':''}">${a}</span><span class="rarl">${RAR[d.r]}</span><span class="hp${h<mh?' hurt':''}">${Math.max(0,h)}</span></span>`;
+  const d=CARD[c.id], lvl=c.lvl||1, star=c.star||1, st=stats(c.id,lvl,star), a=c.a??st.a, h=c.h??st.h, mh=c.mh??st.h, k=c.k||kwOf(c.id,star), kw=kwLine(k), sk=c.skin??skinOn(c.id), src=skinSrc(c.id,sk), ho=c.holo??holoOn(c.id), sb=d.set==='spiegelbruch';
+  return `<span class="card r${d.r}${sk?' sp':''}${ho?' holo':''}${sb?' sb':''} ${cls||''}" style="--art:url(${src});--ec:${CCOL[d.cat][1]}"><span class="frm"></span><img class="elc" src="bilder/items/${d.cat}-1.png" alt="" title="${CATS[d.cat]}">${sk?'<span class="glint"></span>':''}${sb?`<span class="sbx" style="--sbd:${(hash(c.id)%40)/10}s"><i class="sbo"></i><i class="sbc"></i><i class="sbs"></i></span>`:''}${ho?'<span class="holo-l"></span>':''}${c.lend?'<span class="lendb">Leihkarte</span>':''}<span class="setb" style="--fc:${SCOL(d.set)}" title="Set ${SETS[d.set].n}">${SETS[d.set].l}</span><span class="lvl">${lvl}</span><span class="plate"><span class="stc">${'★'.repeat(star)}</span><b class="nm">${d.n}</b>${kw?`<span class="kw">${kw}</span>`:''}</span><span class="atk${a>st.a?' up':''}">${a}</span><span class="rarl">${RAR[d.r]}</span><span class="hp${h<mh?' hurt':''}">${Math.max(0,h)}</span></span>`;
 }
 function itemIcon(cat,q,size){ const z=Math.round((size||22)*1.25); return `<img class="itm" src="bilder/items/${cat}-${q}.png" width="${z}" height="${z}" alt="">`; }
 function skipIcon(z){ z=Math.round(z*1.25); return `<img class="itm" src="bilder/items/rolle.png" width="${z}" height="${z}" alt="">`; }
@@ -679,7 +796,8 @@ function render(){
     if(b.dataset.tab===tab) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
     const dot=(b.dataset.tab==='event'&&evDot())||(b.dataset.tab==='shop'&&(achOpen()||S.chests.length))||(b.dataset.tab==='album'&&albumOpen())||(b.dataset.tab==='deck'&&deckRoom([],[])>0); b.querySelector('.dot')?.remove(); if(dot) b.insertAdjacentHTML('beforeend','<i class="dot" aria-label="neu"></i>');
   });
-  $('#view').className=tab==='map'||tab==='event'?'mapmode':''; $('#view').innerHTML=({map:viewMap,event:viewEvent,deck:viewDeck,album:viewAlbum,arena:viewArena,shop:viewShop})[tab]();
+  if(tab==='turm'&&!turmOpen()) tab='map';
+  $('#view').className=tab==='map'||tab==='event'||tab==='turm'?'mapmode':''; $('#view').innerHTML=({map:viewMap,event:viewEvent,turm:viewTurm,deck:viewDeck,album:viewAlbum,arena:viewArena,shop:viewShop})[tab]();
   setTimeout(storyCheck,0); setTimeout(saveReminder,50);
   if(S.seasonMsg&&$('#sheet').hidden){ const m=S.seasonMsg; S.seasonMsg=null; persist(); openSheet(`<p class="eyebrow">Saison beendet</p><h2>Belohnung für die ${LEAGUES[m.best].n}</h2><p class="r-line"><span class="gem"></span>+${m.gems} Glutsteine</p><p class="r-line"><span class="coin"></span>+${m.gold} Gold</p><p class="muted">Deine Pokale wurden für die neue Saison um 30 % gesenkt.</p><button class="btn primary" data-act="close">Weiter</button>`); }
 }
@@ -726,7 +844,7 @@ function viewMap(){
   h+=`</div><aside class="mside"><section class="panelbox">`;
   h+= next?`<p class="eyebrow">Nächstes Gefecht</p><h3>${next.i+1} · ${next.n}</h3><p class="muted">${next.size} ${SETS[next.set].n}-Karten auf Level ${next.lvl}, Held mit ${next.hp} Leben.</p><button class="btn primary block" data-act="fight" data-id="${next.id}">Kämpfen</button>`
           : `<p class="eyebrow">Gebiet geschafft</p><h3>${A.fin||A.n.split(' · ')[1]}</h3><p class="muted">Hol dir fehlende Sterne oder versuch dich an den heroischen Gefechten.</p>`;
-  h+=`<button class="link" data-act="replayStory" data-id="${a}">Geschichte ansehen</button><div class="facts"><div><b>${total}/${STAGES.length*3}</b><span>Sterne</span></div><div><b>${BASE.filter(c=>S.cards[c.id]).length}</b><span>Karten</span></div><div><b>${Object.keys(S.hstars).length}</b><span>heroisch</span></div></div></section>${tasksHTML()}</aside></div>`;
+  h+=`<button class="link" data-act="replayStory" data-id="${a}">Geschichte ansehen</button><div class="facts"><div><b>${total}/${STAGES.length*3}</b><span>Sterne</span></div><div><b>${BASE.filter(c=>S.cards[c.id]).length}</b><span>Karten</span></div><div><b>${Object.keys(S.hstars).length}</b><span>heroisch</span></div></div></section>${turmOpen()?`<section class="panelbox turmbox"><img src="bilder/spiegelturm.jpg" alt=""><div><p class="eyebrow">Neu · Spiegelturm</p><h3>${turm().done?'Spitze erobert':`Stockwerk ${turm().fl}/${TURM_N}`}</h3><button class="btn primary block" data-act="turmOpen">Zum Spiegelturm</button></div></section>`:areaKnown(6)?`<section class="panelbox turmbox locked"><img src="bilder/spiegelturm.jpg" alt=""><div><p class="eyebrow">Spiegelturm</p><p class="muted">Öffnet sich, wenn Folge 2 geschafft ist.</p></div></section>`:''}${tasksHTML()}</aside></div>`;
   return h;
 }
 function tile(id,inRow){
@@ -761,10 +879,10 @@ function viewDeck(){
 let albumOpenSets=null;
 function viewAlbum(){
   if(!albumOpenSets) albumOpenSets=new Set(knownSets().filter(x=>allOf(x)&&!S.album[x]));
-  let h=`<section><h2>Sammelbuch</h2><p class="muted">Jedes vollständige Set bringt einmalig ${ALBUM_REWARD.gems} Glutsteine und ${ALBUM_REWARD.gold} Gold. Tippe ein Set an, um es auf- oder zuzuklappen.</p></section>`;
+  let h=`<section><h2>Sammelbuch</h2><p class="muted">Jedes vollständige Set bringt einmalig ${ALBUM_REWARD.gems} Glutsteine und ${ALBUM_REWARD.gold} Gold. Tippe ein Set an, um es auf- oder zuzuklappen.</p>${Object.keys(S.holo||{}).length?`<p class="muted">🌈 Holokarten: ${Object.keys(S.holo).length} verschiedene gefunden. Jede Karte aus einer Truhe kann mit ${Math.round(HOLO_CHANCE*100)} % Chance als Holo kommen.</p>`:''}</section>`;
   knownSets().forEach(x=>{
     const cards=BASE.filter(c=>c.set===x), have=cards.filter(c=>S.cards[c.id]).length, sk=cards.reduce((n,c)=>n+ownSkins(c.id).length,0), skT=cards.reduce((n,c)=>n+(SKINS[c.id]||0),0), full=have===cards.length, open=albumOpenSets.has(x), claim=full&&!S.album[x];
-    h+=`<section class="panelbox${full?' setdone':''}"><button class="album-h fold" data-act="albumFold" data-id="${x}" aria-expanded="${open}"><span class="setchip${full?' on':''}" style="--fc:${SCOL(x)}"><i>${SETS[x].l}</i>${SETS[x].n}</span><span class="count">${setSrc(x)?`<b class="srcic" title="Häufiger in ${SRC_N[setSrc(x)]}-Truhen">${SRC_ICON[setSrc(x)]} ${SRC_N[setSrc(x)]}</b> · `:''}${setCats(x)} · ${have}/${cards.length} Karten · ${sk}/${skT} Sondermotive</span>${full?'<span class="done-ck" aria-label="komplett">✓</span>':''}${cards.some(c=>S.skinNew&&S.skinNew[c.id])?'<i class="dot sk" aria-label="Neues Sondermotiv"></i>':''}${claim?'<i class="dot" aria-label="Belohnung"></i>':''}<span class="chev" aria-hidden="true">${open?'▴':'▾'}</span></button>
+    h+=`<section class="panelbox${full?' setdone':''}"><button class="album-h fold" data-act="albumFold" data-id="${x}" aria-expanded="${open}"><span class="setchip${full?' on':''}" style="--fc:${SCOL(x)}"><i>${SETS[x].l}</i>${SETS[x].n}</span><span class="count">${setSrc(x)?`<b class="srcic" title="Häufiger in ${SRC_N[setSrc(x)]}-Truhen">${SRC_ICON[setSrc(x)]} ${SRC_N[setSrc(x)]}</b> · `:''}${setCats(x)} · ${have}/${cards.length} Karten · ${sk}/${skT} Sondermotive${cards.some(c=>(S.holo||{})[c.id])?` · 🌈 ${cards.filter(c=>(S.holo||{})[c.id]).length}/${cards.length} Holo`:''}</span>${full?'<span class="done-ck" aria-label="komplett">✓</span>':''}${cards.some(c=>S.skinNew&&S.skinNew[c.id])?'<i class="dot sk" aria-label="Neues Sondermotiv"></i>':''}${claim?'<i class="dot" aria-label="Belohnung"></i>':''}<span class="chev" aria-hidden="true">${open?'▴':'▾'}</span></button>
     <div class="bar"><i style="width:${Math.round(have/cards.length*100)}%;background:${SCOL(x)}"></i></div>
     ${open?`<div class="grid g3">${cards.map(c=>tile(c.id)).join('')}</div>
     <p class="muted"><b>Setbonus</b> ab 3 Karten im Deck: ${SET_BONUS[x][0]}. Mit allen 6: ${SET_BONUS[x][1]}.</p>
@@ -801,7 +919,7 @@ function viewShop(){
   <section><h2>Offene Quoten</h2><p class="muted">Seltenheit der Kreaturen auf deinem Kartenbinder-Level ${S.plvl}. Mit jedem Level steigt die Chance auf bessere Karten.</p>
   <table class="odds"><thead><tr><th>Seltenheit</th>${Object.values(CHESTS).map(c=>`<th>${c.n.replace('truhe','')}</th>`).join('')}</tr></thead><tbody>${RAR.map((n,i)=>`<tr><td>${n} <span class="muted">(${RAR_DESC[i]})</span></td>${Object.keys(CHESTS).map(k=>`<td>${chestOdds(k)[i]} %</td>`).join('')}</tr>`).join('')}</tbody></table>
   <ul class="kv"><li><span>Eine Karte ist Kreatur / Gegenstand / Gold</span><b>${SLOT_W.kreatur} / ${SLOT_W.gegenstand} / ${SLOT_W.gold} %</b></li><li><span>Schnellsieg-Rolle (Bronze / Silber / Gold)</span><b>${Object.values(SKIP_CHANCE).map(v=>Math.round(v*100)).join(' / ')} %</b></li><li><span>Glutsteine in der Goldtruhe</span><b>${Math.round(GEM_CHANCE*100)} %</b></li></ul>
-  <ul class="kv"><li><span>Sondermotiv zur Karte</span><b>${Math.round(SKIN_CHANCE*100)} %</b></li><li><span>Noch gesperrte Karte</span><b>${Math.round(LOCKED_CHANCE*100)} %</b></li>${[1,2,3,4,5].map(l=>`<li><span>Karte schon mit ${'★'.repeat(l)}</span><b>${Math.round(STAR_WEIGHT[l]*100)} % Ziehchance</b></li>`).join('')}</ul>
+  <ul class="kv"><li><span>Sondermotiv zur Karte</span><b>${Math.round(SKIN_CHANCE*100)} %</b></li><li><span>Karte kommt als Holo</span><b>${Math.round(HOLO_CHANCE*100)} %</b></li><li><span>Noch gesperrte Karte</span><b>${Math.round(LOCKED_CHANCE*100)} %</b></li>${[1,2,3,4,5].map(l=>`<li><span>Karte schon mit ${'★'.repeat(l)}</span><b>${Math.round(STAR_WEIGHT[l]*100)} % Ziehchance</b></li>`).join('')}</ul>
   <p class="muted">Freigeschaltet sind deine Startkarten, Karten aus der Kampagne und nach jedem Endgegner das ganze Set seines Gebiets. Karten der freien Sets kommen, sobald ihr Element in der Kampagne erreicht ist: Feuer nach den ersten drei Gefechten, die anderen nach dem Endgegner ihres Gebiets. Je mehr Sterne eine Karte schon hat, desto seltener kommt sie als Doppelte.</p></section>`;
   else if(shopTab==='tische') h+=`<section><div class="sec-h"><h2>Spieltische</h2><span class="count">${S.themes.length}/${Object.keys(THEMES).length} im Besitz</span></div><p class="muted">Spieltische ändern nur Aussehen und Klang. Weitere Farben haben die Effekte des Grundtischs, Thementische eigene Effekte, Treffer und Geräusche.</p><div class="swatches">${Object.entries(THEMES).map(([id,t])=>{ const own=S.themes.includes(id), act=S.theme===id;
     return `<button class="sw${act?' act':''}" data-act="theme" data-id="${id}" style="--c1:${t.c[0]};--c2:${t.c[1]};--c3:${t.c[2]};${t.img?`--pic:url(${t.img})`:''}"><i></i><b>${t.n}</b><small class="tfx">${TFX[t.fx].d}</small><span>${act?'Liegt gerade auf':own?'Auflegen':`<span class="gem"></span>${t.p} Glutsteine`}</span></button>`; }).join('')}</div></section>`;
@@ -885,11 +1003,12 @@ function sheetCard(id){
   if(o.star>=MAXSTAR&&o.lvl>=cap) act='<p class="muted">Höchststand erreicht. Weitere Doppelte werden zu Gold.</p>';
   const own=ownSkins(id), cur=skinOn(id);
   const skin=own.length?`<div class="skinsel"><span>Motiv${SKINS[id]>1?` <small>${own.length} von ${SKINS[id]} gefunden</small>`:''}</span><div class="row-btns"><button class="btn${cur?'':' primary'}" data-act="skinSel" data-id="${id}:0">Standard</button>${own.map(v=>`<button class="btn${cur===v?' primary':''}" data-act="skinSel" data-id="${id}:${v}">✦ ${SKINS[id]>1?skinName(id,v):'Sondermotiv'}</button>`).join('')}</div></div>`:'';
+  const hn=(S.holo||{})[id]||0, holo=hn?`<div class="skinsel"><span>🌈 Holo <small>${hn}× gefunden</small></span><div class="row-btns"><button class="btn${holoOn(id)?'':' primary'}" data-act="holoSel" data-id="${id}:0">Normal</button><button class="btn${holoOn(id)?' primary':''}" data-act="holoSel" data-id="${id}:1">🌈 Holo</button></div></div>`:'';
   openSheet(`<div class="cardhead"><div><button class="artbtn" data-act="artOpen" data-id="${id}" aria-label="Bild groß ansehen">${cardHTML({id,lvl:o.lvl,star:o.star})}<span class="zoom">⤢ Groß ansehen</span></button></div><div><p class="eyebrow">${CATS[d.cat]} · Set ${SETS[d.set].n} · ${RAR[d.r]}</p><h2>${d.n}</h2>
   <p class="lore">„${LORE[id]}“</p><ul class="kv"><li><span>Level</span><b>${o.lvl} von ${cap}</b></li><li><span>Sterne</span><b>${'★'.repeat(o.star)}</b></li><li><span>Angriff / Leben</span><b>${now.a} / ${now.h}</b></li><li><span>Doppelte</span><b>${o.dup}</b></li><li><span>${itemIcon(d.cat,d.r,18)} ${iname}</span><b>${have}</b></li></ul>
   <p class="muted">${elLine(d.cat)}</p>${kws.length?`<ul class="gloss">${kws.map(k=>`<li>${k}</li>`).join('')}</ul>`:'<p class="muted">Keine Fähigkeiten, dafür kräftige Werte.</p>'}<p class="muted setbon"><b>Set ${SETS[d.set].n}:</b> ab 3 Karten ${SET_BONUS[d.set][0]}. Mit allen 6: ${SET_BONUS[d.set][1]}.</p></div></div>
   <div class="decknum"><span>Deck ${S.di+1}</span><button class="btn${inD?'':' primary'}" data-act="deckToggle" data-id="${id}" ${!inD&&full?'disabled':''}>${inD?'Herausnehmen':full?'Deck ist voll':'Ins Deck legen'}</button></div>
-  ${skin}${act}<button class="btn" data-act="close">Schließen</button>`);
+  ${skin}${holo}${act}<button class="btn" data-act="close">Schließen</button>`);
 }
 /* ====== Truhe aufdecken: Karte für Karte umdrehen ====== */
 let LQ=null;
@@ -899,16 +1018,17 @@ function drawReveal(){
   const it=LQ.items[LQ.ci], res=it.res, C=CHESTS[res.type], head=`<p class="eyebrow">${res.name||C.n}${LQ.items.length>1?` · ${LQ.ci+1} von ${LQ.items.length}`:''}</p>`;
   if(LQ.ki>=res.cards.length){
     const more=LQ.ci<LQ.items.length-1;
-    openSheet(`${head}<h2>${it.t||'Das war drin'}</h2><div class="grid g5">${res.cards.map((x,k)=>x.t==='kreatur'?`<button class="loot-i" data-act="artOpen" data-id="${x.id}">${cardHTML({id:x.id,lvl:S.cards[x.id].lvl,star:S.cards[x.id].star,skin:x.skin||undefined})}${x.mult>1?`<span class="mult">×${x.mult}</span>`:''}<span class="lt ${x.skin?'sp':x.kind}">${x.skin?'✦ Sondermotiv':x.kind==='neu'?'Neu':x.kind==='dup'?'Doppelt':'+'+x.gold+' Gold'}</span></button>`:`<div class="loot-i">${lootCardHTML(x)}<span class="lt">${lootLabel(x)}</span></div>`).join('')}</div>
+    openSheet(`${head}<h2>${it.t||'Das war drin'}</h2><div class="grid g5">${res.cards.map((x,k)=>x.t==='kreatur'?`<button class="loot-i" data-act="artOpen" data-id="${x.id}">${cardHTML({id:x.id,lvl:S.cards[x.id].lvl,star:S.cards[x.id].star,skin:x.skin||undefined})}${x.mult>1?`<span class="mult">×${x.mult}</span>`:''}<span class="lt ${x.holo?'holo':x.skin?'sp':x.kind}">${x.holo?'🌈 Holo':x.skin?'✦ Sondermotiv':x.kind==='neu'?'Neu':x.kind==='dup'?'Doppelt':'+'+x.gold+' Gold'}</span></button>`:`<div class="loot-i">${lootCardHTML(x)}<span class="lt">${lootLabel(x)}</span></div>`).join('')}</div>
     <button class="btn primary block" data-act="${more?'lootNextChest':'lootDone'}">${more?'Nächste Truhe':'Fertig'}</button>`,true); return;
   }
   const x=res.cards[LQ.ki], rar=lootRar(x);
+  if(LQ.flipped&&x.holo&&!x.holoFx){ x.holoFx=1; setTimeout(()=>{ sfx('rare3'); document.body.classList.remove('holoflash'); void document.body.offsetWidth; document.body.classList.add('holoflash'); setTimeout(()=>document.body.classList.remove('holoflash'),1300); },420); }
   if(!LQ.flipped){ openSheet(`${head}<h2 class="center">Karte ${LQ.ki+1} von ${res.cards.length}</h2><button class="big-back${rar>=1?' glow g'+rar:''}" data-act="lootFlip" aria-label="Karte umdrehen"><span class="back"></span></button><p class="muted center">Tippe auf die Karte, um sie umzudrehen.</p>`,true); return; }
   if(x.t!=='kreatur'){ openSheet(`${head}<div class="reveal"><div class="big"><div class="flip"><div class="fi"><div class="ff">${lootCardHTML(x)}</div><div class="fb"><span class="back"></span></div></div></div></div>
     <p class="lt neu">${lootLabel(x)}</p><h2>${lootTitle(x)}</h2><p class="muted">${lootText(x)}</p></div><button class="btn primary block" data-act="lootNext">Weiter</button>`,true); return; }
   const d=CARD[x.id], o=S.cards[x.id], kws=kwLong(kwOf(x.id,o.star));
-  openSheet(`${head}<div class="reveal r${d.r}"><div class="big"><div class="flip"><div class="fi"><div class="ff${x.skin?' skinrev':''}">${cardHTML({id:x.id,lvl:o.lvl,star:o.star,skin:x.skin||undefined})}${x.mult>1?`<span class="mult big">×${x.mult}</span>`:''}${x.skin?'<span class="skinband">✦ Sondermotiv ✦</span>':''}</div><div class="fb"><span class="back"></span></div></div></div></div>
-  ${x.skin?'<p class="skinnote">✦ Neues Sondermotiv freigeschaltet! ✦</p>':''}<p class="lt ${x.kind}">${kindLabel(x)}</p><h2>${d.n}</h2><p class="meta">${CATS[d.cat]} · Set ${SETS[d.set].n} · ${RAR[d.r]}${!isUnlocked(x.id)?' · noch nicht freigeschaltet':''}</p>
+  openSheet(`${head}<div class="reveal r${d.r}"><div class="big"><div class="flip"><div class="fi"><div class="ff${x.skin?' skinrev':''}">${cardHTML({id:x.id,lvl:o.lvl,star:o.star,skin:x.skin||undefined})}${x.mult>1?`<span class="mult big">×${x.mult}</span>`:''}${x.skin?'<span class="skinband">✦ Sondermotiv ✦</span>':''}${x.holo?'<span class="skinband holob">🌈 Holo 🌈</span>':''}</div><div class="fb"><span class="back"></span></div></div></div></div>
+  ${x.holo?'<p class="skinnote holon">🌈 Holokarte gefunden! 🌈</p>':''}${x.extra?`<p class="skinnote">Extrakarte aus ${esc(x.extra)}</p>`:''}${x.skin?'<p class="skinnote">✦ Neues Sondermotiv freigeschaltet! ✦</p>':''}<p class="lt ${x.kind}">${kindLabel(x)}</p><h2>${d.n}</h2><p class="meta">${CATS[d.cat]} · Set ${SETS[d.set].n} · ${RAR[d.r]}${!isUnlocked(x.id)?' · noch nicht freigeschaltet':''}</p>
   <p class="lore">„${LORE[d.id]}“</p>${kws.length?`<ul class="gloss">${kws.map(k=>`<li>${k}</li>`).join('')}</ul>`:''}<p class="meta">${elLine(d.cat)}</p></div>
   <button class="btn primary block" data-act="lootNext">Weiter</button>`,true);
 }
@@ -940,8 +1060,8 @@ function setInfo(html){ narr=html; if(B&&html&&narrLog[narrLog.length-1]!==html)
 function infoText(){ return infoCard?describe(infoCard):(narr||'Der Kampf läuft automatisch. Tippe eine Karte an, um sie zu lesen.'); }
 function heroHTML(s){
   const H=B[s], pct=Math.max(0,H.hp/H.maxHp*100);
-  const hk=s==='p'?S.hero:(ctx.mode==='arena'&&ctx.rival?rivalHero(ctx.rival):'');
-  return `<div class="hero" id="hero-${s}">${hk?heroImg(hk,'hb'):''}<b class="h-n">${s==='p'?esc(S.name):ctx.opp}</b><span class="hpbar"><i style="width:${pct}%"></i></span><span class="hpnum">${H.hp}</span></div>`;
+  const hk=s==='p'?S.hero:ctx.mode==='turm'?S.hero:(ctx.mode==='arena'&&ctx.rival?rivalHero(ctx.rival):'');
+  return `<div class="hero${s==='e'&&ctx.mode==='turm'?' mirror':''}" id="hero-${s}">${hk?heroImg(hk,'hb'):''}<b class="h-n">${s==='p'?esc(S.name):ctx.opp}</b><span class="hpbar"><i style="width:${pct}%"></i></span><span class="hpnum">${H.hp}</span></div>`;
 }
 function pileHTML(s){
   const P=B[s].pile, nx=P[0];
@@ -961,6 +1081,10 @@ function resultHTML(){
   if(r.promo) lines+=`<p class="r-line">Aufstieg in die ${r.promo}</p>`;
   if(r.foeSet) lines+=`<p class="r-line">👑 Gebiet heroisch bezwungen: das Set „${r.foeSet}“ gehört jetzt dir!</p>`;
   if(r.foeSkin) lines+=`<p class="r-line">✦ Dazu ein Sondermotiv für ${r.foeSkin}.</p>`;
+  if(r.turm) lines+=`<p class="r-line">🪞 ${r.turm}</p>`;
+  if(r.turmCard) lines+=`<div class="unlock">${cardHTML({id:r.turmCard,lvl:S.cards[r.turmCard].lvl,star:S.cards[r.turmCard].star})}<div><p class="eyebrow">Aus dem Spiegel${r.turmHolo?' · 🌈 Holo':''}</p><h3>${CARD[r.turmCard].n}</h3><p class="muted">Eine Spiegelbruch-Karte gehört jetzt dir.</p></div></div>`;
+  if(r.evBack) lines+=`<p class="r-line">🏆 Event geschafft! Kartenrücken „${r.evBack}“ freigeschaltet.</p>`;
+  if(r.turmBack) lines+=`<p class="r-line">🏆 Turmspitze erreicht! Kartenrücken „Spiegelbruch“ freigeschaltet.</p>`;
   if(r.champ) lines+=`<p class="r-line">🏆 Kartenrücken „Champion“ freigeschaltet!</p>`;
   if(r.demo) lines+=`<p class="r-line">Abstieg in die ${r.demo}</p><p class="muted">Du startest in der Mitte der Liga.</p>`;
   if(r.xp) lines+=`<p class="r-line"><span class="xpi">EP</span>+${r.xp} Erfahrung${r.lvup?` <small>Level ${r.lvup} erreicht!</small>`:''}</p>`;
@@ -973,7 +1097,7 @@ function resultHTML(){
   ${showStars?`<p class="muted">${r.stars===3?'Alle drei Karten stehen noch.':r.stars===2?'Zwei Karten stehen noch.':'Nur eine Karte steht noch, oder keine.'}</p>`:''}
   <div class="r-lines">${lines}</div>${un}
   ${r.win?'':'<p class="muted">Sieh dir das gegnerische Deck an und achte auf die Elemente. Leveln kannst du unter „Deck“.</p>'}
-  <div class="row-btns">${ctx.mode==='heraus'?`<button class="btn" data-act="leave">Zur Arena</button>${(chState().prog[ctx.w.rid]||0)<3?`<button class="btn primary" data-act="chNext">${r.win?'Nächster Kampf':'Nochmal'}</button>`:''}`:arena?'<button class="btn" data-act="leave">Zur Arena</button><button class="btn primary" data-act="nextduel">Nächstes Duell</button>':`<button class="btn" data-act="again">Nochmal</button><button class="btn primary" data-act="leave">${ctx.mode==='event'?'Zum Event':'Zur Kampagne'}</button>`}</div></div></div>`;
+  <div class="row-btns">${ctx.mode==='heraus'?`<button class="btn" data-act="leave">Zur Arena</button>${(chState().prog[ctx.w.rid]||0)<3?`<button class="btn primary" data-act="chNext">${r.win?'Nächster Kampf':'Nochmal'}</button>`:''}`:arena?'<button class="btn" data-act="leave">Zur Arena</button><button class="btn primary" data-act="nextduel">Nächstes Duell</button>':ctx.mode==='turm'?`<button class="btn" data-act="leave">Zum Turm</button>${r.win&&ctx.fl<TURM_N&&turm().fl>=ctx.fl?`<button class="btn primary" data-act="turmNext">Nächstes Stockwerk</button>`:`<button class="btn primary" data-act="again">Nochmal</button>`}`:`<button class="btn" data-act="again">Nochmal</button><button class="btn primary" data-act="leave">${ctx.mode==='event'?'Zum Event':'Zur Kampagne'}</button>`}</div></div></div>`;
 }
 function battleShell(){
   $('#b-root').innerHTML=`<div class="b-top"><button data-act="giveup" id="b-giveup">Aufgeben</button><b>${ctx.title}</b><button data-act="speed" id="b-speed" aria-label="Tempo ändern">Tempo ${S.speed}×</button></div>
@@ -1105,10 +1229,10 @@ function startBattle(c){
       openSheet(`<h2>Dein Deck ist nicht voll</h2><p class="muted">Im Deck sind ${n} von ${mx} möglichen Karten${res.lend.length?` (davon ${res.lend.length} geliehen)`:''}. Du hast noch passende Karten, die mitkämpfen könnten.</p>
       <div class="row-btns"><button class="btn" data-act="fightSmall">Trotzdem kämpfen</button><button class="btn" data-act="toDeck">Zum Deck</button><button class="btn primary" data-act="fillDeck">Auffüllen</button></div>`); return; } }
   closeSheet(); c.back=foeBack(c); ctx=c; result=null; infoCard=null; narr=''; narrLog=[]; skip=false; forfeit=false;
-  B= c.mode==='arena' ? newBattle(deckObjs(),rivalDeck(c.rival)) : c.mode==='heraus' ? newBattle(c.pDeck,c.eDeck) : c.mode==='event' ? newBattle(deckObjs(),evDeck(c.stage),c.stage.hp) : newBattle(deckObjs().concat(lendD),stageDeck(c.stage,c.hero),stageHp(c.stage,c.hero));
+  B= c.mode==='arena' ? newBattle(deckObjs(),rivalDeck(c.rival)) : c.mode==='heraus' ? newBattle(c.pDeck,c.eDeck) : c.mode==='event' ? newBattle(deckObjs(),evDeck(c.stage),c.stage.hp) : c.mode==='turm' ? newBattle(deckObjs(),turmDeck(c.fl)) : newBattle(deckObjs().concat(lendD),stageDeck(c.stage,c.hero),stageHp(c.stage,c.hero));
   if(c.mode==='heraus'){ const R=c.rule; if(R.noHero){ B.p.hp=B.p.maxHp=1; } if(R.eShield) B.e.pile.concat(B.e.lanes).forEach(x=>{ if(x) x.k.schild=(x.k.schild||0)+1; }); if(R.decay) B.decay=R.decay; }
   $('#battle').hidden=false; if(FXC.cv) fxSize(); battleShell(); renderBattle();
-  { const mc=(c.mode==='kampagne'||c.mode==='event')&&c.stage.boss?'endgegner':'kampf'; music(mc,curCat!==mc); }
+  { const mc=((c.mode==='kampagne'||c.mode==='event')&&c.stage.boss)||(c.mode==='turm'&&c.fl===TURM_N)?'endgegner':'kampf'; music(mc,curCat!==mc); }
   runBattle(++battleId);
 }
 
@@ -1158,10 +1282,21 @@ function finish(){
   }else if(ctx.mode==='event'){
     const E=ev(), st=ctx.stage;
     if(win&&E.day===ctx.day){ const prev=E.st[st.k]||0, n=Math.max(0,r.stars-prev); track('evWin'); if(r.stars===3) track('evThree');
+      if(!S.evPlayed.includes(E.set)) S.evPlayed.push(E.set);
+      if(st.k===4*EV_PER-1&&!S.evDone.includes(E.set)){ S.evDone.push(E.set); if(giveBack(evBackKey(E.set))) r.evBack=BACKS[evBackKey(E.set)].n; }
       if(n){ E.pts[st.tier]+=n; E.st[st.k]=r.stars; r.evPts={tier:st.tier,n}; }
       else{ /* Wiederholung: 1 Bronze, Bosse dreimal am Tag 1 Silber. */ E.rep=E.rep||{}; const k=st.k, used=E.rep[k]||0, t=st.boss&&used<3?1:0; if(st.boss) E.rep[k]=used+1; E.pts[t]++; r.evPts={tier:t,n:1,rep:1}; }
       r.xp=XP.win+XP.star*n; }
     else{ r.xp=forfeit?0:XP.lose; if(win) r.evOld=1; }
+  }else if(ctx.mode==='turm'){
+    const T=turm(), f=ctx.fl;
+    if(win){ r.xp=XP.win+XP.star*r.stars; r.gold=40+f*10;
+      if(f===T.fl+1){ T.fl=f; const rw=turmRew(f);
+        if(rw){ const pool=BASE.filter(c=>c.set==='spiegelbruch'&&c.r===rw.r), fresh=pool.filter(c=>!S.cards[c.id]), id=(fresh.length?fresh:pool)[Math.floor(Math.random()*(fresh.length||pool.length))].id;
+          const g=grant(id,false); r.turmCard=id; r.turmHolo=g.holo; if(!S.stat.best||CARD[id].r>CARD[S.stat.best].r) S.stat.best=id; }
+        if(f===TURM_N){ T.done=true; if(giveBack('spiegelbruch')) r.turmBack=1; r.gems=(r.gems||0)+GEM_BOSS; S.gems+=GEM_BOSS; } }
+      r.turm=`Stockwerk ${T.fl} von ${TURM_N} geschafft`; }
+    else{ r.gold=forfeit?0:5; r.xp=forfeit?0:XP.lose; }
   }else if(ctx.mode==='heraus'){
     const ch=chState(), w=ctx.w; r.chal=`${txt(ctx.rule.n,w.p)} · Kampf ${ctx.k+1} von 3`;
     if(win&&(ch.prog[w.rid]||0)===ctx.k){ ch.prog[w.rid]=ctx.k+1; r.gold=20+10*ctx.k; r.xp=XP.win;
@@ -1230,6 +1365,7 @@ const ACT={
   fillDeck(){ const c=pendingFight, cs=c&&c.mode==='kampagne'?stageCond(c.stage,c.hero):[]; autoFit(cs); render(); if(c){ pendingFight=null; c.okSmall=1; startBattle(c); } },
   autoFitDeck(){ autoFit([]); render(); sfx('place'); },
   toDeck(){ closeSheet(); tab='deck'; render(); },
+  holoSel(x){ const [id,v]=x.split(':'); if(!(S.holo||{})[id]) return; if(+v) delete S.holoOff[id]; else S.holoOff[id]=1; persist(); render(); sheetCard(id); },
   skinSel(x){ const [id,v]=x.split(':'), n=+v; if(n&&!ownSkins(id).includes(n)) return; S.skinOn[id]=n; persist(); render(); sheetCard(id); },
   saveNow(){ sheetSettings(); setTimeout(()=>{ const el=$('#savecode'); if(el) el.scrollIntoView({block:'center'}); ACT.export(); },60); },
   fxToggle(){ S.fxOff=!S.fxOff; persist(); ambApply(); sheetSettings(); },
@@ -1275,7 +1411,7 @@ const ACT={
     if(el.dataset.sure){ forfeit=true; skip=true; B.over='e'; if(tipDone){ const f=tipDone; tipDone=null; f(); } return; }
     el.dataset.sure='1'; el.textContent='Wirklich aufgeben?'; setTimeout(()=>{ if(el.isConnected){ delete el.dataset.sure; el.textContent='Aufgeben'; } },3000);
   },
-  again(){ if(ctx.mode==='event'){ startEv(ctx.stage.k); return; } startStage(ctx.stage.id,ctx.hero); },
+  again(){ if(ctx.mode==='turm'){ startTurm(ctx.fl); return; } if(ctx.mode==='event'){ startEv(ctx.stage.k); return; } startStage(ctx.stage.id,ctx.hero); },
   chNext(){ const i=ctx.ci; leaveBattle(); startChallenge(i); },
   arenaTab(id){ arenaTab=id; sfx('tap'); render(); },
   chDeck(id){ sheetChDeck(+id); }, chGo(id){ startChallenge(+id); },
@@ -1283,14 +1419,20 @@ const ACT={
     if(d.includes(id)) S.chDecks[k]=d.filter(y=>y!==id);
     else{ if(d.length>=chMax(w)){ toast(`Höchstens ${chMax(w)} Karten.`); return; } if(R.sets&&new Set(d.concat(id).map(y=>CARD[y].set)).size>R.sets){ toast(`Nur Karten aus ${R.sets} Sets erlaubt.`); return; } if(!rarRoom(d,CARD[id].r)){ toast(`Kein Platz mehr für ${RAR[CARD[id].r]}karten: höchstens 1 Diamant, 3 Gold oder Diamant, 6 ab Silber.`); return; } S.chDecks[k]=d.concat(id); }
     persist(); sheetChDeck(+i); },
-  leave(){ leaveBattle(); }
+  leave(){ leaveBattle(); },
+  turmOpen(){ if(!turmOpen()) return; sfx('flip'); tab='turm'; render(); music(tabMusic()); },
+  turmBack(){ sfx('tap'); tab='map'; render(); },
+  turmFl(f){ sfx('tap'); sheetTurm(+f); },
+  turmGo(f){ closeSheet(); startTurm(+f); },
+  turmNext(){ const f=turm().fl+1; leaveBattle(); if(f<=TURM_N) sheetTurm(f); }
 };
 
 /* ====== Tages-Event ======
    Jeden Tag ein anderes Event-Set. 4 Abschnitte mit je 16 Gefechten: 12 normale (Bronzepunkte), 3 Elite (Silberpunkte), 1 Boss (Goldpunkte).
    Punkte gibt es pro neuem Stern. Eventtruhen kosten Punkte und enthalten immer eine Eventkarte. Um Mitternacht beginnt alles neu. */
-const EV_SETS=Object.keys(SETS).filter(x=>SETS[x].ev), EV_PER=16, EV_ELITE=[4,9,13], EV_TN=['Bronze','Silber','Gold'];
-const EV_MAPS={riff:[1,2,0,4],maerchen:[2,3,0,1],amazonen:[2,1,4,0],gladiatoren:[0,3,2,4],walgesang:[1,2,3,4],stationnull:[3,0,4,1],abteilung:[6,1,3,4],roteschlucht:[0,4,2,3],frostmark:[4,1,2,3],sternenkurs:[4,1,3,0],neonstadt:[3,0,1,4],savanne:[2,0,4,1],kirschbluete:[2,4,1,3]};
+/* In der Rotation: alle Event-Sets außer Folgen-Sets, Weihnachten (fest am 24.12.) und dem Spiegelturm. */
+const EV_SETS=Object.keys(SETS).filter(x=>SETS[x].ev&&!SETS[x].story&&!SETS[x].fest&&!SETS[x].turm), EV_PER=16, EV_ELITE=[4,9,13], EV_TN=['Bronze','Silber','Gold'];
+const EV_MAPS={riff:[1,2,0,4],maerchen:[2,3,0,1],amazonen:[2,1,4,0],gladiatoren:[0,3,2,4],walgesang:[1,2,3,4],stationnull:[3,0,4,1],abteilung:[6,1,3,4],roteschlucht:[0,4,2,3],frostmark:[4,1,2,3],sternenkurs:[4,1,3,0],neonstadt:[3,0,1,4],savanne:[2,0,4,1],kirschbluete:[2,4,1,3],hafengosse:[1,3,0,4],mechkrieg:[0,4,3,2],fremdwelt:[2,3,1,4],welten:[6,0,4,3],weihnacht:[4,2,1,3]};
 const EV_AREAS={
  walgesang:['Die Brandung','Das offene Meer','Das Riff im Mondlicht','Die lichtlose Tiefe'],
  stationnull:['Die Andockschleuse','Die Kälteschlafkammer','Die Labore','Der Reaktorkern'],
@@ -1304,7 +1446,12 @@ const EV_AREAS={
  maerchen:['Der Waldrand','Das Lebkuchenhaus','Die Dornenhecke','Das Spiegelschloss'],
  amazonen:['Der Dschungelpfad','Die Wasserfälle','Das Kriegerlager','Der Thron der Königin'],
  gladiatoren:['Die Kasernen','Der Übungsplatz','Die Tierkäfige','Die große Arena'],
- kirschbluete:['Der Bambuswald','Das Teehaus','Die Tempelstufen','Der Fuchsschrein']};
+ kirschbluete:['Der Bambuswald','Das Teehaus','Die Tempelstufen','Der Fuchsschrein'],
+ hafengosse:['Der Fischmarkt','Die Kanäle','Der Hehlerkeller','Die Zisterne'],
+ mechkrieg:['Der Schrottplatz','Der Hangar','Die Frontlinie','Das Reaktorwerk'],
+ fremdwelt:['Die Absturzstelle','Der Leuchtwald','Die Sporenhöhlen','Das Nest'],
+ welten:['Der erste Riss','Die Gestrandeten','Die Zwischenwelt','Das Auge der Risse'],
+ weihnacht:['Das Lebkuchendorf','Der Winterwald','Die Wichtelwerkstatt','Der Nordpol']};
 const EV_CHEST=[
  {t:'holz',cost:10,n:'Event-Bronzetruhe',ev:[[0,75],[1,25]],bonus:[1,[1,2]]},
  {t:'silber',cost:6,n:'Event-Silbertruhe',ev:[[1,80],[2,20]],bonus:[2,[1,1]]},
@@ -1340,9 +1487,14 @@ function evTasks(day){
 }
 /* Stärke des Events richtet sich nach dem Durchschnittslevel deines Decks beim Start des Tages. */
 function evAnchor(){ try{ return deck().length?Math.max(1,deckLim().l):1; }catch(e){ return 1; } }
+function isXmas(d){ d=d||new Date(); return d.getMonth()===11&&d.getDate()===24; }
+/* Extra-Sets für Eventtruhen: Folgen-Sets nach der Folge, Weihnachten nach dem ersten Weihnachtsevent, Spiegelbruch nach dem Turm. */
+function evBonusSets(){ return Object.keys(SETS).filter(k=>{ const x=SETS[k]; if(!x.ev) return false;
+  if(x.story) return areaDone(x.story); if(x.fest) return S.evPlayed.includes(k); if(x.turm) return !!(S.turm&&S.turm.done); return false; }); }
+const EV_BONUS=.2;
 function ev(){
   const k=dayKey(); if(S.ev&&S.ev.day===k) return S.ev;
-  S.ev={day:k,set:evSetFor(evDayIdx()),anc:evAnchor(),st:{},pts:[0,0,0],tasks:evTasks(k)}; evArea=null; return S.ev;
+  S.ev={day:k,set:isXmas()?'weihnacht':evSetFor(evDayIdx()),anc:evAnchor(),st:{},pts:[0,0,0],tasks:evTasks(k)}; evArea=null; return S.ev;
 }
 function evTrack(k,n){ const E=S.ev; if(!E||E.day!==dayKey()) return;
   E.tasks.forEach(t=>{ if(t.k!==k||t.p>=t.g) return; t.p=Math.min(t.g,t.p+(n||1)); if(t.p>=t.g){ E.pts[0]+=3; if(t.h) E.pts[1]+=2; const m=`Event-Aufgabe geschafft: +3 Bronze${t.h?', +2 Silber':''}`; if(B) evPend.push(m); else setTimeout(()=>toast(m),50); } }); }
@@ -1368,6 +1520,41 @@ function evDeck(st){
 function evOpen(E,k){ return k===0||(E.st[k-1]||0)>0; }
 function evDot(){ const E=S.ev&&S.ev.day===dayKey()?S.ev:null; return !!E&&EV_CHEST.some((C,t)=>E.pts[t]>=C.cost); }
 function evLeft(){ const n=new Date(), m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1), d=Math.max(0,m-n), h=Math.floor(d/36e5), mi=Math.floor(d%36e5/6e4); return h?`${h} Std. ${mi} Min.`:`${mi} Min.`; }
+/* ====== Spiegelturm: nach Folge 2. Zwölf Stockwerke, der Gegner ist dein eigenes Deck aus dem Spiegel. ====== */
+const TURM_N=12, TURM_PTS=[[52,92],[44,85],[58,77],[43,70],[57,62],[45,55],[56,48],[46,41],[55,34],[47,27],[54,21],[51,12]];
+const TURM_SB=['aschefunke','spiegelmerle','spiegeljuna','spiegellaura','spiegelseda'];
+const TURM_NAMES=['Die Spiegeltür','Die erste Treppe','Das Echo','Die Glashalle','Der Riss im Spiegel','Die verkehrte Bibliothek','Das Aschefenster','Der Saal der Doppelgänger','Die rote Galerie','Der Sturz','Die letzte Stufe','Der Thron des Steins'];
+function turmOpen(){ return areaDone(6); }
+function turm(){ if(!S.turm) S.turm={fl:0,done:false}; return S.turm; }
+/* Belohnung je Stockwerk: jedes dritte bringt eine Spiegelbruch-Karte, oben der Gefallene Kartenbinder und der Rücken. */
+function turmRew(f){ return f===3?{r:0,n:'Spiegelbruch-Karte (Bronze)'}:f===6?{r:1,n:'Spiegelbruch-Karte (Silber)'}:f===9?{r:2,n:'Spiegel-Seda'}:f===12?{r:3,n:'Der Gefallene Kartenbinder + Kartenrücken'}:null; }
+function turmDeck(f){
+  const add=Math.floor(-3+f*.2), d=deckObjs().map(c=>{ const lvl=Math.max(1,Math.min(MAXLVL,c.lvl+add)); return {id:c.id,lvl,star:Math.min(MAXSTAR,Math.max(c.star,Math.ceil(lvl/5)))}; });
+  const nsb=f>=12?4:f>=10?3:f>=7?2:f>=4?1:0, order=d.map((c,i)=>i).sort((a,b)=>CARD[d[a].id].r-CARD[d[b].id].r);
+  for(let j=0;j<nsb&&j<order.length;j++){ const i=order[j]; d[i]=Object.assign({},d[i],{id:TURM_SB[j%TURM_SB.length]}); }
+  if(f>=12){ let i=d.findIndex(c=>CARD[c.id].r===3); if(i<0) i=order[order.length-1]; d[i]=Object.assign({},d[i],{id:'gefallenerkartenbinder'}); }
+  return d.map(c=>Object.assign(c,{skin:0,holo:0}));
+}
+function viewTurm(){
+  const T=turm(), next=Math.min(TURM_N,T.fl+1);
+  let h=`<div class="mapwrap"><div class="mapbox turmmap" style="--map:url(bilder/spiegelturm.jpg)">`;
+  TURM_PTS.forEach(([x,y],i)=>{ const f=i+1, done=f<=T.fl, cls=done?'done':f===next?'open':'locked', rw=turmRew(f);
+    h+=`<button class="mnode ${cls}${f===TURM_N?' boss':rw?' elite':''}" style="left:${x}%;top:${y}%" data-act="turmFl" data-id="${f}" ${done||f===next?'':'disabled'} aria-label="${f<=next?TURM_NAMES[i]:'Noch gesperrt'}"><span class="mn"><b>${f<=next?f:'?'}</b></span>${cls==='open'?`<span class="mtag">${TURM_NAMES[i]}</span>`:''}</button>`; });
+  h+=`<div class="mtitle"><p class="eyebrow">Spiegelturm</p><h2>${T.done?'Die Spitze ist erobert':`Stockwerk ${next} von ${TURM_N}`}</h2></div><button class="marrow l" data-act="turmBack">‹ Kampagne</button></div>
+  <aside class="mside"><section class="panelbox"><p class="eyebrow">Spiegelturm · ${T.fl}/${TURM_N}</p><h3 style="color:#d86ab8">${TURM_NAMES[next-1]}</h3>
+  <p class="muted">Hinter jedem Spiegel wartet dein eigenes Deck, nur verdreht. Weiter oben mischen sich Spiegelbruch-Karten dazu. Ganz oben sitzt der Gefallene Kartenbinder.</p>
+  <button class="btn primary block" data-act="turmFl" data-id="${next}">${T.done?'Nochmal zur Spitze':'Zum Stockwerk '+next}</button></section>
+  <section class="panelbox"><h3>Belohnungen</h3><ul class="kv">${[3,6,9,12].map(f=>`<li class="${T.fl>=f?'ok':''}"><span>${T.fl>=f?'✓ ':''}Stockwerk ${f}</span><b>${turmRew(f).n}</b></li>`).join('')}</ul><p class="muted">Danach tauchen Spiegelbruch-Karten auch in Eventtruhen auf.</p></section>
+  <section class="panelbox"><div class="sec-h"><h3>Spiegelbruch</h3><span class="count">${BASE.filter(c=>c.set==='spiegelbruch'&&S.cards[c.id]).length}/6</span></div><div class="evset">${BASE.filter(c=>c.set==='spiegelbruch').map(c=>`<img class="${S.cards[c.id]?'got':''}" src="${ART[c.id]}" alt="${c.n}" title="${c.n} · ${RAR[c.r]}">`).join('')}</div></section></aside></div>`;
+  return h;
+}
+function sheetTurm(f){
+  const T=turm(); if(f>T.fl+1||f<1||f>TURM_N) return; const e=turmDeck(f), rw=turmRew(f);
+  openSheet(`<p class="eyebrow">Spiegelturm · Stockwerk ${f}</p><h2>${TURM_NAMES[f-1]}</h2><p class="muted">Dein Deck aus dem Spiegel${e.some(c=>CARD[c.id].set==='spiegelbruch')?', dazu Spiegelbruch-Karten':''}. Gegnerlevel um ${e.reduce((a,c)=>a+c.lvl,0)/e.length|0}.</p>
+  <div class="grid g5 mini">${e.map(c=>cardHTML(c)).join('')}</div>${rw&&T.fl<f?`<p class="r-line">🏆 ${rw.n}</p>`:''}
+  <div class="row-btns"><button class="btn" data-act="close">Zurück</button><button class="btn primary" data-act="turmGo" data-id="${f}">Kämpfen</button></div>`);
+}
+function startTurm(f){ startBattle({mode:'turm',fl:f,title:`Spiegelturm · ${TURM_NAMES[f-1]}`,opp:'Dein Spiegelbild'}); }
 function viewEvent(){
   const E=ev(), L=evStages(E), Sx=SETS[E.set], cur=Math.min(3,Math.floor((L.find(s=>!E.st[s.k])||L[L.length-1]).k/EV_PER));
   if(evArea==null||evArea>cur) evArea=cur;
@@ -1379,11 +1566,12 @@ function viewEvent(){
   h+=`<div class="mtitle"><p class="eyebrow">Event · Abschnitt ${ROM[a+1]}</p><h2>${EV_AREAS[E.set][a]}</h2></div>`;
   if(a>0) h+=`<button class="marrow l" data-act="evGo" data-id="${a-1}">‹ ${EV_AREAS[E.set][a-1]}</button>`;
   if(a<cur) h+=`<button class="marrow r" data-act="evGo" data-id="${a+1}">${EV_AREAS[E.set][a+1]} ›</button>`;
-  h+=`</div><aside class="mside"><section class="panelbox"><p class="eyebrow">Tages-Event · endet in ${evLeft()}</p><h3 style="color:${Sx.col}">${Sx.n}</h3>
+  h+=`</div><aside class="mside"><section class="panelbox"><p class="eyebrow">${E.set==='weihnacht'?'🎄 Weihnachts-Event':'Tages-Event'} · endet in ${evLeft()}</p><h3 style="color:${Sx.col}">${Sx.n}</h3>
   <div class="evpts">${E.pts.map((n,t)=>`<span><img src="${medal(t)}" alt="${EV_TN[t]}punkte">${n}</span>`).join('')}</div>
   ${next?`<button class="btn primary block" data-act="evStage" data-id="${next.k}">${next.n}</button>`:'<p class="muted">Abschnitt geschafft!</p>'}
   <p class="muted">Pro neuem Stern: Bronze bei normalen Gefechten, Silber bei Elite, Gold beim Boss. Um Mitternacht beginnt ein neues Event.</p></section>
-  <section class="panelbox"><h3>Eventtruhen</h3><div class="evchests">${EV_CHEST.map((C,t)=>`<button class="btn${E.pts[t]>=C.cost?' primary':''}" data-act="evChest" data-id="${t}" ${E.pts[t]>=C.cost?'':'disabled'}><img src="bilder/truhe-${C.t}.png" alt="" width="34" height="34"><span>${C.n.replace('Event-','')}<small><img src="${medal(t)}" alt="" width="14" height="14">${C.cost}</small></span></button>`).join('')}</div><p class="muted">Jede Truhe enthält garantiert eine ${Sx.n}-Karte.</p></section>
+  <section class="panelbox"><h3>Eventtruhen</h3><div class="evchests">${EV_CHEST.map((C,t)=>`<button class="btn${E.pts[t]>=C.cost?' primary':''}" data-act="evChest" data-id="${t}" ${E.pts[t]>=C.cost?'':'disabled'}><img src="bilder/truhe-${C.t}.png" alt="" width="34" height="34"><span>${C.n.replace('Event-','')}<small><img src="${medal(t)}" alt="" width="14" height="14">${C.cost}</small></span></button>`).join('')}</div><p class="muted">Jede Truhe enthält garantiert eine ${Sx.n}-Karte.${evBonusSets().filter(k=>k!==E.set).length?` Mit ${Math.round(EV_BONUS*100)} % Chance kommt eine Extrakarte aus ${evBonusSets().filter(k=>k!==E.set).map(k=>SETS[k].n).join(', ')} dazu.`:''}</p></section>
+  ${(()=>{ const bk=evBackKey(E.set); return bk?`<section class="panelbox evback"><img src="${backSrc(bk)}" alt=""><div><h3>Kartenrücken</h3><p class="muted">${S.backs.includes(bk)?`„${BACKS[bk].n}“ gehört dir schon.`:`Besiege den Endgegner im vierten Abschnitt und der Rücken „${BACKS[bk].n}“ gehört dir.`}</p></div></section>`:''; })()}
   <section class="panelbox"><h3>Event-Aufgaben</h3><ul class="evtasks">${E.tasks.map(t=>`<li class="${t.p>=t.g?'ok':''}"><span>${t.p>=t.g?'✓ ':''}${t.t}</span><small>${t.p}/${t.g} · +3 B${t.h?', +2 S':''}</small></li>`).join('')}</ul></section>
   <section class="panelbox"><div class="sec-h"><h3>Set</h3><span class="count">${have}/6</span></div><div class="evset">${cards.map(c=>`<img class="${S.cards[c.id]?'got':''}" src="${ART[c.id]}" alt="${c.n}" title="${c.n} · ${RAR[c.r]}">`).join('')}</div></section></aside></div>`;
   return h;
@@ -1401,6 +1589,8 @@ function evChest(t){
   const res=openChest(C.t,0,{ev:1}), r=pick(C.ev), pool=BASE.filter(c=>c.set===E.set&&c.r===r), id=weighted(pool).id;
   if(!S.stat.best||CARD[id].r>CARD[S.stat.best].r) S.stat.best=id;
   res.cards.unshift(Object.assign({t:'kreatur',mult:1},grant(id,!!SKINS[id]&&Math.random()<.06)));
+  { const bs=evBonusSets().filter(k=>k!==E.set); if(bs.length&&Math.random()<EV_BONUS){ const set=bs[Math.floor(Math.random()*bs.length)], p2=BASE.filter(c=>c.set===set&&c.r===r);
+    if(p2.length){ const id2=weighted(p2).id; res.cards.splice(1,0,Object.assign({t:'kreatur',mult:1,extra:SETS[set].n},grant(id2,!!SKINS[id2]&&Math.random()<.06))); } } }
   if(C.bonus){ const n=rnd2(...C.bonus[1]); E.pts[C.bonus[0]]+=n; res.cards.push({t:'punkte',tier:C.bonus[0],n}); }
   res.name=C.n; persist(); render(); revealChests([{t:'',res}],()=>render());
 }
@@ -1478,6 +1668,12 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '||e.key==='Enter'){ const t=keyTarget(); if(t){ e.preventDefault(); t.click(); } }
 });
 
+/* Holo-Glanz folgt dem Neigen des Handys oder der Maus. Ohne Eingabe wandert er langsam von selbst. */
+{ let raf=0, hx=50, hy=50, last=0; const setH=()=>{ raf=0; const st=document.documentElement.style; st.setProperty('--hx',hx.toFixed(1)+'%'); st.setProperty('--hy',hy.toFixed(1)+'%'); };
+  const q=()=>{ if(!raf) raf=requestAnimationFrame(setH); };
+  addEventListener('mousemove',e=>{ last=performance.now(); hx=e.clientX/innerWidth*100; hy=e.clientY/innerHeight*100; q(); },{passive:true});
+  addEventListener('deviceorientation',e=>{ if(e.gamma==null) return; last=performance.now(); hx=50+Math.max(-45,Math.min(45,e.gamma))*1.1; hy=50+Math.max(-45,Math.min(45,(e.beta||0)-40))*1.1; q(); },{passive:true});
+  if(!RM) setInterval(()=>{ const t=performance.now(); if(t-last>3000&&!document.hidden&&document.querySelector('.card.holo')){ hx=50+Math.sin(t/1400)*40; hy=50+Math.cos(t/1900)*30; q(); } },80); }
 function start(data){
   S=data&&data.save?sane(data.save):load(); tab=(data&&data.tab)||'map'; menuOn=!(data&&data.tab); wantLoop=tabMusic();
   applyTheme(); render(); persist(); renderMenu();
