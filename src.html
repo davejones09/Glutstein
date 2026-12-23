@@ -697,6 +697,14 @@ body.holoflash::after{content:"";position:fixed;inset:0;z-index:9999;pointer-eve
 .turmmap .mnode.elite .mn{box-shadow:0 0 0 2px #d86ab8,0 0 10px #d86ab8}
 .grid.mini{gap:4px}
 .hero.mirror .hb{transform:scaleX(-1);filter:hue-rotate(270deg) saturate(1.3) brightness(.85)}
+body.tremble{animation:tremble .35s}
+@keyframes tremble{25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-1px)}}
+@media (prefers-reduced-motion:reduce){body.tremble{animation:none}}
+.card video.anim{position:absolute;inset:var(--iy,0) var(--ix,0);width:calc(100% - 2*var(--ix,0px));height:calc(100% - 2*var(--iy,0px));object-fit:cover;object-position:center 28%;border-radius:2%;z-index:0;pointer-events:none}
+.card.anim .nm::after{content:" ✦✦";color:#ffe08a;font-size:.7em}
+.art-img video{width:100%;height:100%;object-fit:contain}
+.animrev{display:flex;gap:20px;align-items:center}.animrev .big{position:relative;width:min(170px,42vh);flex:none;margin:8px 0}.animrev .skinband{top:-10px}
+.animhint{font-size:.85em}
 </style>
 </head>
 <body>
