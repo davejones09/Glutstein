@@ -839,7 +839,7 @@ function kwLong(k){ return Object.entries(k).map(([x,v])=>`<b>${KW[x].n}${KWP[x]
 function skinOn(id){ const v=S.skinOn[id]|0; return ownSkins(id).includes(v)?v:0; }
 function cardHTML(c,cls){
   const d=CARD[c.id], lvl=c.lvl||1, star=c.star||1, st=stats(c.id,lvl,star), a=c.a??st.a, h=c.h??st.h, mh=c.mh??st.h, k=c.k||kwOf(c.id,star), kw=kwLine(k), sk=c.skin??skinOn(c.id), src=skinSrc(c.id,sk), ho=c.holo??holoOn(c.id), sb=d.set==='spiegelbruch', an=c.anim??animOn(c.id,sk), inB=c.uid!=null;
-  return `<span class="card r${d.r}${sk?' sp':''}${an?' anim':''}${ho?' holo':''}${sb?' sb':''} ${cls||''}" style="--art:url(${src});--ec:${CCOL[d.cat][1]}"><span class="frm"></span><img class="elc" src="bilder/items/${d.cat}-1.png" alt="" title="${CATS[d.cat]}">${an?`<video class="anim" src="${animSrc(c.id)}" poster="${src}" muted loop playsinline ${inB?'preload="metadata"':'autoplay preload="auto"'}></video>`:''}${sk?'<span class="glint"></span>':''}${sb?`<span class="sbx" style="--sbd:${(hash(c.id)%40)/10}s"><i class="sbo"></i><i class="sbc"></i><i class="sbs"></i></span>`:''}${ho?'<span class="holo-l"></span>':''}${c.lend?'<span class="lendb">Leihkarte</span>':''}<span class="setb" style="--fc:${SCOL(d.set)}" title="Set ${SETS[d.set].n}">${SETS[d.set].l}</span><span class="lvl">${lvl}</span><span class="plate"><span class="stc">${'★'.repeat(star)}</span><b class="nm">${d.n}</b>${kw?`<span class="kw">${kw}</span>`:''}</span><span class="atk${a>st.a?' up':''}">${a}</span><span class="rarl">${RAR[d.r]}</span><span class="hp${h<mh?' hurt':''}">${Math.max(0,h)}</span></span>`;
+  return `<span class="card r${d.r}${sk?' sp':''}${an?' anim':''}${ho?' holo':''}${sb?' sb':''} ${cls||''}" style="--art:url(${src});--ec:${CCOL[d.cat][1]}"><span class="frm"></span><img class="elc" src="bilder/items/${d.cat}-1.png" alt="" title="${CATS[d.cat]}">${an?`<video class="anim" src="${animSrc(c.id)}" poster="${src}" muted loop playsinline ${inB?'preload="metadata"':'autoplay preload="auto"'}></video>`:''}${sk?'<span class="glint"></span>':''}${sb?`<span class="sbx" style="--sbd:${(hash(c.id)%40)/10}s"><i class="sbo"></i><i class="sbc"></i><i class="sbs"></i></span>`:''}${ho?`<span class="holo-l" style="--hd:-${(hash(c.id)%40)/10}s"><i class="hv"></i><i class="hs"></i><i class="hg"></i><i class="hg"></i></span>`:''}${c.lend?'<span class="lendb">Leihkarte</span>':''}<span class="setb" style="--fc:${SCOL(d.set)}" title="Set ${SETS[d.set].n}">${SETS[d.set].l}</span><span class="lvl">${lvl}</span><span class="plate"><span class="stc">${'★'.repeat(star)}</span><b class="nm">${d.n}</b>${kw?`<span class="kw">${kw}</span>`:''}</span><span class="atk${a>st.a?' up':''}">${a}</span><span class="rarl">${RAR[d.r]}</span><span class="hp${h<mh?' hurt':''}">${Math.max(0,h)}</span></span>`;
 }
 function itemIcon(cat,q,size){ const z=Math.round((size||22)*1.25); return `<img class="itm" src="bilder/items/${cat}-${q}.png" width="${z}" height="${z}" alt="">`; }
 function skipIcon(z){ z=Math.round(z*1.25); return `<img class="itm" src="bilder/items/rolle.png" width="${z}" height="${z}" alt="">`; }
@@ -1776,12 +1776,11 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '||e.key==='Enter'){ const t=keyTarget(); if(t){ e.preventDefault(); t.click(); } }
 });
 
-/* Holo-Glanz folgt dem Neigen des Handys oder der Maus. Ohne Eingabe wandert er langsam von selbst. */
+/* Holo-Schleier folgt dem Neigen des Handys oder der Maus, der Schimmerstreifen läuft per CSS von selbst. */
 { let raf=0, hx=50, hy=50, last=0; const setH=()=>{ raf=0; const st=document.documentElement.style; st.setProperty('--hx',hx.toFixed(1)+'%'); st.setProperty('--hy',hy.toFixed(1)+'%'); };
   const q=()=>{ if(!raf) raf=requestAnimationFrame(setH); };
   addEventListener('mousemove',e=>{ last=performance.now(); hx=e.clientX/innerWidth*100; hy=e.clientY/innerHeight*100; q(); },{passive:true});
-  addEventListener('deviceorientation',e=>{ if(e.gamma==null) return; last=performance.now(); hx=50+Math.max(-45,Math.min(45,e.gamma))*1.1; hy=50+Math.max(-45,Math.min(45,(e.beta||0)-40))*1.1; q(); },{passive:true});
-  if(!RM) setInterval(()=>{ const t=performance.now(); if(t-last>3000&&!document.hidden&&document.querySelector('.card.holo')){ hx=50+Math.sin(t/1400)*40; hy=50+Math.cos(t/1900)*30; q(); } },80); }
+  addEventListener('deviceorientation',e=>{ if(e.gamma==null) return; last=performance.now(); hx=50+Math.max(-45,Math.min(45,e.gamma))*1.1; hy=50+Math.max(-45,Math.min(45,(e.beta||0)-40))*1.1; q(); },{passive:true}); }
 function start(data){
   S=data&&data.save?sane(data.save):load(); tab=(data&&data.tab)||'map'; menuOn=!(data&&data.tab); wantLoop=tabMusic();
   applyTheme(); render(); persist(); renderMenu(); animCheck(true);

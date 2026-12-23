@@ -668,14 +668,22 @@ img.pt.bi-pt{width:min(46vh,240px);height:min(46vh,240px);filter:drop-shadow(0 0
 
 /* Holokarten: Regenbogen, der mit Neigen oder Maus wandert */
 :root{--hx:50%;--hy:50%}
-.card .holo-l{position:absolute;inset:var(--iy,0) var(--ix,0);z-index:3;pointer-events:none;border-radius:2%;mix-blend-mode:screen;opacity:.9;
- background:linear-gradient(115deg,transparent 18%,rgba(255,70,120,.32) 28%,rgba(255,215,70,.32) 36%,rgba(70,255,140,.32) 44%,rgba(70,200,255,.32) 52%,rgba(170,80,255,.32) 60%,transparent 70%),
-  radial-gradient(circle at var(--hx) var(--hy),rgba(255,255,255,.28),transparent 40%),
-  repeating-linear-gradient(55deg,rgba(255,255,255,0) 0 6px,rgba(255,255,255,.05) 6px 7px);
- background-size:260% 260%,100% 100%,100% 100%;background-position:var(--hx) var(--hy),0 0,0 0;transition:background-position .15s linear}
+.card .holo-l{position:absolute;inset:var(--iy,0) var(--ix,0);z-index:0;pointer-events:none;border-radius:2%;overflow:hidden}
+.card .holo-l i{position:absolute;inset:0;display:block}
+/* feiner Regenbogenschleier, folgt dem Neigen */
+.card .holo-l .hv{mix-blend-mode:soft-light;opacity:.22;background:linear-gradient(125deg,#ff4d8a,#ffd84d,#5dff9a,#4dc8ff,#b05dff,#ff4d8a,#ffd84d);background-size:300% 300%;background-position:var(--hx) var(--hy);transition:background-position .2s linear}
+/* schmaler Schimmerstreifen, der von selbst über die Karte wandert */
+.card .holo-l .hs{inset:-20% -60%;mix-blend-mode:screen;opacity:1;background:linear-gradient(110deg,transparent 42%,rgba(255,90,150,.22) 45%,rgba(255,225,110,.28) 47%,rgba(120,255,170,.28) 49%,rgba(110,210,255,.28) 51%,rgba(190,120,255,.22) 53%,transparent 56%);
+ animation:holoSweep 4.2s ease-in-out infinite;animation-delay:var(--hd,0s);translate:calc((var(--hx) - 50%) * .25) 0}
+@keyframes holoSweep{0%{transform:translateX(-45%)}55%,100%{transform:translateX(45%)}}
+/* kleine Glitzerpunkte */
+.card .holo-l .hg{mix-blend-mode:screen;background:radial-gradient(circle at 22% 30%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 70% 18%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 60% 62%,rgba(255,255,255,.9) 0 1px,transparent 3px);opacity:0;animation:holoGlit 3.1s ease-in-out infinite;animation-delay:var(--hd,0s)}
+.card .holo-l .hg+.hg{background:radial-gradient(circle at 38% 48%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 82% 40%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 30% 75%,rgba(255,255,255,.9) 0 1px,transparent 3px);animation-duration:3.7s;animation-delay:calc(var(--hd,0s) - 1.6s)}
+@keyframes holoGlit{0%,60%,100%{opacity:0}70%{opacity:1}80%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.card .holo-l .hs,.card .holo-l .hg{animation:none}}
 .card.holo{box-shadow:0 0 0 2px var(--fr),0 0 12px rgba(160,200,255,.55),0 4px 10px rgba(0,0,0,.45)}
 .card.holo .nm::before{content:"🌈 ";font-size:.8em}
-#battle .card .holo-l{opacity:.5}
+#battle .card .holo-l{opacity:.6}
 body.holoflash::after{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;background:conic-gradient(from 0deg,#ff4d6d,#ffd84d,#5dff8a,#4dd2ff,#b04dff,#ff4d6d);mix-blend-mode:screen;animation:holofl 1.3s ease-out forwards}
 @keyframes holofl{0%{opacity:0}15%{opacity:.75}100%{opacity:0}}
 .lt.holo{background:linear-gradient(90deg,#ff6b8a,#ffd84d,#5dff8a,#4dd2ff,#b04dff);color:#1a1410}
@@ -2862,7 +2870,7 @@ function kwLong(k){ return Object.entries(k).map(([x,v])=>`<b>${KW[x].n}${KWP[x]
 function skinOn(id){ const v=S.skinOn[id]|0; return ownSkins(id).includes(v)?v:0; }
 function cardHTML(c,cls){
   const d=CARD[c.id], lvl=c.lvl||1, star=c.star||1, st=stats(c.id,lvl,star), a=c.a??st.a, h=c.h??st.h, mh=c.mh??st.h, k=c.k||kwOf(c.id,star), kw=kwLine(k), sk=c.skin??skinOn(c.id), src=skinSrc(c.id,sk), ho=c.holo??holoOn(c.id), sb=d.set==='spiegelbruch', an=c.anim??animOn(c.id,sk), inB=c.uid!=null;
-  return `<span class="card r${d.r}${sk?' sp':''}${an?' anim':''}${ho?' holo':''}${sb?' sb':''} ${cls||''}" style="--art:url(${src});--ec:${CCOL[d.cat][1]}"><span class="frm"></span><img class="elc" src="bilder/items/${d.cat}-1.png" alt="" title="${CATS[d.cat]}">${an?`<video class="anim" src="${animSrc(c.id)}" poster="${src}" muted loop playsinline ${inB?'preload="metadata"':'autoplay preload="auto"'}></video>`:''}${sk?'<span class="glint"></span>':''}${sb?`<span class="sbx" style="--sbd:${(hash(c.id)%40)/10}s"><i class="sbo"></i><i class="sbc"></i><i class="sbs"></i></span>`:''}${ho?'<span class="holo-l"></span>':''}${c.lend?'<span class="lendb">Leihkarte</span>':''}<span class="setb" style="--fc:${SCOL(d.set)}" title="Set ${SETS[d.set].n}">${SETS[d.set].l}</span><span class="lvl">${lvl}</span><span class="plate"><span class="stc">${'★'.repeat(star)}</span><b class="nm">${d.n}</b>${kw?`<span class="kw">${kw}</span>`:''}</span><span class="atk${a>st.a?' up':''}">${a}</span><span class="rarl">${RAR[d.r]}</span><span class="hp${h<mh?' hurt':''}">${Math.max(0,h)}</span></span>`;
+  return `<span class="card r${d.r}${sk?' sp':''}${an?' anim':''}${ho?' holo':''}${sb?' sb':''} ${cls||''}" style="--art:url(${src});--ec:${CCOL[d.cat][1]}"><span class="frm"></span><img class="elc" src="bilder/items/${d.cat}-1.png" alt="" title="${CATS[d.cat]}">${an?`<video class="anim" src="${animSrc(c.id)}" poster="${src}" muted loop playsinline ${inB?'preload="metadata"':'autoplay preload="auto"'}></video>`:''}${sk?'<span class="glint"></span>':''}${sb?`<span class="sbx" style="--sbd:${(hash(c.id)%40)/10}s"><i class="sbo"></i><i class="sbc"></i><i class="sbs"></i></span>`:''}${ho?`<span class="holo-l" style="--hd:-${(hash(c.id)%40)/10}s"><i class="hv"></i><i class="hs"></i><i class="hg"></i><i class="hg"></i></span>`:''}${c.lend?'<span class="lendb">Leihkarte</span>':''}<span class="setb" style="--fc:${SCOL(d.set)}" title="Set ${SETS[d.set].n}">${SETS[d.set].l}</span><span class="lvl">${lvl}</span><span class="plate"><span class="stc">${'★'.repeat(star)}</span><b class="nm">${d.n}</b>${kw?`<span class="kw">${kw}</span>`:''}</span><span class="atk${a>st.a?' up':''}">${a}</span><span class="rarl">${RAR[d.r]}</span><span class="hp${h<mh?' hurt':''}">${Math.max(0,h)}</span></span>`;
 }
 function itemIcon(cat,q,size){ const z=Math.round((size||22)*1.25); return `<img class="itm" src="bilder/items/${cat}-${q}.png" width="${z}" height="${z}" alt="">`; }
 function skipIcon(z){ z=Math.round(z*1.25); return `<img class="itm" src="bilder/items/rolle.png" width="${z}" height="${z}" alt="">`; }
@@ -3799,12 +3807,11 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '||e.key==='Enter'){ const t=keyTarget(); if(t){ e.preventDefault(); t.click(); } }
 });
 
-/* Holo-Glanz folgt dem Neigen des Handys oder der Maus. Ohne Eingabe wandert er langsam von selbst. */
+/* Holo-Schleier folgt dem Neigen des Handys oder der Maus, der Schimmerstreifen läuft per CSS von selbst. */
 { let raf=0, hx=50, hy=50, last=0; const setH=()=>{ raf=0; const st=document.documentElement.style; st.setProperty('--hx',hx.toFixed(1)+'%'); st.setProperty('--hy',hy.toFixed(1)+'%'); };
   const q=()=>{ if(!raf) raf=requestAnimationFrame(setH); };
   addEventListener('mousemove',e=>{ last=performance.now(); hx=e.clientX/innerWidth*100; hy=e.clientY/innerHeight*100; q(); },{passive:true});
-  addEventListener('deviceorientation',e=>{ if(e.gamma==null) return; last=performance.now(); hx=50+Math.max(-45,Math.min(45,e.gamma))*1.1; hy=50+Math.max(-45,Math.min(45,(e.beta||0)-40))*1.1; q(); },{passive:true});
-  if(!RM) setInterval(()=>{ const t=performance.now(); if(t-last>3000&&!document.hidden&&document.querySelector('.card.holo')){ hx=50+Math.sin(t/1400)*40; hy=50+Math.cos(t/1900)*30; q(); } },80); }
+  addEventListener('deviceorientation',e=>{ if(e.gamma==null) return; last=performance.now(); hx=50+Math.max(-45,Math.min(45,e.gamma))*1.1; hy=50+Math.max(-45,Math.min(45,(e.beta||0)-40))*1.1; q(); },{passive:true}); }
 function start(data){
   S=data&&data.save?sane(data.save):load(); tab=(data&&data.tab)||'map'; menuOn=!(data&&data.tab); wantLoop=tabMusic();
   applyTheme(); render(); persist(); renderMenu(); animCheck(true);
