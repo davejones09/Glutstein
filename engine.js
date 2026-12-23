@@ -572,7 +572,8 @@ function newBattle(pDeck,oppDeck,oppHp,rnd){
   for(let l=0;l<LANES;l++){ refill(B,'p',l,[]); refill(B,'e',l,[]); }
   return B;
 }
-function refill(B,s,l,ev){ const S=B[s]; if(S.lanes[l]||!S.pile.length) return; const c=S.pile.shift(); c.fresh=true; S.lanes[l]=c; ev.push({t:'enter',s,l,n:CARD[c.id].n}); }
+function refill(B,s,l,ev){ const S=B[s]; if(S.lanes[l]||!S.pile.length) return; const c=S.pile.shift(); c.fresh=true; S.lanes[l]=c; ev.push({t:'enter',s,l,n:CARD[c.id].n});
+  if(B.haz&&B.haz.enter&&c.hf&&B.round>0){ const d=Math.max(1,Math.round(c.mh*B.haz.enter*c.hf)); c.h=Math.max(1,c.h-d); ev.push({t:'hit',s,l,d,h:c.h,st:0,n:CARD[c.id].n,by:B.haz.n}); } }
 function alive(S){ return S.lanes.some(Boolean)||S.pile.length>0; }
 function checkOver(B,ev){
   if(B.over) return; const pd=B.p.hp<=0||!alive(B.p), ed=B.e.hp<=0||!alive(B.e);
@@ -602,6 +603,7 @@ function roundStart(B){
   const ev=[]; if(B.over) return ev; B.round++; ev.push({t:'round',r:B.round});
   if(B.round>=FATIGUE_FROM){ const d=(B.round-FATIGUE_FROM+1)*FATIGUE_DMG; hurtHero(B,'p',d,ev,'fatigue'); hurtHero(B,'e',d,ev,'fatigue'); checkOver(B,ev); if(B.over) return ev; }
   if(B.decay) ['p','e'].forEach(s=>B[s].lanes.forEach((c,l)=>{ if(c&&c.h>0){ const d=Math.max(1,Math.round(c.mh*B.decay)); c.h-=d; ev.push({t:'hit',s,l,d,h:Math.max(0,c.h),st:0,n:CARD[c.id].n,by:'Der Zerfall'}); } }));
+  if(B.haz&&B.haz.dot) ['p','e'].forEach(s=>B[s].lanes.forEach((c,l)=>{ if(c&&c.h>0&&c.hf){ const d=Math.max(1,Math.round(c.mh*B.haz.dot*c.hf)); c.h-=d; ev.push({t:'hit',s,l,d,h:Math.max(0,c.h),st:0,n:CARD[c.id].n,by:B.haz.n}); } }));
   ['p','e'].forEach(s=>{ const S=B[s]; if(S.regen&&S.hp<S.maxHp){ const b=S.hp; S.hp=Math.min(S.maxHp,S.hp+S.regen); ev.push({t:'heroheal',s,d:S.hp-b}); } });
   ['p','e'].forEach(s=>{
     const S=B[s], O=B[other(s)];
@@ -613,13 +615,13 @@ function roundStart(B){
   ['p','e'].forEach(s=>{ const S=B[s], O=B[other(s)];
     if(S.curse) O.lanes.forEach((o,l)=>{ if(o&&o.h>0){ const d=Math.max(1,Math.round(o.mh*S.curse)); o.h-=d; ev.push({t:'hit',s:other(s),l,d,h:Math.max(0,o.h),st:0,n:CARD[o.id].n,by:'Der Fluch des Totenwalds'}); } });
     if(B.round>1) S.lanes.forEach((c,l)=>{ if(c&&c.h>0&&c.fx&&c.fx.grow){ const add=Math.max(1,Math.round(c.a0*c.fx.grow)); c.a+=add; ev.push({t:'buff',s,l,n:CARD[c.id].n,d:add,why:'wachsen'}); } });
-    if(S.mend){ let w=-1, best=1; S.lanes.forEach((c,l)=>{ if(c&&c.h>0&&c.h/c.mh<best){ best=c.h/c.mh; w=l; } }); if(w>=0){ const c=S.lanes[w], b=c.h; c.h=Math.min(c.mh,c.h+Math.round(c.mh*S.mend)); ev.push({t:'heal',s,l:w,d:c.h-b,h:c.h,n:CARD[c.id].n}); } }
+    if(S.mend){ let w=-1, best=1; S.lanes.forEach((c,l)=>{ if(c&&c.h>0&&c.h/c.mh<best){ best=c.h/c.mh; w=l; } }); if(w>=0){ const c=S.lanes[w], b=c.h; c.h=Math.min(c.mh,c.h+Math.round(c.mh*S.mend*hazHeal(B,c))); ev.push({t:'heal',s,l:w,d:c.h-b,h:c.h,n:CARD[c.id].n}); } }
   });
   ['p','e'].forEach(s=>{
     const S=B[s];
     S.lanes.forEach((c,l)=>{ if(!c||c.h<=0) return;
-      if(c.k.heilung&&c.h<c.mh){ const b=c.h; c.h=Math.min(c.mh,c.h+Math.round(c.mh*c.k.heilung*KWP.heilung/100)); ev.push({t:'heal',s,l,d:c.h-b,h:c.h,n:CARD[c.id].n}); }
-      if(c.k.segen) S.lanes.forEach((o,j)=>{ if(o&&o.h>0&&o.h<o.mh){ const b=o.h; o.h=Math.min(o.mh,o.h+Math.round(o.mh*c.k.segen*KWP.segen/100)); ev.push({t:'heal',s,l:j,d:o.h-b,h:o.h,n:CARD[o.id].n}); } });
+      if(c.k.heilung&&c.h<c.mh){ const b=c.h; c.h=Math.min(c.mh,c.h+Math.round(c.mh*c.k.heilung*KWP.heilung/100*hazHeal(B,c))); ev.push({t:'heal',s,l,d:c.h-b,h:c.h,n:CARD[c.id].n}); }
+      if(c.k.segen) S.lanes.forEach((o,j)=>{ if(o&&o.h>0&&o.h<o.mh){ const b=o.h; o.h=Math.min(o.mh,o.h+Math.round(o.mh*c.k.segen*KWP.segen/100*hazHeal(B,o))); ev.push({t:'heal',s,l:j,d:o.h-b,h:o.h,n:CARD[o.id].n}); } });
     });
   });
   killDead(B,ev); checkOver(B,ev);
@@ -635,6 +637,8 @@ function fightLane(B,l){
   plan.forEach(p=>{
     const n=CARD[p.c.id].n;
     const m=outMult(B,p.s,p.c);
+    if(B.haz&&B.haz.miss&&p.c.hf&&B.rnd()<B.haz.miss*p.c.hf){ ev.push({t:'miss',s:p.s,l,n,why:B.haz.n}); return; }
+    if(B.haz&&B.haz.thorns&&p.c.hf&&!p.hero){ const d=Math.max(1,Math.round(p.c.mh*B.haz.thorns*p.c.hf)); p.c.h-=d; ev.push({t:'hit',s:p.s,l,d,h:Math.max(0,p.c.h),st:0,n,by:B.haz.n}); }
     if(p.hero) hurtHero(B,other(p.s),(p.why==='flug'?p.c.a*.5*(1+((p.c.fx&&p.c.fx.flyHero)||0)):p.c.a)*m,ev,p.why,n,l);
     else{ const r=dmgCard(B,other(p.s),l,boosted(p.c,p.o,p.c.a*m),ev,stPct(p.c,p.o),n); if(r.over>0&&p.c.k.durchbruch) hurtHero(B,other(p.s),r.over,ev,'durchbruch',n,l); if(!r.dead&&p.o.k.wut) wut.push([other(p.s),p.o]); }
   });
@@ -655,5 +659,38 @@ function botDeck(seed,p,lim){
   return pickd.map(c=>{ const l=Math.max(1,Math.min(MAXLVL,lvl+Math.round((r()-.5)*4))); return {id:c.id,lvl:l,star:Math.min(MAXSTAR,Math.ceil(l/5))}; });
 }
 function trophyDelta(my,opp,win){ const d=Math.max(-10,Math.min(15,Math.round((opp-my)/5))); return win?26+d:-(14-Math.round(d/2)); }
+/* Gebietsschwierigkeiten: zufällige Wetterlage in einzelnen Kampagnenkämpfen. Trifft beide Seiten.
+   e = Element des Wetters, imm = verschonte Elemente. Das Element, gegen das e stark ist, trifft es um die Hälfte härter.
+   dot = Leben pro Runde, atk = Angriff, miss = Fehlschlag-Chance, heal = Heilung schwächer, enter = Schaden beim Betreten,
+   thorns = Rückschaden beim Angreifen, nofly = Flug geht verloren, cat = feste Änderung je Element. */
+const HAZ={
+  feuersturm:{n:'Feuersturm',e:'feuer',imm:['feuer'],dot:.03,d:'Alle Karten verlieren jede Runde 3 % Leben.'},
+  ascheregen:{n:'Ascheregen',e:'feuer',imm:['feuer','erde'],atk:-.1,d:'Asche legt sich auf alles: Angriff −10 %.'},
+  glutboden:{n:'Glutboden',e:'feuer',imm:['feuer'],enter:.1,d:'Wer neu aufs Feld kommt, verliert 10 % Leben.'},
+  starkregen:{n:'Starkregen',e:'wasser',imm:['wasser'],atk:-.1,d:'Der Regen drückt alles nieder: Angriff −10 %.'},
+  nebel:{n:'Dichter Nebel',e:'wasser',imm:['wasser','schatten'],miss:.12,d:'Ab und zu geht ein Angriff ins Leere (12 %).'},
+  sturmflut:{n:'Sturmflut',e:'wasser',imm:['wasser'],dot:.025,d:'Die Flut reißt an allen: jede Runde 2,5 % Leben.'},
+  dornen:{n:'Dornengestrüpp',e:'erde',imm:['erde'],thorns:.025,d:'Wer angreift, sticht sich: 2,5 % Leben pro Angriff.'},
+  sporen:{n:'Sporenregen',e:'erde',imm:['erde'],heal:.5,d:'Sporen in der Luft: Heilung wirkt nur halb.'},
+  wildwuchs:{n:'Wildwuchs',e:'erde',imm:[],cat:{erde:{hp:.1}},hpAll:-.05,d:'Der Wald wuchert: Erdkarten +10 % Leben, alle anderen −5 %.'},
+  nacht:{n:'Ewige Nacht',e:'schatten',imm:['schatten'],atk:-.1,d:'Kein Licht mehr: Angriff −10 %.'},
+  grabeskaelte:{n:'Grabeskälte',e:'schatten',imm:['schatten'],dot:.03,d:'Kälte aus den Gräbern: jede Runde 3 % Leben.'},
+  kraehen:{n:'Krähenschwärme',e:'schatten',imm:['schatten'],nofly:1,d:'Der Himmel ist voller Krähen: niemand kann fliegen.'},
+  gleissen:{n:'Gleißendes Licht',e:'licht',imm:['licht'],miss:.12,d:'Geblendet: ab und zu geht ein Angriff daneben (12 %).'},
+  mittagshitze:{n:'Mittagshitze',e:'licht',imm:['licht','feuer'],dot:.03,d:'Die Sonne brennt: jede Runde 3 % Leben.'},
+  kaelte:{n:'Kälteeinbruch',e:'schatten',imm:['schatten'],atk:-.08,d:'Klamme Finger: Angriff −8 %.'},
+  sporenausbruch:{n:'Sporenausbruch',e:'erde',imm:['erde'],heal:.5,d:'Sporen überall: Heilung wirkt nur halb.'},
+  stromausfall:{n:'Stromausfall',e:'schatten',imm:[],cat:{licht:{atk:-.12},schatten:{atk:.05}},d:'Alles dunkel: Licht −12 % Angriff, Schatten +5 %.'},
+  londonnebel:{n:'Nebel über der Stadt',e:'wasser',imm:['wasser','schatten'],miss:.12,d:'Man sieht die Hand vor Augen nicht: ab und zu geht ein Angriff daneben (12 %).'},
+  dauerregen:{n:'Dauerregen',e:'wasser',imm:['wasser'],atk:-.1,d:'Es hört nicht auf: Angriff −10 %.'}
+};
+const AREA_HAZ=[['feuersturm','ascheregen','glutboden'],['starkregen','nebel','sturmflut'],['dornen','sporen','wildwuchs'],['nacht','grabeskaelte','kraehen'],['gleissen','mittagshitze'],['kaelte','sporenausbruch','stromausfall'],['londonnebel','dauerregen']];
+function hazF(h,cat){ return h.imm.includes(cat)?0:STRONG[h.e]===cat?1.5:1; }
+function applyHaz(B,id){ const h=HAZ[id]; if(!h) return; B.haz=Object.assign({id},h);
+  ['p','e'].forEach(s=>{ const S=B[s]; S.pile.concat(S.lanes).forEach(c=>{ if(!c) return; const f=hazF(h,c.cat); c.hf=f;
+    let am=1+(h.atk||0)*f, hm=1+(h.hpAll&&!(h.cat&&h.cat[c.cat])?h.hpAll*f:0); const k=h.cat&&h.cat[c.cat]; if(k){ am*=1+(k.atk||0); hm*=1+(k.hp||0); }
+    if(am!==1){ c.a=Math.max(1,Math.round(c.a*am)); c.a0=Math.max(1,Math.round(c.a0*am)); } if(hm!==1){ c.mh=Math.max(1,Math.round(c.mh*hm)); c.h=Math.min(c.mh,Math.max(1,Math.round(c.h*hm))); }
+    if(h.nofly&&f>0&&c.k.flug) delete c.k.flug; }); }); }
+function hazHeal(B,c){ return B.haz&&B.haz.heal&&c.hf?Math.max(0,1-B.haz.heal*c.hf):1; }
 function simulate(B){ let g=0; while(!B.over&&g++<80){ roundStart(B); for(let l=0;l<LANES&&!B.over;l++) fightLane(B,l); } return B; }
 /*ENGINE-END*/

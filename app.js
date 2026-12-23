@@ -1149,6 +1149,7 @@ function narrate(e){
     case 'round': return `Runde ${e.r} beginnt.`;
     case 'enter': return `${e.s==='p'?'Deine':'Gegnerische'} Karte <b>${e.n}</b> kommt auf Bahn ${e.l+1}.`;
     case 'skill': return `<b>${e.n}</b> wirkt ${e.what}.`;
+    case 'miss': return `<b>${e.n}</b> greift ins Leere (${e.why}).`;
     case 'clash': return `Bahn ${e.l+1} kämpft.`;
     case 'hit': return `<b>${e.by}</b> trifft <b>${e.n}</b>: ${e.d} Schaden${e.st?` <b>(Elementvorteil +${e.st} %)</b>`:''}.`;
     case 'revive': return `<b>${e.n}</b> kehrt aus dem Totenwald zurück: ${e.h} Leben.`;
@@ -1185,6 +1186,7 @@ function resultHTML(){
   if(r.promo) lines+=`<p class="r-line">Aufstieg in die ${r.promo}</p>`;
   if(r.foeSet) lines+=`<p class="r-line">👑 Gebiet heroisch bezwungen: das Set „${r.foeSet}“ gehört jetzt dir!</p>`;
   if(r.foeSkin) lines+=`<p class="r-line">✦ Dazu ein Sondermotiv für ${r.foeSkin}.</p>`;
+  if(ctx.haz) lines+=`<p class="r-line">⚠️ Gebietsschwierigkeit: ${HAZ[ctx.haz].n}</p>`;
   if(r.turm) lines+=`<p class="r-line">🪞 ${r.turm}</p>`;
   if(r.turmCard) lines+=`<div class="unlock">${cardHTML({id:r.turmCard,lvl:S.cards[r.turmCard].lvl,star:S.cards[r.turmCard].star})}<div><p class="eyebrow">Aus dem Spiegel${r.turmHolo?' · 🌈 Holo':''}</p><h3>${CARD[r.turmCard].n}</h3><p class="muted">Eine Spiegelbruch-Karte gehört jetzt dir.</p></div></div>`;
   if(r.evBack) lines+=`<p class="r-line">🏆 Event geschafft! Kartenrücken „${r.evBack}“ freigeschaltet.</p>`;
@@ -1248,6 +1250,7 @@ async function anim(ev,g){
     const txt=narrate(e); if(txt) setInfo(txt);
     if(e.t==='round'){ const m=document.querySelector('#b-root .midline'); if(m) m.textContent='Runde '+e.r; await wait(T()*.5); }
     else if(e.t==='enter'){ entered.add(e.s+e.l); if(died.has(e.s+e.l)) continue; renderBattle(); const el=cardEl(e.s,e.l); el&&el.classList.add('pop'); sfx('place'); await wait(T()*.7); }
+    else if(e.t==='miss'){ const el=cardEl(e.s,e.l); el&&floatAt(el,'daneben'); await wait(T()*.35); }
     else if(e.t==='skill'){ const el=cardEl(e.s,e.l); el&&el.classList.add('buff'); sfx('skill'); await wait(T()*.5); }
     else if(e.t==='clash'){ const a=cardEl('p',e.l), b=cardEl('e',e.l); a&&a.classList.add(e.fly.p?'swoop-up':'lunge-up'); { const v=a&&a.querySelector('video.anim'); if(v){ try{ v.play().catch(()=>{}); clearTimeout(v._t); v._t=setTimeout(()=>v.pause(),2500); }catch(x){} } } b&&b.classList.add(e.fly.e?'swoop-dn':'lunge-dn'); await wait(T()*(e.fly.p||e.fly.e?.75:.45)); }
     else if(e.t==='hit'){ const el=ghostIn(e.s,e.l); if(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); const hp=el.querySelector('.hp'); if(hp){ hp.textContent=e.h!=null?e.h:Math.max(0,+hp.textContent-e.d); hp.classList.add('hurt'); } } sfx(e.st?'crit':'hit'); burstAt(el||slotEl(e.s,e.l),e.st?1.6:1); floatAt(el||slotEl(e.s,e.l),(e.d>0?'−'+e.d:'0')+(e.st?'!':''),e.st?'crit':'dmg'); await wait(T()*.7); if(e.st&&e.s==='e') await tip('strong'); }
@@ -1324,6 +1327,10 @@ function sheetBlock(c,cs,res){ pendingFight=c;
   ${cs.length?`<ul class="conds">${cs.map(x=>`<li>${condText(x)}</li>`).join('')}</ul>`:''}
   <ul class="rew">${res.block.map(t=>`<li>${t}</li>`).join('')}</ul>${res.lend.length?`<p class="muted">Geliehen für diesen Kampf: ${res.lend.map(id=>CARD[id].n).join(', ')}</p>`:''}
   <div class="row-btns"><button class="btn" data-act="toDeck">Zum Deck</button><button class="btn primary" data-act="autoFit">Automatisch anpassen</button></div>`); }
+const HAZ_CHANCE=.2, CAT_N={feuer:'Feuer',wasser:'Wasser',erde:'Erde',schatten:'Schatten',licht:'Licht'};
+function hazBanner(id){ const h=HAZ[id], mine=B.p.pile.concat(B.p.lanes).filter(c=>c&&!c.hf).length, tot=B.p.pile.concat(B.p.lanes).filter(Boolean).length;
+  const el=document.createElement('div'); el.className='hazban'; el.innerHTML=`<b>⚠️ Gebietsschwierigkeit: ${h.n}</b><span>${h.d}</span><small>${h.imm.length?`Verschont: ${h.imm.map(x=>CAT_N[x]).join(', ')} · deine verschonten Karten: ${mine} von ${tot}`:'Trifft alle Elemente unterschiedlich.'}${CAT_N[STRONG[h.e]]&&!h.imm.includes(STRONG[h.e])?` · ${CAT_N[STRONG[h.e]]} trifft es härter`:''}</small>`;
+  el.onclick=()=>el.remove(); $('#battle').appendChild(el); sfx('skill'); setTimeout(()=>el.classList.add('out'),3800); setTimeout(()=>el.remove(),4400); }
 function startBattle(c){
   if(c.mode!=='heraus'&&deck().length<DECK_MIN){ toast(`Dein Deck braucht mindestens ${DECK_MIN} Karten.`); tab='deck'; render(); return; }
   let lendD=[];
@@ -1334,10 +1341,13 @@ function startBattle(c){
       <div class="row-btns"><button class="btn" data-act="fightSmall">Trotzdem kämpfen</button><button class="btn" data-act="toDeck">Zum Deck</button><button class="btn primary" data-act="fillDeck">Auffüllen</button></div>`); return; } }
   closeSheet(); c.back=foeBack(c); ctx=c; result=null; infoCard=null; narr=''; narrLog=[]; skip=false; forfeit=false;
   B= c.mode==='arena' ? newBattle(deckObjs(),rivalDeck(c.rival)) : c.mode==='heraus' ? newBattle(c.pDeck,c.eDeck) : c.mode==='event' ? newBattle(deckObjs(),evDeck(c.stage),c.stage.hp) : c.mode==='turm' ? newBattle(deckObjs(),turmDeck(c.fl)) : newBattle(deckObjs().concat(lendD),stageDeck(c.stage,c.hero),stageHp(c.stage,c.hero));
+  /* Gebietsschwierigkeit: in jedem fünften normalen Kampagnenkampf, nie beim Endgegner oder in Story-Kämpfen mit Bedingung. */
+  c.haz=null;
+  if(c.mode==='kampagne'&&!c.stage.boss&&!(STAGE_COND[c.stage.id]||[]).length&&AREA_HAZ[c.stage.area]&&Math.random()<HAZ_CHANCE){ const L=AREA_HAZ[c.stage.area]; c.haz=L[Math.floor(Math.random()*L.length)]; applyHaz(B,c.haz); }
   if(c.mode==='heraus'){ const R=c.rule; if(R.noHero){ B.p.hp=B.p.maxHp=Math.round(B.p.maxHp*.3); } if(R.eShield) B.e.pile.concat(B.e.lanes).forEach(x=>{ if(x) x.k.schild=(x.k.schild||0)+1; }); if(R.decay) B.decay=R.decay; }
-  $('#battle').hidden=false; if(FXC.cv) fxSize(); battleShell(); renderBattle();
+  $('#battle').hidden=false; $('#battle').dataset.haz=c.haz?HAZ[c.haz].e:''; if(FXC.cv) fxSize(); battleShell(); renderBattle(); if(c.haz) hazBanner(c.haz);
   { const mc=((c.mode==='kampagne'||c.mode==='event')&&c.stage.boss)||(c.mode==='turm'&&c.fl===TURM_N)?'endgegner':'kampf'; music(mc,curCat!==mc); }
-  runBattle(++battleId);
+  { const id=++battleId; if(c.haz) setTimeout(()=>{ if(battleId===id) runBattle(id); },2200); else runBattle(id); }
 }
 
 /* ====== Bossauftritt vor Endgegner-Kämpfen ====== */
