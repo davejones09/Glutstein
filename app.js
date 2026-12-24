@@ -264,6 +264,23 @@ function grant(id,skin){
     if(free.length){ const v=free[Math.floor(Math.random()*free.length)]; S.skins[id]=own.concat(v).sort(); S.skinOn[id]=v; (S.skinNew=S.skinNew||{})[id]=1; r.skin=v; } }
   return r;
 }
+/* Kartenhändler: alle 3 Stunden drei Karten zum Kaufen. Eine davon hast du schon (zählt als Doppelte), zwei sind ganz zufällig.
+   Nur Karten, die du auch in Truhen ziehen könntest. Bezahlt wird nur mit Gold. */
+const HD_EVERY=3*3600e3, HD_RAR=[50,30,15,5], HD_PRICE=[400,1200,3500,9000];
+function hdSlot(){ return Math.floor((Date.now()-new Date().getTimezoneOffset()*60e3)/HD_EVERY); }
+function hdLeft(){ const n=Date.now()-new Date().getTimezoneOffset()*60e3; return HD_EVERY-(n%HD_EVERY); }
+function hdRoll(){
+  const pool=BASE.filter(c=>isUnlocked(c.id)), take=[];
+  const pickR=(list)=>{ const r=rollRar(HD_RAR); for(let d=0;d<=3;d++){ for(const x of [r-d,r+d]){ const a=list.filter(c=>c.r===x&&!take.includes(c.id)); if(a.length) return a[Math.floor(Math.random()*a.length)].id; } } return null; };
+  const mine=pool.filter(c=>{ const o=S.cards[c.id]; return o&&o.dup<needLeft(o); });
+  const own=pickR(mine); if(own) take.push(own);
+  while(take.length<3){ const id=pickR(pool); if(!id) break; take.push(id); }
+  return take.sort(()=>Math.random()-.5).map(id=>({id,b:0}));
+}
+function haendler(){ const k=hdSlot(); if(!S.haendler||S.haendler.k!==k){ S.haendler={k,o:hdRoll()}; persist(); } return S.haendler; }
+/* Countdown im Laden mitlaufen lassen, bei neuer Ware frisch aufbauen. */
+setInterval(()=>{ const el=document.getElementById('hd-cd'); if(!el||!S) return; if(S.haendler&&S.haendler.k!==hdSlot()) render(); else el.textContent='Neue Ware in '+hdTime(hdLeft()); },20000);
+function hdTime(ms){ const m=Math.ceil(ms/60e3), h=Math.floor(m/60); return h?`${h}:${String(m%60).padStart(2,'0')} h`:`${m} min`; }
 function rollRar(odds){ const v=Math.random()*100; let a=0; for(let i=0;i<4;i++){ a+=odds[i]; if(v<a) return i; } return 3; }
 function weighted(pool){
   const w=pool.map(c=>{ const o=S.cards[c.id]; return o?STAR_WEIGHT[o.star]:1; }), sum=w.reduce((a,b)=>a+b,0); let v=Math.random()*sum;
@@ -1037,7 +1054,7 @@ function viewDuels(){
   return h;
 }
 function viewShop(){
-  const ao=achOpen(), tabs=[['truhen','Truhen'],['tische','Tische'],['ruecken','Kartenrücken'],['helden','Helden'],['erfolge','Erfolge'],['steine','Glutsteine']], co=S.chests.length;
+  const ao=achOpen(), tabs=[['truhen','Truhen'],['haendler','Händler'],['tische','Tische'],['ruecken','Kartenrücken'],['helden','Helden'],['erfolge','Erfolge'],['steine','Glutsteine']], co=S.chests.length;
   let h=`<div class="subnav">${tabs.map(([k,n])=>`<button data-act="shopTab" data-id="${k}" aria-pressed="${shopTab===k}">${n}${(k==='erfolge'&&ao)||(k==='truhen'&&co)?'<i class="dot" aria-label="neu"></i>':''}</button>`).join('')}</div>`;
   if(shopTab==='truhen') h+=`${S.chests.length?`<section class="panelbox"><div class="sec-h"><p class="eyebrow">Deine Truhen · gratis</p><span class="count">${S.chests.length}</span></div>
   <div class="chests">${S.chests.map((x,i)=>`<div class="ch ${x.type}"><img src="bilder/truhe-${x.type}.png" alt=""><b>${x.src?SRC_N[x.src]+'-':''}${CHESTS[x.type].n}</b><button class="btn primary" data-act="openOwned" data-id="${i}">Gratis öffnen</button></div>`).join('')}</div></section>`:''}
@@ -1049,6 +1066,14 @@ function viewShop(){
   <ul class="kv"><li><span>Eine Karte ist Kreatur / Gegenstand / Gold</span><b>${SLOT_W.kreatur} / ${SLOT_W.gegenstand} / ${SLOT_W.gold} %</b></li><li><span>Schnellsieg-Rolle (Bronze / Silber / Gold)</span><b>${Object.values(SKIP_CHANCE).map(v=>Math.round(v*100)).join(' / ')} %</b></li><li><span>Glutsteine in der Goldtruhe</span><b>${Math.round(GEM_CHANCE*100)} %</b></li></ul>
   <ul class="kv"><li><span>Sondermotiv zur Karte</span><b>${Math.round(SKIN_CHANCE*100)} %</b></li><li><span>Karte kommt als Holo</span><b>${Math.round(HOLO_CHANCE*100)} %</b></li><li><span>Noch gesperrte Karte</span><b>${Math.round(LOCKED_CHANCE*100)} %</b></li>${[1,2,3,4,5].map(l=>`<li><span>Karte schon mit ${'★'.repeat(l)}</span><b>${Math.round(STAR_WEIGHT[l]*100)} % Ziehchance</b></li>`).join('')}</ul>
   <p class="muted">Freigeschaltet sind deine Startkarten, Karten aus der Kampagne und nach jedem Endgegner das ganze Set seines Gebiets. Karten der freien Sets kommen, sobald ihr Element in der Kampagne erreicht ist: Feuer nach den ersten drei Gefechten, die anderen nach dem Endgegner ihres Gebiets. Je mehr Sterne eine Karte schon hat, desto seltener kommt sie als Doppelte.</p></section>`;
+  else if(shopTab==='haendler'){ const hd=haendler();
+    h+=`<section><div class="sec-h"><h2>Kartenhändler</h2><span class="count" id="hd-cd">Neue Ware in ${hdTime(hdLeft())}</span></div>
+    <p class="muted">Alle 3 Stunden drei neue Karten. Eine davon hast du schon, sie zählt als Doppelte für den nächsten Stern. Bezahlt wird nur mit Gold.</p>
+    <div class="hd">${hd.o.map((x,i)=>{ const c=CARD[x.id], o=S.cards[x.id], p=HD_PRICE[c.r], u=o&&o.star<MAXSTAR?STAR_UP[o.star+1]:null;
+      const info=!o?'<b class="hd-new">Neu für dich</b>':u?`Doppelte ${o.dup}/${u.d} für ${'★'.repeat(o.star+1)}`:'Alle Sterne · wird zu Gold';
+      return `<div class="hd-c${x.b?' sold':''}"><button class="cardbtn" data-act="card" data-id="${x.id}" aria-label="${esc(c.n)} ansehen">${cardHTML({id:x.id,lvl:o?o.lvl:1,star:o?o.star:1})}</button>
+      <span class="hd-i"><b class="hd-n">${esc(c.n)}</b><br>${RAR[c.r]} · ${info}</span>${x.b?'<span class="btn" aria-disabled="true">Verkauft</span>':`<button class="btn${S.gold>=p?' primary':''}" data-act="hdBuy" data-id="${i}" ${S.gold>=p?'':'disabled'}><span class="coin"></span>${fmt(p)}</button>`}</div>`; }).join('')}</div></section>
+    <section><h2>Preise</h2><ul class="kv">${RAR.map((n,i)=>`<li><span>${n} <span class="muted">(${HD_RAR[i]} % der Angebote)</span></span><b>${fmt(HD_PRICE[i])} Gold</b></li>`).join('')}</ul></section>`; }
   else if(shopTab==='tische') h+=`<section><div class="sec-h"><h2>Spieltische</h2><span class="count">${S.themes.length}/${Object.keys(THEMES).length} im Besitz</span></div><p class="muted">Spieltische ändern nur Aussehen und Klang. Weitere Farben haben die Effekte des Grundtischs, Thementische eigene Effekte, Treffer und Geräusche.</p><div class="swatches">${Object.entries(THEMES).map(([id,t])=>{ const own=S.themes.includes(id), act=S.theme===id;
     return `<button class="sw${act?' act':''}" data-act="theme" data-id="${id}" style="--c1:${t.c[0]};--c2:${t.c[1]};--c3:${t.c[2]};${t.img?`--pic:url(${t.img})`:''}"><i></i><b>${t.n}</b><small class="tfx">${TFX[t.fx].d}</small><span>${act?'Liegt gerade auf':own?'Auflegen':t.earn?'🏆 '+t.earn:`<span class="gem"></span>${t.p} Glutsteine`}</span></button>`; }).join('')}</div></section>`;
   else if(shopTab==='helden') h+=`<section><div class="sec-h"><h2>Helden</h2><span class="count">${S.heroes.length}/${HERO_KEYS.length} im Besitz</span></div><p class="muted">Dein Held zeigt sich im Kampf, in der Arena und in den Gesprächen. Reines Aussehen.</p><div class="backs">${HERO_KEYS.map(k=>{ const own=S.heroes.includes(k), act=S.hero===k;
@@ -1493,6 +1518,9 @@ const ACT={
   fcat(id){ fCat=id; render(); },
   fset(id){ fSet=id; render(); },
   shopTab(id){ shopTab=id; render(); },
+  hdBuy(i){ const hd=haendler(), x=hd.o[+i]; if(!x||x.b) return; const c=CARD[x.id], p=HD_PRICE[c.r]; if(S.gold<p){ sfx('need'); return; }
+    S.gold-=p; x.b=1; const r=grant(x.id,false); track('hdBuy'); persist(); render(); sfx('up');
+    toast(r.kind==='neu'?`${c.n} gehört jetzt dir.`:r.kind==='dup'?`${c.n}: eine Doppelte mehr.`:`${c.n} hat schon alle Sterne: +${r.gold} Gold zurück.`); },
   close(){ closeSheet(); },
   battleLog(){ openSheet(`<div class="sec-h"><h2>Kampfprotokoll</h2><button class="btn" data-act="close">Schließen</button></div><ol class="blog">${narrLog.length?narrLog.map(t=>`<li>${t}</li>`).join(''):'<li class="muted">Noch nichts passiert.</li>'}</ol>`); const l=document.querySelector('.blog'); if(l) l.scrollTop=l.scrollHeight; },
   tipOk(){ if(tipDone){ const f=tipDone; tipDone=null; f(); } },

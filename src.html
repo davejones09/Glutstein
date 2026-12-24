@@ -248,6 +248,14 @@ input[type=range]{width:100%;accent-color:var(--glutstein);height:32px}
 .ch{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13.5px;color:var(--nebel);border:1.5px solid var(--linie);border-radius:12px;padding:10px 6px;background:rgba(0,0,0,.3)}
 .ch b{color:var(--bein);font:700 17px/1.1 var(--display)}
 .ch img{width:64px;height:64px;object-fit:contain}
+.hd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hd-c{display:grid;grid-template-columns:92px 1fr;grid-template-rows:1fr auto;gap:6px 10px;align-items:center;border:1.5px solid var(--linie);border-radius:12px;padding:8px;background:rgba(0,0,0,.3)}
+.hd-c .cardbtn{width:92px;grid-row:1/3}
+.hd-c .btn{padding-left:8px;padding-right:8px}
+.hd-c.sold .cardbtn{opacity:.4;filter:grayscale(.6)}
+.hd-i{font-size:13px;line-height:1.3;color:var(--nebel)}
+.hd-n{color:var(--bein);font:700 15px/1.15 var(--display)}
+.hd-new{color:var(--glut,#e8902f)}
 .ch.silber img{filter:grayscale(.9) brightness(1.2)}
 .ch.gold img{filter:saturate(1.6) brightness(1.15) drop-shadow(0 0 8px rgba(255,200,90,.6))}
 .chest-big{width:150px;height:150px;object-fit:contain;margin:0 auto;display:block}
