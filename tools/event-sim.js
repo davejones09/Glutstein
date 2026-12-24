@@ -13,8 +13,8 @@ function stage(anc,a,i){ const boss=i===15, elite=[4,9,13].includes(i), lvl=Math
 const ROWS=[[5,1,0,0],[3,2,1,0],[1,3,2,0],[1,2,2,0],[0,2,3,1]], TOPR=[1,2,2,3,3];
 function erow(anc,a){ return Math.max(0,Math.min(4,a+(anc<=4?-1:anc>=14?1:0))); }
 function edeck(set,st,seed,anc){ const r=A.rng(seed), s=A.BASE.filter(c=>c.set===set), of=x=>s.filter(c=>c.r===x), pk=a=>a[Math.floor(r()*a.length)].id, ids=[], R=erow(anc,st.a), w=ROWS[R], tot=w.reduce((x,y)=>x+y,0);
-  if(st.boss) ids.push(of(TOPR[R])[0].id); if(st.elite) ids.push(pk(of(TOPR[R])));
-  while(ids.length<st.size){ let v=r()*tot, x=0; while(v>=w[x]&&x<3){ v-=w[x]; x++; } ids.push(pk(of(x))); } return ids.map(id=>({id,lvl:st.lvl,star:st.star})); }
+  if(st.boss) ids.push(of(TOPR[R])[0].id); if(st.elite&&!ids.length) ids.push(pk(of(TOPR[R])));
+  while(ids.length<st.size){ let v=r()*tot, x=0; while(v>=w[x]&&x<3){ v-=w[x]; x++; } let id=pk(of(x)); while(x>=2&&ids.includes(id)){ x--; id=pk(of(x)); } ids.push(id); } return ids.map(id=>({id,lvl:st.lvl,star:st.a<2&&A.BASE.find(c=>c.id===id).r>=2?Math.max(1,st.star-1):st.star})); }
 for(const pl of [1,5,12,20,30,40]){ const anc=Math.max(1,Math.round(pl*.55)), out=[];
   for(let a=0;a<4;a++){ let w=0,n=0; for(const set of EV) for(const i of [0,4,8,13,15]) for(let k=0;k<6;k++){ const st=stage(anc,a,i), B=A.simulate(A.newBattle(pdeck(pl,k*7+i),edeck(set,st,k+i*31,anc),st.hp)); n++; if(B.over==='p') w++; } out.push(Math.round(w/n*100)+'%'); }
   console.log(`Spielerlevel ${String(pl).padStart(2)} · Abschnitt I–IV: ${out.join('  ')}`); }

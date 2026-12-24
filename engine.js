@@ -104,7 +104,7 @@ const SET_FX={
   daemmerung:[{atk:.2,hp:.2},{elem:1.75}], totenwald:[{curse:.03,atk:.1},{revive:.5}], kristall:[{dr1:.2,hp:.1,atk:.1},{mend:.06}],
   erwachen:[{fear:.15,atk:.1},{scare:.2}], luft:[{flyHero:.3,hp:.15,atk:.1},{hp:.1}], raeder:[{hp:.1,atk:.1},{kw:{heilung:.5}}],
   bruecke:[{hp:.1},{atk:.1,hp:.1}], horde:[{atk:.1},{kw:{einschlag:1}}], gefolge:[{heroHp:.15},{kw:{schild:1}}], brut:[{hp:.1,atk:.1},{kw:{heilung:1}}], hof:[{kw:{rache:1}},{atk:.1,hp:.1}], orden:[{hp:.15,atk:.2},{heroRegen:.03,atk:.1,hp:.1}], schlaefer:[{hp:.15,atk:.1},{kw:{rache:1}}], teehof:[{hp:.1,atk:.1},{curse:.015}], abteilung:[{atk:.15,hp:.1},{atk1:.2,dr1:.1}], perle:[{heroHp:.15,atk:.1,hp:.1},{nets:.05}], variete:[{atk:.05},{curse:.015}], wueste:[{hp:.1,atk:.15},{grow:.025,hp:.1}], orkan:[{atk:.1,hp:.05},{atk1:.15}],
-  weihnacht:[{atk:.2,hp:.2},{kw:{heilung:1},atk:.15}], hafengosse:[{curse:.01,atk:.05},{atk:.1,hp:.05}], mechkrieg:[{kw:{schild:1/3},atk:.1},{atk1:.2,hp:.1}],
+  weihnacht:[{atk:.15,hp:.1},{kw:{heilung:1},atk:.25,hp:.15}], hafengosse:[{curse:.01,atk:.05},{atk:.1,hp:.05}], mechkrieg:[{kw:{schild:1/3},atk:.1},{atk1:.2,hp:.1}],
   fremdwelt:[{grow:.015,hp:.1},{curse:.015,atk:.1}], welten:[{atk:.15,hp:.15},{atk:.1,hp:.05}], spiegelbruch:[{atk:.1,hp:.1},{revive:.12,atk:.05}]
 };
 /* Setbonus-Texte werden aus den Werten erzeugt, damit Text und Wirkung immer übereinstimmen. */
@@ -389,7 +389,7 @@ const BASE=[
  ['schneemann','Schneemann','weihnacht',0,2,6,{schild:1},'wasser'],
  ['frostrentier','Frostrentier','weihnacht',1,4,5,{flug:1},'wasser'],
  ['werkstattwichtel','Werkstattwichtel','weihnacht',1,3,5,{segen:1}],
- ['lichterkoenigin','Die Lichterkönigin','weihnacht',2,4,6,{heilung:1,segen:1}],
+ ['lichterkoenigin','Die Lichterkönigin','weihnacht',2,4,6,{segen:1}],
  ['weihnachtsmann','Der Weihnachtsmann','weihnacht',3,5,9,{flug:1,anfuehrer:1},'wasser'],
  /* Hafengosse */
  ['taschendiebin','Taschendiebin','hafengosse',0,4,3,{durchbruch:1}],
