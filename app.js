@@ -1633,9 +1633,11 @@ function evDeck(st){
   const E=ev(), r=rng(hash('ev'+E.day+':'+st.k)), set=BASE.filter(c=>c.set===E.set), of=x=>set.filter(c=>c.r===x), pk=a=>a[Math.floor(r()*a.length)].id, ids=[];
   const R=evRow(E.anc,st.a), w=EV_ROWS[R], sum=w.reduce((x,y)=>x+y,0);
   if(st.boss) ids.push(of(EV_TOPR[R])[0].id);
-  if(st.elite) ids.push(pk(of(EV_TOPR[R])));
-  while(ids.length<st.size){ let v=r()*sum, x=0; while(v>=w[x]&&x<3){ v-=w[x]; x++; } ids.push(pk(of(x))); }
-  return capRar(ids,x=>pk(of(x))).map(id=>({id,lvl:st.lvl,star:st.star}));
+  if(st.elite&&!ids.length) ids.push(pk(of(EV_TOPR[R])));
+  /* Gold- und Diamantkarten höchstens einmal pro Gegnerdeck, sonst stehen mehrere Lichterköniginnen auf dem Feld. */
+  while(ids.length<st.size){ let v=r()*sum, x=0; while(v>=w[x]&&x<3){ v-=w[x]; x++; } let id=pk(of(x)); while(x>=2&&ids.includes(id)){ x--; id=pk(of(x)); } ids.push(id); }
+  /* In Abschnitt 1 und 2 kommen Gold und Diamant mit einem Stern weniger. */
+  return capRar(ids,x=>pk(of(x))).map(id=>({id,lvl:st.lvl,star:st.a<2&&CARD[id].r>=2?Math.max(1,st.star-1):st.star}));
 }
 function evOpen(E,k){ return k===0||(E.st[k-1]||0)>0; }
 function evDot(){ const E=S.ev&&S.ev.day===dayKey()?S.ev:null; return !!E&&EV_CHEST.some((C,t)=>E.pts[t]>=C.cost); }
