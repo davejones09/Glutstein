@@ -41,6 +41,7 @@ const SETS={
   orden:{n:'Der Lichtorden',l:'V',cat:'licht',col:'#c8a040',foe:1},
   schlaefer:{n:'Die Schläfer',l:'VI',cat:'schatten',col:'#4a2a6a',foe:1},
   teehof:{n:'Bergamotts Hof',l:'VII',cat:'feuer',col:'#8a3a2a',foe:1},
+  schaffner:{n:'Die Schaffner',l:'VIII',cat:'schatten',col:'#5a2a6a',foe:1},
   /* Event-Sets: nie in normalen Truhen, nur aus Eventtruhen des Tages-Events. */
   walgesang:{n:'Walgesang',l:'WG',cat:'wasser',cats:['wasser','schatten'],col:'#1f5f9a',ev:1},
   stationnull:{n:'Station Null',l:'SN',cat:'schatten',cats:['schatten','licht'],col:'#6a3a8a',ev:1,story:5},
@@ -55,6 +56,7 @@ const SETS={
   amazonen:{n:'Amazonenreich',l:'AR',cat:'erde',cats:['erde','feuer'],col:'#5a8a2a',ev:1},
   gladiatoren:{n:'Arena der Gladiatoren',l:'AG',cat:'feuer',cats:['feuer','licht'],col:'#b8442a',ev:1},
   abteilung:{n:'Die Abteilung',l:'DA',cat:'licht',cats:['licht','wasser'],col:'#3a6a5a',ev:1,story:6},
+  zug:{n:'Die Zugbesatzung',l:'ZB',cat:'feuer',cats:['feuer','erde'],col:'#8a4a2a',ev:1,story:7},
   hafengosse:{n:'Hafengosse',l:'HG',cat:'schatten',cats:['schatten','wasser'],col:'#4a5a5a',ev:1},
   mechkrieg:{n:'Mechkrieg',l:'MK',cat:'feuer',cats:['feuer','licht'],col:'#8a5a2a',ev:1},
   fremdwelt:{n:'Fremdwelt',l:'FW',cat:'erde',cats:['erde','schatten'],col:'#3a8a6a',ev:1},
@@ -103,7 +105,7 @@ const SET_FX={
   abyss:[{hp:.1,atk:.1},{kw:{heilung:5/8}}], schmiede:[{kw:{schild:1/3},atk:.05},{atk1:.25,atk:.05}], mangrove:[{atk:.1,hp:.1},{grow:.015}],
   daemmerung:[{atk:.2,hp:.2},{elem:1.75}], totenwald:[{curse:.03,atk:.1},{revive:.5}], kristall:[{dr1:.2,hp:.1,atk:.1},{mend:.06}],
   erwachen:[{fear:.15,atk:.1},{scare:.2}], luft:[{flyHero:.3,hp:.15,atk:.1},{hp:.1}], raeder:[{hp:.1,atk:.1},{kw:{heilung:.5}}],
-  bruecke:[{hp:.1},{atk:.1,hp:.1}], horde:[{atk:.1},{kw:{einschlag:1}}], gefolge:[{heroHp:.15},{kw:{schild:1}}], brut:[{hp:.1,atk:.1},{kw:{heilung:1}}], hof:[{kw:{rache:1}},{atk:.1,hp:.1}], orden:[{hp:.15,atk:.2},{heroRegen:.03,atk:.1,hp:.1}], schlaefer:[{hp:.15,atk:.1},{kw:{rache:1}}], teehof:[{hp:.1,atk:.1},{curse:.015}], abteilung:[{atk:.15,hp:.1},{atk1:.2,dr1:.1}], perle:[{heroHp:.15,atk:.1,hp:.1},{nets:.05}], variete:[{atk:.05},{curse:.015}], wueste:[{hp:.1,atk:.15},{grow:.025,hp:.1}], orkan:[{atk:.1,hp:.05},{atk1:.15}],
+  bruecke:[{hp:.1},{atk:.1,hp:.1}], horde:[{atk:.1},{kw:{einschlag:1}}], gefolge:[{heroHp:.15},{kw:{schild:1}}], brut:[{hp:.1,atk:.1},{kw:{heilung:1}}], hof:[{kw:{rache:1}},{atk:.1,hp:.1}], orden:[{hp:.15,atk:.2},{heroRegen:.03,atk:.1,hp:.1}], schlaefer:[{hp:.15,atk:.1},{kw:{rache:1}}], teehof:[{hp:.1,atk:.1},{curse:.015}], schaffner:[{hp:.15,atk:.15},{kw:{rache:1},atk:.1,hp:.1}], zug:[{atk:.1,hp:.15},{atk1:.15,heroRegen:.03}], abteilung:[{atk:.15,hp:.1},{atk1:.2,dr1:.1}], perle:[{heroHp:.15,atk:.1,hp:.1},{nets:.05}], variete:[{atk:.05},{curse:.015}], wueste:[{hp:.1,atk:.15},{grow:.025,hp:.1}], orkan:[{atk:.1,hp:.05},{atk1:.15}],
   weihnacht:[{atk:.15,hp:.1},{kw:{heilung:1},atk:.25,hp:.15}], hafengosse:[{curse:.01,atk:.05},{atk:.1,hp:.05}], mechkrieg:[{kw:{schild:1/3},atk:.1},{atk1:.2,hp:.1}],
   fremdwelt:[{grow:.015,hp:.1},{curse:.015,atk:.1}], welten:[{atk:.15,hp:.15},{atk:.1,hp:.05}], spiegelbruch:[{atk:.1,hp:.1},{revive:.12,atk:.05}]
 };
@@ -384,6 +386,19 @@ const BASE=[
  ['tueftler','Tüftler Oswin','abteilung',1,5,3,{einschlag:1}],
  ['chefin','Die Chefin','abteilung',2,3,6,{anfuehrer:1,schild:1}],
  ['laura','Agentin Laura','abteilung',3,6,6,{einschlag:1,durchbruch:1}],
+ /* Folge 3: Die Schaffner (Gegner) und die Zugbesatzung (Verbündete, kommen aus der Geschichte und später aus Eventtruhen) */
+ ['knipser','Der Knipser','schaffner',0,4,3,{wut:1}],
+ ['bremser','Der Bremser','schaffner',0,3,6,{schild:1}],
+ ['kontrolleur','Der Kontrolleur','schaffner',1,4,5,{rache:1}],
+ ['weichensteller','Der Weichensteller','schaffner',1,5,4,{durchbruch:1}],
+ ['signalgeist','Der Signalgeist','schaffner',2,4,6,{flug:1,einschlag:1}],
+ ['fahrdienstleiter','Der Fahrdienstleiter','schaffner',3,5,8,{anfuehrer:1,segen:1}],
+ ['streckenlaeufer','Der Streckenläufer','zug',0,4,3,{durchbruch:1},'erde'],
+ ['postbeamter','Der Postbeamte','zug',0,3,5,{schild:1},'erde'],
+ ['heizerin','Heizerin Greta','zug',1,5,5,{wut:1}],
+ ['schlafwagenschaffner','Der Schlafwagenschaffner','zug',1,3,6,{segen:1},'licht'],
+ ['reisende','Vera, die Reisende','zug',2,4,6,{einschlag:1},'schatten'],
+ ['lokfuehrer','Daniel, der Lokführer','zug',3,5,8,{anfuehrer:1,schild:1}],
  /* Weihnachtszauber */
  ['lebkuchenwicht','Lebkuchenwicht','weihnacht',0,4,3,{wut:1}],
  ['schneemann','Schneemann','weihnacht',0,2,6,{schild:1},'wasser'],
@@ -448,7 +463,9 @@ const AREAS=[
     Karten gibt es hier nicht über Freischalt-Gefechte, sondern zusammen mit den Sondermotiven aus der Geschichte (STORY_REW). */
  {set:'stationnull',foe:'schlaefer',ep:'Folge 1',heroSkin:[['doktorlind',1]],n:'Folge 1 · Station Null',s:'Kälte, Sporen und das Ding im Reaktor.',img:'kapitel-6',unl:[],fin:'Das Ding ist gebunden',end:'f1ende'},
  /* Folge 2: Nebelhafen. Die Karten der Abteilung kommen aus der Geschichte (STORY_REW). */
- {set:'abteilung',foe:'teehof',ep:'Folge 2',n:'Folge 2 · Um Punkt Fünf',s:'Regen, Tee und ein Lord, der nie verliert.',img:'kapitel-7',unl:[],fin:'Bergamott ist verhaftet',end:'f2ende'}
+ {set:'abteilung',foe:'teehof',ep:'Folge 2',n:'Folge 2 · Um Punkt Fünf',s:'Regen, Tee und ein Lord, der nie verliert.',img:'kapitel-7',unl:[],fin:'Bergamott ist verhaftet',end:'f2ende'},
+ /* Folge 3: Der letzte Zug. Die Karten der Zugbesatzung kommen aus der Geschichte (STORY_REW). Gefecht 8 kann man nicht gewinnen (LOSE_STAGE). */
+ {set:'zug',foe:'schaffner',ep:'Folge 3',n:'Folge 3 · Der letzte Zug',s:'Ein Zug durch die Risse. Bezahlt wird mit Erinnerungen.',img:'kapitel-8',boost:1.1,unl:[],fin:'Der Fahrdienstleiter ist aufgehalten',end:'f3ende'}
 ];
 /* Kampagne: 16 Gefechte je Gebiet. Die alten 8 Gefechte liegen auf den geraden Plätzen, dazwischen je ein leichteres neues. */
 const STAGES_PER=16;
@@ -473,11 +490,16 @@ STAGE_NAMES.push('Die Schleuse','Ring A','Die Namenswand','Schicht sieben','Der 
 /* Folge 2: Um Punkt Fünf, je vier Gefechte in Teehaus, Casino, Verfolgung und Vulkan. */
 STAGE_NAMES.push('Die Teestube','Der Samowar','Gas im Salon','Der Hinterhof','Am Fluss bei Nacht','Die Garderobe','Der grüne Tisch','Der hohe Einsatz',
  'Über die Dächer','Die Gasse','Die Docks','Gleis neun','Die Teeterrassen','Das Gewächshaus','Die Lavabrücke','Lord Bergamott');
+/* Folge 3: Der letzte Zug, je vier Gefechte in Dust Creek, der Lichterstadt, dem Weißen Nichts und in Nirgendwo. */
+STAGE_NAMES.push('Der Wasserkran','Die Knipser','Der Postwagen','Abfahrt Dust Creek','Der Speisewagen','Fahrgäste ohne Gesicht','Die Notbremse','Zu viele',
+ 'Die Schneewehe','Die Bremser','Der Schlafwagen','Der Signalgeist','Die Stadt, die es nie gab','Über die Dächer','Alle Signale auf Halt','Der Fahrdienstleiter');
+/* Das eine Gefecht, das man verlieren muss: beim ersten Mal viel zu stark, „Nochmal“ gesperrt, danach geht es mit der Zwischensequenz weiter. */
+const LOSE_STAGE=120;
 const UNLOCK_SLOTS=[3,8,13]; /* Gefecht 4, 9 und 14 eines Gebiets schalten je eine Karte frei. */
 /* Werte der alten 8 Gefechte; die neuen Zwischengefechte übernehmen die Werte des vorigen alten Gefechts (leichter). */
-const RMAX8=[[0,0,0,0,0,0,0,0],[0,0,0,1,1,1,1,1],[0,0,1,1,1,2,2,1],[0,0,0,1,1,1,1,1],[0,0,1,1,1,2,2,1],[0,0,1,1,1,1,1,1],[0,1,1,1,1,2,2,1]];
-const AREA_LVL8=[[1,2,2,3,3,3,3,1],[5,5,5,5,4,4,4,4],[9,9,9,7,7,7,6,6],[11,10,9,10,10,9,9,10],[14,14,14,13,13,13,12,11],[18,18,18,18,16,15,16,16],[23,23,23,23,21,22,22,21]];
-const AREA_SIZE8=[[3,3,4,4,4,5,5,5],[3,4,4,5,5,5,5,6],[5,6,6,7,7,7,7,6],[6,6,7,6,7,8,7,6],[4,5,5,6,6,6,6,7],[5,5,6,6,6,6,6,7],[5,6,6,6,7,7,7,7]];
+const RMAX8=[[0,0,0,0,0,0,0,0],[0,0,0,1,1,1,1,1],[0,0,1,1,1,2,2,1],[0,0,0,1,1,1,1,1],[0,0,1,1,1,2,2,1],[0,0,1,1,1,1,1,1],[0,1,1,1,1,2,2,1],[1,1,2,2,2,2,2,2]];
+const AREA_LVL8=[[1,2,2,3,3,3,3,1],[5,5,5,5,4,4,4,4],[9,9,9,7,7,7,6,6],[11,10,9,10,10,9,9,10],[14,14,14,13,13,13,12,11],[18,18,18,18,16,15,16,16],[23,23,23,23,21,22,22,21],[25,25,25,25,25,25,25,25]];
+const AREA_SIZE8=[[3,3,4,4,4,5,5,5],[3,4,4,5,5,5,5,6],[5,6,6,7,7,7,7,6],[6,6,7,6,7,8,7,6],[4,5,5,6,6,6,6,7],[5,5,6,6,6,6,6,7],[5,6,6,6,7,7,7,7],[6,7,7,7,8,8,8,8]];
 const x16=(T,first)=>T.map((r,a)=>r.flatMap((v,k)=>[k?Math.min(r[k-1],v):first(v,a),v]));
 const RMAX=x16(RMAX8,v=>v), AREA_LVL=x16(AREA_LVL8,(v,a)=>a?AREA_LVL8[a-1][7]-1:v), AREA_SIZE=x16(AREA_SIZE8,v=>Math.max(3,v-1));
 const STAGES=STAGE_NAMES.map((n,k)=>{
@@ -496,7 +518,8 @@ const STAGE_COND={
   60:[{t:'cat',c:'schatten',n:2}], 64:[{t:'nor',r:3}],
   72:[{t:'cat',c:'licht',n:3}], 76:[{t:'set',s:'sonne',n:2}], 80:[{t:'card',id:'funkenwicht'}],
   84:[{t:'card',id:'wartungsdrohne'}], 88:[{t:'card',id:'androidin'},{t:'cat',c:'licht',n:3}], 92:[{t:'set',s:'stationnull',n:3}], 96:[{t:'card',id:'kryoschlaeferin'},{t:'card',id:'androidin'}],
-  100:[{t:'card',id:'tueftler'}], 104:[{t:'card',id:'laura'}], 108:[{t:'set',s:'abteilung',n:3}], 112:[{t:'card',id:'laura'},{t:'card',id:'kryoschlaeferin'}]
+  100:[{t:'card',id:'tueftler'}], 104:[{t:'card',id:'laura'}], 108:[{t:'set',s:'abteilung',n:3}], 112:[{t:'card',id:'laura'},{t:'card',id:'kryoschlaeferin'}],
+  116:[{t:'card',id:'heizerin'}], 124:[{t:'set',s:'zug',n:3}], 128:[{t:'card',id:'lokfuehrer'},{t:'card',id:'kryoschlaeferin'}]
 };
 function condHard(cs){ const out=cs.map(c=>c.t==='cat'||c.t==='set'?Object.assign({},c,{n:c.n+1}):c.t==='max'?Object.assign({},c,{n:c.n-1}):c.t==='nor'?Object.assign({},c,{r:Math.max(2,c.r-1)}):c);
   if(!cs.some(c=>c.t==='max'||c.t==='nor')) out.push({t:'max',n:7}); return out; }
@@ -529,7 +552,9 @@ function stageDeck(st,hero){
   const gcap=st.boss?2:1; let gold=ids.filter(id=>CARD[id].r===2).length;
   while(ids.length<st.size){ let v=r()*sum, k=0; while(v>=w[k]&&k<2){ v-=w[k]; k++; } if(k===2&&gold>=gcap) k=1; if(k===2) gold++; ids.push(pick(of(k))); }
   const lvl=Math.min(MAXLVL,st.lvl+(hero?8:0)), star=Math.min(MAXSTAR,Math.ceil(lvl/5));
-  return capRar(ids,x=>pick(of(x))).map(id=>({id,lvl,star,weak:st.weak&&!hero}));
+  /* Ab Folge 3 sind alle auf Höchstlevel, dort zieht die Stärke der Risse an (boost im Gebiet). */
+  const boost=AREAS[st.area].boost||0;
+  return capRar(ids,x=>pick(of(x))).map(id=>({id,lvl,star,weak:st.weak&&!hero,boost}));
 }
 function stageHp(st,hero){ return hero?Math.round(st.hp*2/10)*10:st.hp; }
 
@@ -550,6 +575,7 @@ function inst(d,bon){
   const c=CARD[d.id], s=stats(d.id,d.lvl||1,d.star||1), k=Object.assign({},kwOf(d.id,d.star)), f=fxOf(c.set,bon[c.set]||0), fx={};
   let a=s.a, h=s.h;
   if(d.weak){ a=Math.round(a*.7); h=Math.round(h*.7); }
+  if(d.boost){ a=Math.round(a*d.boost); h=Math.round(h*d.boost); }
   if(f.atk) a=Math.round(a*(1+f.atk)); if(f.hp) h=Math.round(h*(1+f.hp));
   if(f.kw) for(const y in f.kw) k[y]=(k[y]||0)+f.kw[y];
   ['atk1','elem','flyHero','dr1','grow','scare'].forEach(x=>{ if(f[x]) fx[x]=f[x]; });
@@ -682,9 +708,12 @@ const HAZ={
   sporenausbruch:{n:'Sporenausbruch',e:'erde',imm:['erde'],heal:.5,d:'Sporen überall: Heilung wirkt nur halb.'},
   stromausfall:{n:'Stromausfall',e:'schatten',imm:[],cat:{licht:{atk:-.12},schatten:{atk:.05}},d:'Alles dunkel: Licht −12 % Angriff, Schatten +5 %.'},
   londonnebel:{n:'Nebel über der Stadt',e:'wasser',imm:['wasser','schatten'],miss:.12,d:'Man sieht die Hand vor Augen nicht: ab und zu geht ein Angriff daneben (12 %).'},
-  dauerregen:{n:'Dauerregen',e:'wasser',imm:['wasser'],atk:-.1,d:'Es hört nicht auf: Angriff −10 %.'}
+  dauerregen:{n:'Dauerregen',e:'wasser',imm:['wasser'],atk:-.1,d:'Es hört nicht auf: Angriff −10 %.'},
+  staubsturm:{n:'Staubsturm',e:'erde',imm:['erde'],miss:.12,d:'Sand in den Augen: ab und zu geht ein Angriff daneben (12 %).'},
+  kohlenrauch:{n:'Kohlenrauch',e:'feuer',imm:['feuer'],atk:-.08,d:'Der Rauch aus der Lok beißt in den Augen: Angriff −8 %.'},
+  schneesturm:{n:'Schneesturm',e:'wasser',imm:['wasser'],dot:.025,d:'Eisiger Wind fegt durch die Wagen: jede Runde 2,5 % Leben.'}
 };
-const AREA_HAZ=[['feuersturm','ascheregen','glutboden'],['starkregen','nebel','sturmflut'],['dornen','sporen','wildwuchs'],['nacht','grabeskaelte','kraehen'],['gleissen','mittagshitze'],['kaelte','sporenausbruch','stromausfall'],['londonnebel','dauerregen']];
+const AREA_HAZ=[['feuersturm','ascheregen','glutboden'],['starkregen','nebel','sturmflut'],['dornen','sporen','wildwuchs'],['nacht','grabeskaelte','kraehen'],['gleissen','mittagshitze'],['kaelte','sporenausbruch','stromausfall'],['londonnebel','dauerregen'],['staubsturm','kohlenrauch','schneesturm']];
 function hazF(h,cat){ return h.imm.includes(cat)?0:STRONG[h.e]===cat?1.5:1; }
 function applyHaz(B,id){ const h=HAZ[id]; if(!h) return; B.haz=Object.assign({id},h);
   ['p','e'].forEach(s=>{ const S=B[s]; S.pile.concat(S.lanes).forEach(c=>{ if(!c) return; const f=hazF(h,c.cat); c.hf=f;
