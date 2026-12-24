@@ -41,10 +41,12 @@ function lvChest(L){ return LV_MILE.includes(L)?'gold':(L<=20?L%5===0:L%10===0)?
 /* Kartenrücken: rein optisch, für Glutsteine. */
 const BACKS={standard:{n:'Glutstein',p:0},abyss:{n:'Tiefsee',p:40},schmiede:{n:'Zwergenschmiede',p:40},mangrove:{n:'Mangroven',p:40},daemmerung:{n:'Dämmerung',p:40},totenwald:{n:'Totenwald',p:40},erwachen:{n:'Das Erwachen',p:40},kristall:{n:'Kristallsee',p:40},raeder:{n:'Räderwerk',p:40},
   glut:{n:'Glut',p:40},flut:{n:'Flut',p:40},hain:{n:'Hain',p:40},nacht:{n:'Nacht',p:40},sonne:{n:'Sonne',p:40},luft:{n:'Wolkenhimmel',p:40},
-  bruecke:{n:'Brückenstadt',p:40},perle:{n:'Perlhafen',p:40},variete:{n:'Varieté',p:40},wueste:{n:'Wüstensand',p:40},orkan:{n:'Orkanflotte',p:40},stationnull:{n:'Station Null',p:0,earn:'Schließe Folge 1 ab'},teestunde:{n:'Tee um Fünf',p:0,earn:'Schließe Folge 2 ab'},
+  bruecke:{n:'Brückenstadt',p:40},perle:{n:'Perlhafen',p:40},variete:{n:'Varieté',p:40},wueste:{n:'Wüstensand',p:40},orkan:{n:'Orkanflotte',p:40},stationnull:{n:'Station Null',p:0,earn:'Schließe Folge 1 ab'},teestunde:{n:'Tee um Fünf',p:0,earn:'Schließe Folge 2 ab'},zugfahrt:{n:'Der letzte Zug',p:0,earn:'Schließe Folge 3 ab'},
   champion:{n:'Champion',p:0,earn:'Erreiche die Glutliga'}};
 /* Event-Rücken: gibt es nur für ein abgeschlossenes Event (Endgegner im vierten Abschnitt besiegt). Spiegelbruch kommt von der Turmspitze. */
-const EV_BACK={abteilung:'teestunde'};
+const EV_BACK={abteilung:'teestunde',zug:'zugfahrt'};
+/* Folgen-Rücken: nur für die geschaffte Folge (Gebiet → Rücken). */
+const EP_BACK={5:'stationnull',6:'teestunde',7:'zugfahrt'};
 ['walgesang','roteschlucht','frostmark','sternenkurs','neonstadt','savanne','kirschbluete','riff','maerchen','amazonen','gladiatoren','hafengosse','mechkrieg','fremdwelt','welten','weihnacht','spiegelbruch'].forEach(k=>{
   BACKS[k]={n:SETS[k].n,p:0,earn:k==='spiegelbruch'?'Erreiche die Spitze des Spiegelturms':k==='weihnacht'?'Schließe das Weihnachtsevent ab':`Schließe das Event „${SETS[k].n}“ ab`}; });
 function evBackKey(set){ return EV_BACK[set]||(BACKS[set]&&!SETS[set].story?set:null); }
@@ -53,7 +55,7 @@ function giveBack(k){ if(k&&BACKS[k]&&!S.backs.includes(k)){ S.backs.push(k); re
 function champCheck(){ if(S.league>=4&&!S.backs.includes('champion')) S.backs.push('champion'); }
 function backSrc(k){ return k==='standard'?'bilder/rueckseite.jpg':`bilder/ruecken-${k}.jpg`; }
 /* Kartenrücken der Gegner: in der Kampagne passend zum Gebiet, Arena-Rivalen haben je einen festen, sonst zufällig. Nie dein eigener. */
-const AREA_BACK=['glut','flut','hain','nacht','sonne','stationnull','teestunde'];
+const AREA_BACK=['glut','flut','hain','nacht','sonne','stationnull','teestunde','zugfahrt'];
 function foeBack(c){
   const pool=Object.keys(BACKS).filter(k=>k!==S.back&&k!=='champion');
   if(c.mode==='kampagne'){ const k=AREA_BACK[c.stage.area]; if(k&&k!==S.back) return k; }
@@ -84,8 +86,11 @@ const THEMES={
   mechkrieg:{n:'Mechkrieg',img:'bilder/tisch-mechkrieg.jpg',c:['#2a2622','#141210','#403830'],p:100,fx:'mechkrieg'},
   saloon:{n:'Saloon',img:'bilder/tisch-saloon.jpg',c:['#1e3020','#0e1a10','#2e4a30'],p:100,fx:'saloon'},
   teehaus:{n:'Teehaus',img:'bilder/tisch-teehaus.jpg',c:['#2a1c16','#140c08','#40281e'],p:100,fx:'teehaus'},
-  bruecke:{n:'Kommandobrücke',img:'bilder/tisch-bruecke.jpg',c:['#141a30','#080c18','#22284a'],p:100,fx:'bruecke'}
+  bruecke:{n:'Kommandobrücke',img:'bilder/tisch-bruecke.jpg',c:['#141a30','#080c18','#22284a'],p:100,fx:'bruecke'},
+  /* Gibt es nur für Folge 3, nicht zu kaufen. */
+  fuehrerstand:{n:'Führerstand',img:'bilder/tisch-fuehrerstand.jpg',c:['#2a1c12','#140c07','#3e2a1a'],p:0,earn:'Schließe Folge 3 ab',fx:'fuehrerstand'}
 };
+const EP_THEME={7:'fuehrerstand'};
 const TFX={
   basis:{d:'Staub und flackernde Kerzen, manchmal ein Luftzug, Kaminknistern'},
   schmiede:{d:'Funken und Glut, Hammerschläge am Amboss'},
@@ -102,7 +107,8 @@ const TFX={
   mechkrieg:{d:'Glutfunken, rauchende Einschüsse und ab und zu ein Gefecht am Horizont'},
   saloon:{d:'Flackernde Laterne, Staub im Licht, leises Klavier und klackernde Chips'},
   teehaus:{d:'Fallende Kirschblüten, dampfender Matcha, Windspiel und Klangschale'},
-  bruecke:{d:'Ziehende Sterne, Hologramm-Erde, blinkende Konsolen und Sternschnuppen'}
+  bruecke:{d:'Ziehende Sterne, Hologramm-Erde, blinkende Konsolen und Sternschnuppen'},
+  fuehrerstand:{d:'Glut in der Feuerbüchse, dampfender Kaffee, Stampfen der Lok und ab und zu ein Pfiff'}
 };
 const IAP=[{id:'gs80',gems:80,price:'0,99 €'},{id:'gs500',gems:500,price:'4,99 €'},{id:'gs1200',gems:1200,price:'9,99 €'}];
 function buyIAP(id){ /* Hier später den Zahlungsanbieter anbinden und bei Erfolg S.gems erhöhen. */ toast('Echtgeld-Käufe sind im Prototyp ausgeschaltet.'); }
@@ -124,10 +130,12 @@ SKINS.mitternachtsfuerstin=2; SKINS.lichtritter=2; SKINS.leuchtturmwaerterin=1;
 /* Station Null: Sondermotive aus Folge 1. Sie gibt es nur in der Geschichte (STORY_REW), nicht in Truhen. */
 ['wartungsdrohne','sporenbrut','infizierter','androidin','reaktording'].forEach(id=>SKINS[id]=1); SKINS.kryoschlaeferin=2;
 ['taschendiebin','schmugglerin','mechanikerin','kommandantin','spiegelmerle','spiegeljuna','spiegellaura','spiegelseda'].forEach(id=>SKINS[id]=1);
-SKINS.doktorlind=1; /* Gegner-Karte: Motiv kommt mit dem heroisch geschafften Gebiet (heroSkin in AREAS). */
-const STORY_ONLY={wartungsdrohne:[1],sporenbrut:[1],infizierter:[1],androidin:[1],reaktording:[1],kryoschlaeferin:[2],doktorlind:[1]};
+SKINS.doktorlind=1;
+/* Folge 3: Daniel im Dampf und Juna mit Mütze, nur aus der Geschichte. */
+SKINS.lokfuehrer=1; SKINS.kryoschlaeferin=3; /* Gegner-Karte: Motiv kommt mit dem heroisch geschafften Gebiet (heroSkin in AREAS). */
+const STORY_ONLY={wartungsdrohne:[1],sporenbrut:[1],infizierter:[1],androidin:[1],reaktording:[1],kryoschlaeferin:[2,3],doktorlind:[1],lokfuehrer:[1]};
 ['wahrsagerin','pilzhueterin','ghul','netzflickerin','fischerin','zirkusdirektor','fliegerass','totenherrin','dschinn','abgrundkoenigin','messingkoloss','runenschmiedin','messerwerferin','sphinx','geisterschiff','erwachter','schwanenritter','enterkapitaen','eklipsenwaechter','vampirjaegerin','himmelsschiff','mangrovenriese','tiefenkrake'].forEach(id=>SKINS[id]=1);
-const SKIN_NAMES={mitternachtsfuerstin:['Fürstin','Fürst'],lichtritter:['Ritter','Ritterin'],kryoschlaeferin:['Ansteckung','Der Sprung']};
+const SKIN_NAMES={mitternachtsfuerstin:['Fürstin','Fürst'],lichtritter:['Ritter','Ritterin'],kryoschlaeferin:['Ansteckung','Der Sprung','Mit Mütze'],lokfuehrer:['Im Dampf']};
 for(const id in SKINS) for(let v=1;v<=SKINS[id];v++) ART[id+'-s'+(v>1?v:'')]=`bilder/${id}-s${v>1?v:''}.jpg`;
 function skinSrc(id,v){ return v&&ART[id+'-s'+(v>1?v:'')]||ART[id]; }
 function skinName(id,v){ return (SKIN_NAMES[id]&&SKIN_NAMES[id][v-1])||'Motiv '+v; }
@@ -138,7 +146,7 @@ const UNLOCK_AT={}; STAGES.forEach(st=>{ if(st.unlock) UNLOCK_AT[st.unlock]=st.i
 
 const H1=['Kralle','Luna','Moritz','Sturm','Nacht','Eisen','Fuchs','Rabe','Pixel','Brumm','Zwerg','Glut','Mira','Tobi','Hexe','Wolf','Kaktus','Nebel','Rost','Jule','Okan','Finn','Lea','Bjarne','Sina','Dachs','Keks','Wicht','Ritter','Motte'];
 const H2=['','_77','_92','07','_xD','3000','HD','_tv','2k','Lord','chen','_HH','_M','42','_gg','lein','XL','_01','23','Prime'];
-const ROM=['','I','II','III','IV','V','VI','VII'], KEY='glutstein-save-v6';
+const ROM=['','I','II','III','IV','V','VI','VII','VIII'], KEY='glutstein-save-v6';
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,7 +201,8 @@ function sane(j){
   s.plvl=Math.min(PMAX,Math.max(1,s.plvl|0)); s.xp=Math.max(0,s.xp|0);
   s.backs=(Array.isArray(s.backs)?s.backs:[]).filter(b=>BACKS[b]); if(!s.backs.includes('standard')) s.backs.unshift('standard');
   /* Folgen-Rücken gibt es nur noch für die geschaffte Folge, wer sie schon hat, bekommt sie nachgereicht. */
-  [[5,'stationnull'],[6,'teestunde']].forEach(([a,k])=>{ if(AREAS[a]&&s.stars[BOSS_ID(a)]&&!s.backs.includes(k)) s.backs.push(k); });
+  Object.entries(EP_BACK).forEach(([a,k])=>{ if(AREAS[a]&&s.stars[BOSS_ID(+a)]&&!s.backs.includes(k)) s.backs.push(k); });
+  if(Array.isArray(s.themes)) Object.entries(EP_THEME).forEach(([a,k])=>{ if(AREAS[a]&&s.stars[BOSS_ID(+a)]&&!s.themes.includes(k)) s.themes.push(k); });
   if(!s.backs.includes(s.back)) s.back='standard';
   /* Sondermotive: früher 1 = besessen, jetzt Liste der gefundenen Motive. */
   for(const id in s.skins){ const v=s.skins[id]; s.skins[id]=Array.isArray(v)?v.filter(x=>x>=1&&x<=(SKINS[id]||0)):(v&&SKINS[id]?[1]:[]); if(!s.skins[id].length) delete s.skins[id]; }
@@ -434,10 +443,11 @@ function spawnAmb(k,init){
   else if(k==='mechkrieg') Object.assign(p,{x:Math.random()<.5?rnd(0,W*.25):rnd(W*.75,W),y:init?rnd(0,H):H+5,vx:rnd(-8,8),vy:rnd(-55,-25),r:rnd(.8,2),l:rnd(3,6),c:Math.random()<.6?'255,150,50':'255,200,90',a:rnd(.5,.9),sway:rnd(0,6),glow:1});
   else if(k==='saloon') Object.assign(p,{x:rnd(0,W*.4),y:rnd(0,H*.6),vx:rnd(-4,4),vy:rnd(-5,3),r:rnd(.7,1.8),l:rnd(6,12),c:'255,215,150',a:rnd(.25,.55)});
   else if(k==='teehaus') Object.assign(p,{x:rnd(-30,W+30),y:init?rnd(0,H):-10,vx:rnd(8,22),vy:rnd(14,30),r:rnd(2.5,4.5),l:rnd(14,24),c:Math.random()<.5?'255,170,200':'255,200,220',a:rnd(.55,.9),petal:1,rot:rnd(0,6),vr:rnd(-2,2),sway:rnd(0,6)});
+  else if(k==='fuehrerstand'){ const [fx,fy]=tp(.1,.78,20); Object.assign(p,{x:fx+rnd(-30,30),y:init?rnd(fy-200,fy):fy+rnd(-10,20),vx:rnd(-6,22),vy:rnd(-60,-25),r:rnd(.8,2.2),l:rnd(2.5,5),c:Math.random()<.5?'255,170,60':'255,120,30',a:rnd(.5,.95),sway:rnd(0,6),glow:1}); }
   else if(k==='bruecke') Object.assign(p,{x:init?rnd(0,W):W+5,y:rnd(0,H),vx:rnd(-10,-3),vy:0,r:rnd(.5,1.3),l:rnd(30,60),c:Math.random()<.3?'190,210,255':'255,255,255',a:rnd(.3,.8),star:1});
   return p;
 }
-const AMB_N={mechkrieg:26,saloon:22,teehaus:22,bruecke:40,basis:28,schmiede:34,tiefsee:26,totenwald:24,kristall:30,wolken:9,werkstatt:12,winternacht:46,neonnacht:60,leuchtwald:30,hafenkeller:10,zwischenwelt:16};
+const AMB_N={fuehrerstand:24,mechkrieg:26,saloon:22,teehaus:22,bruecke:40,basis:28,schmiede:34,tiefsee:26,totenwald:24,kristall:30,wolken:9,werkstatt:12,winternacht:46,neonnacht:60,leuchtwald:30,hafenkeller:10,zwischenwelt:16};
 /* Punkt im Tischbild (Bruchteil von Breite und Höhe) auf den Bildschirm umrechnen. cl hält ihn sichtbar. */
 function tp(u,v,cl){ const sc=FXC.sc, x=(innerWidth-1080*sc)/2+u*1080*sc, y=(innerHeight-720*sc)/2+v*720*sc-FXC.top; return cl?[Math.min(FXC.w-cl,Math.max(cl,x)),Math.min(FXC.h-cl,Math.max(cl,y))]:[x,y]; }
 function glowAt(g,x,y,r,c,a){ if(a<=0) return; const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,`rgba(${c},${a})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(x-r,y-r,r*2,r*2); }
@@ -455,6 +465,7 @@ const TLIGHT={
   mechkrieg:[[.12,.12,'255,150,40','p',1.3],[.36,.06,'255,160,50','p',2.1],[.95,.62,'255,160,50','p',1.7],[.18,.93,'255,160,50','p',1.5],[.08,.86,'255,140,40','p',1]],
   saloon:[[.11,.14,'255,200,110','f'],[.83,.3,'255,190,110','p',.7],[.93,.3,'255,190,110','p',.5]],
   teehaus:[[.11,.1,'255,170,90','f'],[.92,.62,'255,150,80','p',.6]],
+  fuehrerstand:[[.1,.62,'255,130,40','p',1.6],[.06,.75,'255,110,30','f'],[.93,.55,'255,200,110','f']],
   bruecke:[[.11,.08,'90,200,255','p',1.2],[.22,.03,'90,210,255','b'],[.29,.03,'255,160,70','b'],[.96,.31,'90,210,255','b'],[.95,.83,'255,160,70','b'],[.3,.94,'90,210,255','b'],[.45,.94,'90,210,255','b'],[.6,.1,'90,210,255','b']]};
 function fxLights(g,k,t,s){
   const L=TLIGHT[k]; if(!L) return; const P=FXC.sp, gust=P.gust&&t<P.gust?Math.max(.25,Math.abs(t-P.gust+.6)/.6):1;
@@ -493,6 +504,10 @@ function fxSpecial(g,k,dt,W,H){
       if(Bt.t>1.1&&!Bt.hit){ Bt.hit=1; Bt.hx=rnd(.15,.85)*W; fxSound('boom'); { document.body.classList.remove('tremble'); void document.body.offsetWidth; document.body.classList.add('tremble'); } }
       if(Bt.hit){ const q=(Bt.t-1.1)/1.2; if(q<1){ g.save(); g.globalCompositeOperation='lighter'; glowAt(g,Bt.hx,6,150*s+40,'255,170,60',.5*(1-q)); g.restore(); } else P.bat=null; } } }
   if(k==='saloon'){ if(!P.ct) P.ct=t+rnd(30,55); if(!P.coin&&t>P.ct){ P.coin={x:-10,t:0}; } const C=P.coin; if(C){ C.t+=dt; C.x+=95*dt; const y=H-10, w=Math.abs(Math.cos(C.t*9))*6+1; g.fillStyle='rgba(230,190,90,.9)'; g.beginPath(); g.ellipse(C.x,y,w,6,0,0,7); g.fill(); if(C.x>W*.35){ P.coin=null; P.ct=t+rnd(40,70); fxSound('coin'); } } }
+  if(k==='fuehrerstand'){ steamAt(g,...tp(.73,.33,16),t,s,2); steamAt(g,...tp(.8,.07,14),t+1.1,s*.9,2);
+    /* Die Lok stampft: der ganze Tisch wiegt sich leicht im Takt. Ab und zu fliegt beim Pfiff Dampf über das Bild. */
+    if(!P.wt) P.wt=t+rnd(40,70); if(t>P.wt){ P.wt=t+rnd(45,80); P.whist=t; fxSound('pfiff'); }
+    if(P.whist&&t-P.whist<3){ const q=(t-P.whist)/3; g.save(); g.globalCompositeOperation='lighter'; for(let i=0;i<5;i++) glowAt(g,W*(1.05-q*1.3)+i*60*s,H*(.08+i*.03),(90+i*20)*s,'235,235,240',.12*Math.sin(q*Math.PI)); g.restore(); } }
   if(k==='teehaus'){ steamAt(g,...tp(.05,.4,16),t,s); steamAt(g,...tp(.95,.6,16),t+.7,s,2); if(!P.lt) P.lt=t+rnd(30,50); if(t>P.lt){ P.lion=t+2; P.lt=t+rnd(35,60); } if(P.lion&&t<P.lion){ const f=Math.sin((P.lion-t)/2*Math.PI), [x,y]=tp(.89,.08,16); g.save(); g.globalCompositeOperation='lighter'; glowAt(g,x-5,y,8,'255,180,60',.8*f); glowAt(g,x+5,y,8,'255,180,60',.8*f); g.restore(); } }
   if(k==='bruecke'){ const [hx,hy]=tp(.11,.08,30), r=26*s+8; g.save(); g.globalCompositeOperation='lighter'; g.strokeStyle='rgba(110,210,255,.35)'; g.lineWidth=1; for(let i=0;i<4;i++){ const ph=t*.8+i*Math.PI/4; g.beginPath(); g.ellipse(hx,hy,Math.abs(Math.cos(ph))*r,r,0,0,7); g.stroke(); } g.beginPath(); g.ellipse(hx,hy,r*1.5,r*.35,.2,0,7); g.stroke(); g.restore();
     steamAt(g,...tp(.9,.14,20),t,s,2);
@@ -565,6 +580,7 @@ function burstAt(el,str){
     else if(k==='saloon') Object.assign(p,{l:rnd(.6,1.1),r:rnd(8,16),c:'200,170,120',g:-20,smoke:1,vx:p.vx*.3,vy:p.vy*.3});
     else if(k==='teehaus') Object.assign(p,{l:rnd(.8,1.4),r:rnd(2.5,4),c:'255,180,210',g:60,shard:1,vx:p.vx*.5,vy:p.vy*.5});
     else if(k==='bruecke') Object.assign(p,{l:rnd(.3,.6),r:rnd(1,1.8),c:Math.random()<.5?'90,210,255':'255,170,80',g:0,line:1});
+    else if(k==='fuehrerstand') Object.assign(p,{l:Math.random()<.5?rnd(.35,.7):rnd(.7,1.1),r:rnd(1,2.2),c:Math.random()<.5?'255,170,60':'60,50,45',g:420,line:1});
     else if(k==='zwischenwelt') Object.assign(p,{l:rnd(.5,1),r:rnd(2.5,5),c:Math.random()<.5?'220,150,255':'255,140,210',g:0,shard:1,vx:p.vx*.7,vy:p.vy*.7});
     else Object.assign(p,{l:rnd(.4,.8),r:rnd(1.5,3),c:'235,215,170',g:120,vx:p.vx*.6,vy:p.vy*.6});
     FXC.bursts.push(p); }
@@ -627,7 +643,10 @@ function fxSound(n){ if(!AC||AC.state!=='running'||S.muted||S.vol.a<=0||!AMB.noi
   if(n==='whisper'){ for(let i=0;i<4;i++) ambBurst('bandpass',rnd(1500,3500),3,.05,rnd(.3,.6),i*rnd(.2,.4)); }
   if(n==='mg'){ for(let i=0;i<8;i++) ambBurst('bandpass',rnd(700,1200),1.2,.07,.05,.2+i*.08); }
   if(n==='boom'){ ambBurst('lowpass',90,.8,.6,2); ambTone(60,30,'sine',.15,1.5); }
-  if(n==='coin'){ ambTone(2600,0,'sine',.04,.25); ambTone(3400,0,'sine',.025,.2,.06); } }
+  if(n==='coin'){ ambTone(2600,0,'sine',.04,.25); ambTone(3400,0,'sine',.025,.2,.06); }
+  if(n==='pfiff') pfiff(); }
+/* Dampfpfeife: zwei lange, tiefe Töne mit Zischen, wie die Lok in Folge 3. */
+function pfiff(){ [0,1.5].forEach(d=>{ [349,415,523].forEach(f=>ambTone(f,f*.985,'sawtooth',.012,1.1,d)); ambBurst('bandpass',2600,1.2,.06,1.1,d); }); }
 function zwSound(n){ if(!AC||AC.state!=='running'||S.muted||S.vol.a<=0||!AMB.noise) return;
   if(n===1){ ambBurst('lowpass',120,.8,.5,2.6); ambTone(70,35,'sawtooth',.12,2.4,0); ambBurst('highpass',3000,.8,.18,.25); for(let i=0;i<6;i++) ambBurst('bandpass',rnd(1500,4000),2,rnd(.08,.18),.03,rnd(0,1.5)); }
   else { ambBurst('highpass',2500,.6,.12,.9); ambTone(400,90,'sine',.06,.6); } }
@@ -648,6 +667,7 @@ const AMB_EV={
   leuchtwald:{chirp:[1.5,4.5,()=>{ const f=rnd(1800,3200), n=1+Math.floor(Math.random()*3); for(let i=0;i<n;i++) ambTone(f,f*rnd(1.3,1.8),'sine',.03,.12,i*.14); }],coo:[6,12,()=>{ ambTone(rnd(300,420),rnd(180,240),'sine',.05,.7); ambTone(rnd(600,800),0,'triangle',.015,.5,.1); }]},
   hafenkeller:{drip:[1.5,4,()=>{ const f=rnd(900,1400); ambTone(f,f*.35,'sine',.06,.12); }],creak:[6,12,()=>creak(.045)],horn:[22,40,()=>{ const t=AC.currentTime, o=AC.createOscillator(), f=AC.createBiquadFilter(), g=AC.createGain(); o.type='sawtooth'; o.frequency.value=rnd(68,78); f.type='lowpass'; f.frequency.value=300; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.09,t+.8); g.gain.setValueAtTime(.09,t+2.6); g.gain.linearRampToValueAtTime(0,t+4); o.connect(f); f.connect(g); g.connect(aOut); o.start(t); o.stop(t+4.1); }]},
   zwischenwelt:{tick:[.5,.5,()=>{ AMB.tk=!AMB.tk; ambTone(AMB.tk?1700:2300,0,'square',.015,.015); }],crack:[.3,1.2,()=>ambBurst('bandpass',rnd(2000,5000),2,rnd(.02,.06),.02)],swell:[7,13,()=>{ const h=AMB.hum; if(h){ const t=AC.currentTime; h.g.gain.setTargetAtTime(rnd(.03,.07),t,1.5); } }]},
+  fuehrerstand:{chuff:[.42,.42,()=>{ AMB.ch=(AMB.ch||0)+1; ambBurst('lowpass',rnd(260,380),.8,AMB.ch%2?.05:.08,.16); if(AMB.ch%4===0) ambTone(rnd(55,62),0,'sine',.03,.12); }],whistle:[50,90,()=>{ if(!fxOn()) pfiff(); }],coal:[5,11,()=>{ for(let i=0;i<6;i++) ambBurst('bandpass',rnd(1500,3200),2,rnd(.04,.1),.03,i*rnd(.03,.07)); }],clack:[2.2,2.2,()=>{ ambBurst('bandpass',rnd(900,1200),3,.06,.03); ambBurst('bandpass',rnd(900,1200),3,.05,.03,.14); }]},
   werkstatt:{tick:[.5,.5,()=>{ AMB.tk=!AMB.tk; ambTone(AMB.tk?2600:1900,0,'square',.025,.018); }],hiss:[5,10,()=>ambBurst('highpass',rnd(2500,4500),.7,rnd(.05,.1),rnd(.8,1.6))],clank:[8,16,()=>{ ambTone(rnd(700,1100),0,'triangle',.05,.25); ambTone(rnd(1500,2200),0,'sine',.03,.4,.04); }]}
 };
 function ambSound(){
@@ -668,6 +688,7 @@ function ambSound(){
   if(k==='saloon'){ ambLoop(AMB.brown,'lowpass',300,.7,.05); }
   if(k==='teehaus'){ ambLoop(AMB.noise,'bandpass',2500,.5,.008); ambLoop(AMB.brown,'lowpass',200,.7,.03); }
   if(k==='bruecke'){ ambOsc('sawtooth',48,.03,200); ambOsc('sine',96,.015,300); ambLoop(AMB.noise,'lowpass',300,.6,.02); }
+  if(k==='fuehrerstand'){ ambLoop(AMB.brown,'lowpass',160,.7,.1); ambLoop(AMB.noise,'bandpass',700,.6,.01); }
   if(k==='zwischenwelt'){ AMB.hum=ambOsc('sawtooth',55,.04,240); ambOsc('sine',82.5,.02,400); ambLoop(AMB.noise,'bandpass',1200,.8,.012); }
   if(!AMB.timer) AMB.timer=setInterval(ambTick,90);
 }
@@ -919,14 +940,16 @@ const MAP_PATH=[
  [[12,80],[17,80],[23,75],[30,71],[38,67],[43,62],[41,56],[38,51],[40,46],[46,43],[50,37],[56,31],[64,30],[72,27],[78,21],[84,16],[87,12]],
  [[11,85],[17,82],[22,77],[28,71],[32,65],[31,58],[30,51],[33,45],[39,43],[46,41],[52,37],[58,34],[64,31],[70,27],[76,22],[81,17],[85,12]],
  [[40.5,85.8],[44,85],[52,84],[60,83],[67,81],[73,77],[79,74],[83,70],[84,65],[83,59],[78,56],[72,54],[64,53],[57,52],[49,51],[43,49],[40,45],[41,41],[44,39],[51,37],[60,37],[69,36],[77,35],[82,33],[84,30],[83,27.5],[79,26.5],[75,25],[71.5,23],[69,21],[68.5,19],[71,18.2],[75,17.6],[80,16.5],[86,15],[90,14.2]],
- [[31,83],[35,77],[43,72],[50,67],[54,62],[52,56],[45,52],[35,51],[25,50],[16,48],[13,44],[17,40],[26,38],[36,37],[40,35],[33,32],[31,29],[38,28],[50,29],[62,30],[74,30],[84,28],[86,25],[79,22],[74,20],[77,17],[83,16],[84,12]]];
+ [[31,83],[35,77],[43,72],[50,67],[54,62],[52,56],[45,52],[35,51],[25,50],[16,48],[13,44],[17,40],[26,38],[36,37],[40,35],[33,32],[31,29],[38,28],[50,29],[62,30],[74,30],[84,28],[86,25],[79,22],[74,20],[77,17],[83,16],[84,12]],
+ /* Folge 3: der goldene Gleisweg von Dust Creek bis zum Stellwerk. */
+ [[30,86.2],[40,85],[48,84.5],[56,83.5],[63,82],[68,80],[70,77],[69,74],[65,72],[58,70.5],[50,68],[44,65.5],[42.5,62.5],[45,60.5],[52,58.5],[58,56],[61,53],[60,50],[57,48],[50,46],[42,44],[33,42],[25,40],[19.5,37],[19.5,33.5],[23,31.5],[30,31],[40,31],[50,31],[58,32],[66,32],[72,31],[78,29],[81,26.5],[80.5,24],[78,22]]];
 const MAP_ST=[[0,3,6,10,14,17,19,23],[0,3,6,9,13,17,22,26],[0,3,6,9,12,15,17,20],[0,2,4,7,9,11,13,16],[0,3,5,7,9,11,13,16],[0,4,8,12,18,24,30,37]];
 /* 16 Stationen gleichmäßig entlang des Wegs verteilen (Karte ist 3:2, deshalb x-Abstände breiter gewichtet). */
 function walk(P){ const L=[0]; for(let i=1;i<P.length;i++) L.push(L[i-1]+Math.hypot((P[i][0]-P[i-1][0])*1.5,P[i][1]-P[i-1][1])); return L; }
 function atLen(P,L,d){ let i=1; while(i<P.length-1&&L[i]<d) i++; const t=Math.max(0,Math.min(1,(d-L[i-1])/(L[i]-L[i-1]||1))); return [+(P[i-1][0]+(P[i][0]-P[i-1][0])*t).toFixed(1),+(P[i-1][1]+(P[i][1]-P[i-1][1])*t).toFixed(1),i]; }
 const MAP_PTS=MAP_PATH.map(P=>{ const L=walk(P), T=L[L.length-1]; return Array.from({length:STAGES_PER},(_,k)=>atLen(P,L,T*k/(STAGES_PER-1))); });
-/* Eigene Eventkarten: 6 Folgen zu je 4 Karten. Sie hängen hinten an MAP_PATH/MAP_PTS an, Index ab 7. */
-const EVK={}, MAP_IMG=i=>i<7?`karte-${i+1}`:MAP_IMG_EV[i];
+/* Eigene Eventkarten: 6 Folgen zu je 4 Karten. Sie hängen hinten an MAP_PATH/MAP_PTS an, Index ab 8. */
+const EVK={}, MAP_IMG=i=>i<8?`karte-${i+1}`:MAP_IMG_EV[i];
 const MAP_IMG_EV={};
 [['weihnacht',[[[14,92],[25.9,86.2],[36.8,81.7],[30.7,72.4],[33.1,64.6],[42.2,61.6],[48.2,58.9],[51.4,51.6],[62.2,56.2],[71.0,50.0],[72.7,42.2],[65,36],[55,34],[44,35],[36.2,33.0],[42.4,29.4],[53.5,28.1],[62.0,22.9],[69.2,21.6],[78,24]],[[16,94],[25.9,89.6],[31.1,82.0],[30.0,74.2],[30.8,65.8],[39.0,60.8],[45.1,58.0],[49.9,52.6],[55.9,45.5],[50.2,40.9],[44.4,38.3],[37.6,35.7],[36.1,31.7],[40.9,29.4],[47.5,28.0],[53.9,23.5],[62.2,22.4],[70.5,20.6],[78,21]],[[18,95],[30.0,86.3],[38.2,81.2],[43.6,74.7],[43.7,68.4],[38.4,61.0],[38.4,57.2],[44.1,52.8],[52.0,49.9],[60.2,48.6],[67.0,44.4],[75.8,40.2],[77.4,37.3],[71.7,33.9],[64.1,30.9],[56.2,25.0],[53.0,23.8],[57.4,22.5],[64.7,19.7],[74,18]],[[15,95],[24.7,91.1],[34.4,88.1],[40.1,81.1],[41.5,72.9],[39.6,67.6],[34.5,63.5],[33.0,54.7],[38.5,51.7],[43.9,47.0],[49.7,41.6],[57.3,36.6],[62.7,38.7],[72.7,34.6],[77.6,39.4],[75.4,35.9],[69.7,32.7],[62.5,31.0],[55.1,26.8],[54.3,24.8],[59.1,22.8],[66.1,21.8],[75,24]]]],['meer',[[[10,96],[18.6,91.7],[27.1,85.4],[35.6,81.0],[44.3,72.6],[53.3,67.7],[43.7,62.4],[40.3,58.2],[44.2,52.7],[54.3,49.4],[64.1,45.2],[72.2,37.9],[70,32],[62.5,28.9],[63.1,26.3],[68.4,23.5],[76.6,16.6],[86,12]],[[32,87],[31,70],[30.2,63.9],[26.1,58.1],[19.7,54.3],[15.7,48.5],[20.5,44.4],[27.9,39.4],[40.0,39.3],[50.0,42.3],[59.8,39.4],[66.1,38.1],[74.3,38.0],[80.4,32.0],[76.8,28.7],[67.7,26.3],[62.2,23.1],[66.0,21.3],[73,16],[80.4,15.0],[85,10]],[[12,94],[23.9,87.9],[37.1,81.9],[48.0,74.2],[56.0,68.0],[56.9,62.5],[50.8,59.0],[40.0,54.7],[27.7,52.3],[19.9,48.1],[21.3,43.9],[27.3,40.9],[38,40],[49,41],[64.5,39.8],[74.9,37.1],[78.3,33.6],[71.9,28.8],[62.6,25.6],[61.4,23.9],[69.0,20.3],[79.3,18.6],[85,14]],[[16,94],[29.0,89.5],[42.9,84.5],[55.9,80.9],[67.0,75.5],[67.6,71.9],[62.5,67.3],[52.4,61.5],[41.4,57.4],[31.4,54.3],[19.5,48.5],[16.8,45.3],[20.2,41.1],[29.0,38.1],[35.9,35.4],[46,37],[56,37],[66.0,36.2],[75.9,33.6],[78.7,31.0],[73.2,27.4],[69.1,24.8],[71.9,22.4],[79.8,20.8],[89,16]]]],['wild',[[[16,96],[29.8,87.3],[44.0,78.0],[55.9,68.5],[62.7,63.8],[61.6,60.7],[54.9,56.8],[44.2,52.5],[35.0,49.8],[27,44],[18.5,40.7],[14.6,42.6],[20.1,38.9],[32,36],[45,33],[55.2,29.5],[61.7,27.9],[57.9,22.3],[61.1,21.4],[69.1,20.1],[79,19]],[[13,93],[33.0,86.3],[51.2,81.9],[56.2,74.5],[51.1,62.1],[40.1,54.7],[26.9,51.9],[14.8,48.0],[17.0,42.8],[27.1,39.5],[42.9,38.8],[56.1,35.1],[69.0,33.3],[75.0,28.6],[68.9,23.2],[75.1,20.3],[83,18]],[[21,98],[22.1,87.6],[27,82],[35.5,77.6],[45.7,67.6],[47.5,64.0],[40.3,56.4],[30.1,52.7],[20.4,50.1],[14.8,46.2],[17.9,42.2],[27.5,38.0],[37.1,41.2],[50.6,38.4],[60.2,36.0],[63.5,28.6],[62.3,24.5],[67.8,20.8],[78.1,21.3],[85,18]],[[47,97],[56.1,85.3],[59.8,73.2],[52.5,66.6],[39.8,56.4],[25.5,49.6],[19.8,41.6],[25.9,38.6],[37.4,33.6],[49.7,36.1],[62.3,34.9],[72.2,35.1],[79.8,31.4],[77.8,25.7],[67.5,25.1],[64.0,23.2],[70,21],[80.2,23.1],[84,25]]]],['stahl',[[[13,96],[27.0,91.8],[40.4,86.8],[43.7,77.8],[51.7,71.7],[54.3,66.2],[49.4,61.5],[43.5,57.2],[32.6,55.0],[23.6,51.2],[19.2,46.2],[21.3,43.4],[28.9,40.5],[38.3,38.3],[48.7,35.5],[60,36],[73.0,35.4],[79.9,31.9],[74.6,25.5],[68.2,25.9],[74.0,23.4],[83,20]],[[20,96],[32.7,93.2],[42.1,89.5],[42.7,80.0],[46.3,73.3],[55.4,66.0],[55.6,61.2],[43.6,55.9],[30.6,52.4],[16.4,46.4],[12.7,43.6],[17.5,40.0],[28.1,36.8],[40,34],[52,32],[62.3,27.8],[73.0,29.8],[77,26],[68.8,21.9],[63.2,23.6],[70.2,20.7],[80,18]],[[8,97],[23.9,93.6],[40.2,87.6],[53,82],[54.5,73.1],[48.5,64.8],[37,60],[26.7,52.1],[16.9,47.7],[15.4,43.7],[23.3,40.3],[36.6,39.7],[47,38],[55.9,36.4],[66.3,35.9],[80.3,30.3],[77.4,26.9],[67.5,22.9],[66.3,21.7],[74.3,15.8],[83,16]],[[16,96],[29.1,89.8],[43.1,84.0],[53.2,76.2],[56.6,67.5],[50.9,61.1],[43.5,55.9],[35.8,52.5],[28,46],[17.5,41.9],[13,41],[20.2,39.9],[32,38],[43,42],[53,40],[63.5,36.7],[72.2,34.6],[77.5,28.2],[73.0,20.2],[64.2,23.0],[65,18],[80,16]]]],['sage',[[[14,96],[32.9,89.9],[49.1,81.9],[51.1,77.4],[43.6,72.3],[40.0,64.3],[44,58],[50.8,55.2],[60,50],[69.8,44.2],[72,40],[64.9,36.3],[61,34],[68.8,26.3],[77.0,29.1],[83.0,22.9],[85.8,21.6],[88,16]],[[25,97],[39.5,90.1],[50.0,84.5],[54,76],[50.3,67.7],[42.8,61.1],[39.5,54.2],[47.8,48.9],[58,50],[68.3,48.7],[73.9,44.7],[77.9,37.4],[79.4,31.2],[74.2,27.7],[65.7,25.4],[64.1,24.2],[72.0,21.5],[82.4,18.8],[85,15]],[[22,98],[40.5,88.6],[46.6,77.7],[53.6,70.2],[63,64],[72,60],[77,54],[80,50],[72.9,48.3],[66.7,43.5],[62.1,40.5],[66,34],[72.0,30.3],[75,27],[67.7,24.6],[63.3,26.2],[70.1,23.5],[80.1,22.4],[90,16]],[[36,97],[49,90],[57,84],[55.2,75.2],[64.6,68.4],[76.7,61.9],[86.6,59.1],[88,52],[85.2,43.6],[89.4,38.9],[81.2,31.4],[72.6,26.0],[80.3,22.0],[85,18]]]],['riss',[[[13,96],[29.7,91.3],[43.9,87.0],[55.3,81.0],[52.4,71.0],[44.4,65.3],[35.9,58.5],[28.3,53.1],[26.3,49.3],[32.5,43.9],[41.3,41.0],[52.1,41.3],[62.1,44.6],[72.1,42.3],[72.6,37.3],[68.7,37.0],[74.2,30.4],[80,28],[84.9,22.0],[90,17]],[[29,96],[41.7,86.8],[51.7,78.3],[50.8,71.8],[42.9,66.2],[36.7,59.3],[40,53],[51.9,51.0],[56.1,43.9],[61.9,40.3],[70.1,37.2],[76.2,30.8],[69.5,28.1],[71.8,24.5],[82.2,22.6],[92,18]],[[13,94],[29.2,83.8],[41.5,76.2],[43.0,71.4],[35.6,65.2],[30.0,63.8],[34.1,60.6],[46.0,56.7],[59.9,54.2],[67.4,50.1],[75.8,43.9],[83.3,40.2],[83.4,37.8],[76.1,33.5],[69.9,30.6],[80.1,27.4],[87.8,24.6],[82,19]],[[14,97],[29.4,90.3],[39.7,83.9],[37,78],[27,70],[24.3,60.8],[27.9,56.4],[40.2,54.0],[51.9,51.0],[56.4,42.2],[58.9,39.5],[62,33],[72.7,29.5],[82,32],[84,29],[76,27],[66.8,26.0],[68.2,24.4],[78,19],[88,17]]]]].forEach(([g,list])=>list.forEach((P,n)=>{ const i=MAP_PATH.length, L=walk(P), T=L[L.length-1]; MAP_PATH.push(P); MAP_PTS.push(Array.from({length:STAGES_PER},(_,k)=>atLen(P,L,T*k/(STAGES_PER-1)))); MAP_IMG_EV[i]=`ev-${g}-${n+1}`; EVK[g+(n+1)]=i; }));
 function pathTo(a,k){ const P=MAP_PATH[a], q=MAP_PTS[a][k]; return P.slice(0,q[2]).concat([[q[0],q[1]]]); }
@@ -1027,7 +1050,7 @@ function viewShop(){
   <ul class="kv"><li><span>Sondermotiv zur Karte</span><b>${Math.round(SKIN_CHANCE*100)} %</b></li><li><span>Karte kommt als Holo</span><b>${Math.round(HOLO_CHANCE*100)} %</b></li><li><span>Noch gesperrte Karte</span><b>${Math.round(LOCKED_CHANCE*100)} %</b></li>${[1,2,3,4,5].map(l=>`<li><span>Karte schon mit ${'★'.repeat(l)}</span><b>${Math.round(STAR_WEIGHT[l]*100)} % Ziehchance</b></li>`).join('')}</ul>
   <p class="muted">Freigeschaltet sind deine Startkarten, Karten aus der Kampagne und nach jedem Endgegner das ganze Set seines Gebiets. Karten der freien Sets kommen, sobald ihr Element in der Kampagne erreicht ist: Feuer nach den ersten drei Gefechten, die anderen nach dem Endgegner ihres Gebiets. Je mehr Sterne eine Karte schon hat, desto seltener kommt sie als Doppelte.</p></section>`;
   else if(shopTab==='tische') h+=`<section><div class="sec-h"><h2>Spieltische</h2><span class="count">${S.themes.length}/${Object.keys(THEMES).length} im Besitz</span></div><p class="muted">Spieltische ändern nur Aussehen und Klang. Weitere Farben haben die Effekte des Grundtischs, Thementische eigene Effekte, Treffer und Geräusche.</p><div class="swatches">${Object.entries(THEMES).map(([id,t])=>{ const own=S.themes.includes(id), act=S.theme===id;
-    return `<button class="sw${act?' act':''}" data-act="theme" data-id="${id}" style="--c1:${t.c[0]};--c2:${t.c[1]};--c3:${t.c[2]};${t.img?`--pic:url(${t.img})`:''}"><i></i><b>${t.n}</b><small class="tfx">${TFX[t.fx].d}</small><span>${act?'Liegt gerade auf':own?'Auflegen':`<span class="gem"></span>${t.p} Glutsteine`}</span></button>`; }).join('')}</div></section>`;
+    return `<button class="sw${act?' act':''}" data-act="theme" data-id="${id}" style="--c1:${t.c[0]};--c2:${t.c[1]};--c3:${t.c[2]};${t.img?`--pic:url(${t.img})`:''}"><i></i><b>${t.n}</b><small class="tfx">${TFX[t.fx].d}</small><span>${act?'Liegt gerade auf':own?'Auflegen':t.earn?'🏆 '+t.earn:`<span class="gem"></span>${t.p} Glutsteine`}</span></button>`; }).join('')}</div></section>`;
   else if(shopTab==='helden') h+=`<section><div class="sec-h"><h2>Helden</h2><span class="count">${S.heroes.length}/${HERO_KEYS.length} im Besitz</span></div><p class="muted">Dein Held zeigt sich im Kampf, in der Arena und in den Gesprächen. Reines Aussehen.</p><div class="backs">${HERO_KEYS.map(k=>{ const own=S.heroes.includes(k), act=S.hero===k;
     return `<button class="bk hk${act?' act':''}" data-act="heroPick" data-id="${k}">${heroImg(k)}<b>${HEROES[k]}</b><span>${act?'In Benutzung':own?'Benutzen':`<span class="gem"></span>${HERO_PRICE} Glutsteine`}</span></button>`; }).join('')}</div></section>`;
   else if(shopTab==='ruecken') h+=`<section><div class="sec-h"><h2>Kartenrücken</h2><span class="count">${S.backs.length}/${Object.keys(BACKS).length} im Besitz</span></div><p class="muted">Kartenrücken ändern nur das Aussehen: Ziehstapel, Truhen und Sammelbuch.</p><div class="backs">${Object.entries(BACKS).map(([k,b])=>{ const own=S.backs.includes(k), act=S.back===k;
@@ -1192,6 +1215,8 @@ function resultHTML(){
   if(r.turm) lines+=`<p class="r-line">🪞 ${r.turm}</p>`;
   if(r.turmCard) lines+=`<div class="unlock">${cardHTML({id:r.turmCard,lvl:S.cards[r.turmCard].lvl,star:S.cards[r.turmCard].star})}<div><p class="eyebrow">Aus dem Spiegel${r.turmHolo?' · 🌈 Holo':''}</p><h3>${CARD[r.turmCard].n}</h3><p class="muted">Eine Spiegelbruch-Karte gehört jetzt dir.</p></div></div>`;
   if(r.evBack) lines+=`<p class="r-line">🏆 Event geschafft! Kartenrücken „${r.evBack}“ freigeschaltet.</p>`;
+  if(r.epTheme) lines+=`<p class="r-line">🏆 Neuer Spieltisch „${r.epTheme}“ im Laden.</p>`;
+  if(r.epBack) lines+=`<p class="r-line">🏆 Folge geschafft! Kartenrücken „${r.epBack}“ freigeschaltet.</p>`;
   if(r.turmBack) lines+=`<p class="r-line">🏆 Turmspitze erreicht! Kartenrücken „Spiegelbruch“ freigeschaltet.</p>`;
   if(r.champ) lines+=`<p class="r-line">🏆 Kartenrücken „Champion“ freigeschaltet!</p>`;
   if(r.demo) lines+=`<p class="r-line">Abstieg in die ${r.demo}</p><p class="muted">Du startest in der Mitte der Liga.</p>`;
@@ -1200,6 +1225,7 @@ function resultHTML(){
   if(r.setOpen) lines+=`<p class="muted">Alle Karten des Sets ${SETS[r.setOpen].n} liegen jetzt in Truhen. Heroische Gefechte sind freigeschaltet.</p>`;
   const un=r.unlock?`<div class="unlock">${cardHTML({id:r.unlock,lvl:1,star:1})}<div><p class="eyebrow">Neue Karte freigeschaltet</p><h3>${CARD[r.unlock].n}</h3><p class="muted">Sie liegt jetzt in deiner Sammlung und kann ab sofort in Truhen auftauchen.</p></div></div>`:'';
   const showStars=r.win&&!arena;
+  if(r.lose) return loseHTML();
   return `<div class="result" role="dialog" aria-modal="true"><div class="r-box"><p class="eyebrow">${ctx.title}</p>
   <h2 class="r-h ${r.win?'win':'lose'}">${r.win?'Sieg':'Niederlage'}</h2>${arena?`<p class="muted">gegen ${ctx.opp}</p>`:''}${showStars?starsHTML(r.stars,'big'):''}
   ${showStars?`<p class="muted">${r.stars===3?'Alle drei Karten stehen noch.':r.stars===2?'Zwei Karten stehen noch.':'Nur eine Karte steht noch, oder keine.'}</p>`:''}
@@ -1207,13 +1233,21 @@ function resultHTML(){
   ${r.win?'':'<p class="muted">Sieh dir das gegnerische Deck an und achte auf die Elemente. Leveln kannst du unter „Deck“.</p>'}
   <div class="row-btns">${ctx.mode==='heraus'?`<button class="btn" data-act="leave">Zur Arena</button>${(chState().prog[ctx.w.rid]||0)<3?`<button class="btn primary" data-act="chNext">${r.win?'Nächster Kampf':'Nochmal'}</button>`:''}`:arena?'<button class="btn" data-act="leave">Zur Arena</button><button class="btn primary" data-act="nextduel">Nächstes Duell</button>':ctx.mode==='turm'?`<button class="btn" data-act="leave">Zum Turm</button>${r.win&&ctx.fl<TURM_N&&turm().fl>=ctx.fl?`<button class="btn primary" data-act="turmNext">Nächstes Stockwerk</button>`:`<button class="btn primary" data-act="again">Nochmal</button>`}`:`<button class="btn" data-act="again">Nochmal</button><button class="btn primary" data-act="leave">${ctx.mode==='event'?'Zum Event':'Zur Kampagne'}</button>`}</div></div></div>`;
 }
+/* Gefecht 8 in Folge 3: Niederlage ohne „Nochmal“. Es geht mit der Zwischensequenz weiter. */
+function loseHTML(){
+  return `<div class="result" role="dialog" aria-modal="true"><div class="r-box"><p class="eyebrow">${ctx.title}</p>
+  <h2 class="r-h lose">Niederlage</h2><p class="muted">Es sind zu viele. Aus allen Türen kommen Schaffner, und die Lichter gehen aus.</p>
+  <div class="row-btns"><button class="btn" disabled aria-disabled="true">Nochmal</button><button class="btn primary" data-act="loseGo">Weiter …</button></div></div></div>`;
+}
 function battleShell(){
   $('#b-root').innerHTML=`<div class="b-top"><button data-act="giveup" id="b-giveup">Aufgeben</button><b>${ctx.title}</b><button data-act="speed" id="b-speed" aria-label="Tempo ändern">Tempo ${S.speed}×</button></div>
   <div id="b-dyn"></div><div id="b-tip"></div><div id="b-result"></div>`;
 }
 function renderBattle(){
   const adv=(s,l)=>{ const c=B[s].lanes[l], o=B[other(s)].lanes[l]; if(!c||!o||(c.k.flug&&!o.k.flug)||!strongVs(c,o)) return ''; return `<span class="adv" title="Elementvorteil">×${strongMult(c)}</span>`; };
-  const slot=(s,l)=>{ const c=B[s].lanes[l]; return `<span class="slot" data-s="${s}" data-l="${l}" data-info="${s}:${l}">${c?cardHTML(c):''}${adv(s,l)}</span>`; };
+  /* Im Gefecht, das man verlieren muss, sieht man die Werte der Gegner nicht. */
+  const q=(s,h)=>s==='e'&&B.lose?h.replace(/<span class="atk([^"]*)">[^<]*<\/span>/,'<span class="atk$1">???</span>').replace(/<span class="hp([^"]*)">[^<]*<\/span>/,'<span class="hp$1">???</span>'):h;
+  const slot=(s,l)=>{ const c=B[s].lanes[l]; return `<span class="slot" data-s="${s}" data-l="${l}" data-info="${s}:${l}">${c?q(s,cardHTML(c)):''}${adv(s,l)}</span>`; };
   $('#b-dyn').innerHTML=`<div class="pilebar">${heroHTML('e')}${pileHTML('e')}</div>
   <div class="board"><div class="row">${[0,1,2].map(l=>slot('e',l)).join('')}</div><div class="midline">Runde ${Math.max(1,B.round)}</div><div class="row">${[0,1,2].map(l=>slot('p',l)).join('')}</div></div>
   <div class="pilebar">${heroHTML('p')}${pileHTML('p')}</div>
@@ -1255,13 +1289,13 @@ async function anim(ev,g){
     else if(e.t==='miss'){ const el=cardEl(e.s,e.l); el&&floatAt(el,'daneben'); await wait(T()*.35); }
     else if(e.t==='skill'){ const el=cardEl(e.s,e.l); el&&el.classList.add('buff'); sfx('skill'); await wait(T()*.5); }
     else if(e.t==='clash'){ const a=cardEl('p',e.l), b=cardEl('e',e.l); a&&a.classList.add(e.fly.p?'swoop-up':'lunge-up'); { const v=a&&a.querySelector('video.anim'); if(v){ try{ v.play().catch(()=>{}); clearTimeout(v._t); v._t=setTimeout(()=>v.pause(),2500); }catch(x){} } } b&&b.classList.add(e.fly.e?'swoop-dn':'lunge-dn'); await wait(T()*(e.fly.p||e.fly.e?.75:.45)); }
-    else if(e.t==='hit'){ const el=ghostIn(e.s,e.l); if(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); const hp=el.querySelector('.hp'); if(hp){ hp.textContent=e.h!=null?e.h:Math.max(0,+hp.textContent-e.d); hp.classList.add('hurt'); } } sfx(e.st?'crit':'hit'); burstAt(el||slotEl(e.s,e.l),e.st?1.6:1); floatAt(el||slotEl(e.s,e.l),(e.d>0?'−'+e.d:'0')+(e.st?'!':''),e.st?'crit':'dmg'); await wait(T()*.7); if(e.st&&e.s==='e') await tip('strong'); }
+    else if(e.t==='hit'){ const el=ghostIn(e.s,e.l); if(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); const hp=el.querySelector('.hp'); if(hp){ hp.textContent=B.lose&&e.s==='e'?'???':e.h!=null?e.h:Math.max(0,+hp.textContent-e.d); hp.classList.add('hurt'); } } sfx(e.st?'crit':'hit'); burstAt(el||slotEl(e.s,e.l),e.st?1.6:1); floatAt(el||slotEl(e.s,e.l),(e.d>0?'−'+e.d:'0')+(e.st?'!':''),e.st?'crit':'dmg'); await wait(T()*.7); if(e.st&&e.s==='e') await tip('strong'); }
     else if(e.t==='die'){ const el=ghostIn(e.s,e.l); if(el){ el.classList.add('dying'); } sfx('die'); await wait(T()*.6); }
     else if(e.t==='hero'){ const h=$('#hero-'+e.s); if(h){ h.classList.add('flash'); const n=h.querySelector('.hpnum'); n.textContent=B[e.s].hp; h.querySelector('.hpbar i').style.width=Math.max(0,B[e.s].hp/B[e.s].maxHp*100)+'%'; floatAt(n,'−'+e.d,'dmg'); } sfx('hero'); await wait(T()*.7); if(e.why==='leer') await tip('hero'); }
-    else if(e.t==='heal'){ const el=cardEl(e.s,e.l); if(el){ floatAt(el,'+'+e.d,'heal'); const hp=el.querySelector('.hp'); if(hp) hp.textContent=e.h!=null?e.h:+hp.textContent+e.d; } sfx('heal'); await wait(T()*.45); }
-    else if(e.t==='revive'){ const el=ghostIn(e.s,e.l); if(el){ el.classList.remove('dying'); floatAt(el,'+'+e.h,'heal'); const hp=el.querySelector('.hp'); if(hp){ hp.textContent=e.h; } } sfx('heal'); await wait(T()*.6); }
+    else if(e.t==='heal'){ const el=cardEl(e.s,e.l); if(el){ floatAt(el,'+'+e.d,'heal'); const hp=el.querySelector('.hp'); if(hp) hp.textContent=B.lose&&e.s==='e'?'???':e.h!=null?e.h:+hp.textContent+e.d; } sfx('heal'); await wait(T()*.45); }
+    else if(e.t==='revive'){ const el=ghostIn(e.s,e.l); if(el){ el.classList.remove('dying'); floatAt(el,'+'+e.h,'heal'); const hp=el.querySelector('.hp'); if(hp){ hp.textContent=B.lose&&e.s==='e'?'???':e.h; } } sfx('heal'); await wait(T()*.6); }
     else if(e.t==='heroheal'){ const h=$('#hero-'+e.s); h&&floatAt(h.querySelector('.hpnum'),'+'+e.d,'heal'); sfx('heal'); await wait(T()*.45); }
-    else if(e.t==='buff'){ const el=cardEl(e.s,e.l); if(el){ el.classList.add('buff'); floatAt(el,'+'+e.d,'buffn'); const at=el.querySelector('.atk'); if(at){ at.textContent=+at.textContent+e.d; at.classList.add('up'); } } await wait(T()*.45); }
+    else if(e.t==='buff'){ const el=cardEl(e.s,e.l); if(el){ el.classList.add('buff'); floatAt(el,'+'+e.d,'buffn'); const at=el.querySelector('.atk'); if(at){ at.textContent=B.lose&&e.s==='e'?'???':+at.textContent+e.d; at.classList.add('up'); } } await wait(T()*.45); }
   }
   renderBattle(); await wait(T()*.35);
 }
@@ -1342,10 +1376,12 @@ function startBattle(c){
       openSheet(`<h2>Dein Deck ist nicht voll</h2><p class="muted">Im Deck sind ${n} von ${mx} möglichen Karten${res.lend.length?` (davon ${res.lend.length} geliehen)`:''}. Du hast noch passende Karten, die mitkämpfen könnten.</p>
       <div class="row-btns"><button class="btn" data-act="fightSmall">Trotzdem kämpfen</button><button class="btn" data-act="toDeck">Zum Deck</button><button class="btn primary" data-act="fillDeck">Auffüllen</button></div>`); return; } }
   closeSheet(); c.back=foeBack(c); ctx=c; result=null; infoCard=null; narr=''; narrLog=[]; skip=false; forfeit=false;
-  B= c.mode==='arena' ? newBattle(deckObjs(),rivalDeck(c.rival)) : c.mode==='heraus' ? newBattle(c.pDeck,c.eDeck) : c.mode==='event' ? newBattle(deckObjs(),evDeck(c.stage),c.stage.hp) : c.mode==='turm' ? newBattle(deckObjs(),turmDeck(c.fl)) : newBattle(deckObjs().concat(lendD),stageDeck(c.stage,c.hero),stageHp(c.stage,c.hero));
+  c.lose=c.mode==='kampagne'&&!c.hero&&c.stage.id===LOSE_STAGE&&!S.stars[LOSE_STAGE];
+  B= c.mode==='arena' ? newBattle(deckObjs(),rivalDeck(c.rival)) : c.mode==='heraus' ? newBattle(c.pDeck,c.eDeck) : c.mode==='event' ? newBattle(deckObjs(),evDeck(c.stage),c.stage.hp) : c.mode==='turm' ? newBattle(deckObjs(),turmDeck(c.fl)) : newBattle(deckObjs().concat(lendD),stageDeck(c.stage,c.hero).map(x=>c.lose?Object.assign(x,{boost:4}):x),stageHp(c.stage,c.hero)*(c.lose?3:1));
+  if(c.lose) B.lose=1;
   /* Gebietsschwierigkeit: in jedem fünften normalen Kampagnenkampf, nie beim Endgegner oder in Story-Kämpfen mit Bedingung. */
   c.haz=null;
-  if(c.mode==='kampagne'&&!c.stage.boss&&!(STAGE_COND[c.stage.id]||[]).length&&AREA_HAZ[c.stage.area]&&Math.random()<HAZ_CHANCE){ const L=AREA_HAZ[c.stage.area]; c.haz=L[Math.floor(Math.random()*L.length)]; applyHaz(B,c.haz); }
+  if(c.mode==='kampagne'&&!c.stage.boss&&c.stage.id!==LOSE_STAGE&&!(STAGE_COND[c.stage.id]||[]).length&&AREA_HAZ[c.stage.area]&&Math.random()<HAZ_CHANCE){ const L=AREA_HAZ[c.stage.area]; c.haz=L[Math.floor(Math.random()*L.length)]; applyHaz(B,c.haz); }
   if(c.mode==='heraus'){ const R=c.rule; if(R.noHero){ B.p.hp=B.p.maxHp=Math.round(B.p.maxHp*.3); } if(R.eShield) B.e.pile.concat(B.e.lanes).forEach(x=>{ if(x) x.k.schild=(x.k.schild||0)+1; }); if(R.decay) B.decay=R.decay; }
   $('#battle').hidden=false; $('#battle').dataset.haz=c.haz?HAZ[c.haz].e:''; if(FXC.cv) fxSize(); battleShell(); renderBattle(); if(c.haz) hazBanner(c.haz);
   { const mc=c.mode==='event'&&S.ev&&S.ev.set==='weihnacht'?'xmaskampf':((c.mode==='kampagne'||c.mode==='event')&&c.stage.boss)||(c.mode==='turm'&&c.fl===TURM_N)?'endgegner':'kampf'; music(mc,curCat!==mc); }
@@ -1391,10 +1427,10 @@ function finish(){
           (A.heroSkin||[]).forEach(([id,v])=>{ if(!ownSkins(id).includes(v)){ S.skins[id]=ownSkins(id).concat(v).sort(); S.skinOn[id]=v; (S.skinNew=S.skinNew||{})[id]=1; r.foeSkin=CARD[id].n; } }); } }
       if(!H&&!prev){
         if(st.unlock){ if(!S.unlocked.includes(st.unlock)) S.unlocked.push(st.unlock); if(!S.cards[st.unlock]) S.cards[st.unlock]={lvl:1,star:1,dup:0}; r.unlock=st.unlock; }
-        if(st.boss){ if(!S.setsOpen.includes(st.set)) S.setsOpen.push(st.set); r.setOpen=st.set; r.chests.push('gold'); r.src='kampagne'; S.gems+=GEM_BOSS; r.gems=GEM_BOSS; }
+        if(st.boss){ if(!S.setsOpen.includes(st.set)) S.setsOpen.push(st.set); r.setOpen=st.set; r.chests.push('gold'); r.src='kampagne'; S.gems+=GEM_BOSS; r.gems=GEM_BOSS; if(giveBack(EP_BACK[st.area])) r.epBack=BACKS[EP_BACK[st.area]].n; const th=EP_THEME[st.area]; if(th&&!S.themes.includes(th)){ S.themes.push(th); r.epTheme=THEMES[th].n; } }
       }
       const m={}; r.items.forEach(x=>{ const k=x.cat+x.q; if(m[k]) m[k].n+=x.n; else m[k]=Object.assign({},x); }); r.items=Object.values(m);
-    }else{ r.gold=forfeit?0:5; r.xp=forfeit?0:XP.lose; }
+    }else{ r.gold=forfeit?0:5; r.xp=forfeit?0:XP.lose; if(ctx.lose) r.lose=1; }
   }else if(ctx.mode==='event'){
     const E=ev(), st=ctx.stage;
     if(win&&E.day===ctx.day){ const prev=E.st[st.k]||0, n=Math.max(0,r.stars-prev); track('evWin'); if(r.stars===3) track('evThree');
@@ -1496,6 +1532,7 @@ const ACT={
   theme(id){
     const t=THEMES[id]; if(!t) return;
     if(S.themes.includes(id)){ S.theme=id; persist(); applyTheme(); render(); return; }
+    if(t.earn){ toast(t.earn+', dann gehört dir dieser Tisch.'); return; }
     if(S.gems<t.p){ toast(`Dir fehlen ${t.p-S.gems} Glutsteine.`); return; }
     openSheet(`<h2>${t.n} kaufen?</h2><p class="muted">Kostet ${t.p} Glutsteine. Du hast ${S.gems}.</p><div class="row-btns"><button class="btn" data-act="close">Abbrechen</button><button class="btn primary" data-act="themeYes" data-id="${id}">Kaufen und auflegen</button></div>`);
   },
@@ -1509,7 +1546,7 @@ const ACT={
     openSheet(`<h2>Kartenrücken ${b.n} kaufen?</h2><img class="bkprev" src="${backSrc(id)}" alt=""><p class="muted">Kostet ${b.p} Glutsteine. Du hast ${S.gems}.</p><div class="row-btns"><button class="btn" data-act="close">Abbrechen</button><button class="btn primary" data-act="backYes" data-id="${id}">Kaufen und benutzen</button></div>`); },
   backYes(id){ const b=BACKS[id]; if(!b||S.backs.includes(id)||S.gems<b.p) return; S.gems-=b.p; S.backs.push(id); S.back=id; persist(); applyTheme(); closeSheet(); render(); sfx('coin'); },
   artOpen(id){ artView(id); }, artPrev(){ artStep(-1); }, artNext(){ artStep(1); }, artClose(){ artClose(); },
-  themeYes(id){ const t=THEMES[id]; if(!t||S.themes.includes(id)||S.gems<t.p) return; S.gems-=t.p; S.themes.push(id); S.theme=id; persist(); applyTheme(); closeSheet(); render(); sfx('coin'); },
+  themeYes(id){ const t=THEMES[id]; if(!t||t.earn||S.themes.includes(id)||S.gems<t.p) return; S.gems-=t.p; S.themes.push(id); S.theme=id; persist(); applyTheme(); closeSheet(); render(); sfx('coin'); },
   iap(id){ buyIAP(id); },
   export(){
     S.lastSave=Date.now(); persist(); const code='GS6.'+btoa(unescape(encodeURIComponent(JSON.stringify(S)))), ta=$('#savecode'); ta.value=code; ta.select();
@@ -1537,6 +1574,7 @@ const ACT={
     else{ if(d.length>=chMax(w)){ toast(`Höchstens ${chMax(w)} Karten.`); return; } if(R.sets&&new Set(d.concat(id).map(y=>CARD[y].set)).size>R.sets){ toast(`Nur Karten aus ${R.sets} Sets erlaubt.`); return; } if(!rarRoom(d,CARD[id].r)){ toast(`Kein Platz mehr für ${RAR[CARD[id].r]}karten: höchstens 1 Diamant, 3 Gold oder Diamant, 6 ab Silber.`); return; } S.chDecks[k]=d.concat(id); }
     persist(); sheetChDeck(+i); },
   leave(){ leaveBattle(); },
+  loseGo(){ if(!S.stars[LOSE_STAGE]) S.stars[LOSE_STAGE]=3; persist(); leaveBattle(); },
   turmOpen(){ if(!turmOpen()) return; sfx('flip'); tab='turm'; render(); music(tabMusic()); },
   turmBack(){ sfx('tap'); tab='map'; render(); },
   turmFl(f){ sfx('tap'); sheetTurm(+f); },
@@ -1682,7 +1720,7 @@ function viewEvent(){
   if(evArea==null||evArea>cur) evArea=cur;
   const a=evArea, mi=EV_MAPS[E.set][a], W=MAP_PATH[mi], P=MAP_PTS[mi], list=L.filter(s=>s.a===a), reach=list.filter(s=>evOpen(E,s.k)).length, next=list.find(s=>!E.st[s.k]&&evOpen(E,s.k));
   const cards=BASE.filter(c=>c.set===E.set), have=cards.filter(c=>S.cards[c.id]).length;
-  let h=`<div class="mapwrap"><div class="mapbox evmap" style="--map:url(bilder/${MAP_IMG(mi)}.jpg);--evc:${Sx.col}">${mi<7?'<i class="evtint"></i>':''}<svg class="mpath" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="pl-all" d="${smoothPath(W)}"/>${reach>1?`<path class="pl-done" d="${smoothPath(MAP_PATH[mi].slice(0,P[reach-1][2]).concat([[P[reach-1][0],P[reach-1][1]]]))}"/>`:''}</svg>`;
+  let h=`<div class="mapwrap"><div class="mapbox evmap" style="--map:url(bilder/${MAP_IMG(mi)}.jpg);--evc:${Sx.col}">${mi<8?'<i class="evtint"></i>':''}<svg class="mpath" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="pl-all" d="${smoothPath(W)}"/>${reach>1?`<path class="pl-done" d="${smoothPath(MAP_PATH[mi].slice(0,P[reach-1][2]).concat([[P[reach-1][0],P[reach-1][1]]]))}"/>`:''}</svg>`;
   list.forEach((st,k)=>{ const got=E.st[st.k]||0, open=evOpen(E,st.k), cls=got?'done':open?'open':'locked';
     h+=`<button class="mnode ${cls}${st.boss?' boss':''}${st.elite?' elite':''}" style="left:${P[k][0]}%;top:${P[k][1]}%" data-act="evStage" data-id="${st.k}" ${open?'':'disabled'} aria-label="${open?st.n:'Noch gesperrt'}"><span class="mn"><b>${open?k+1:'?'}</b></span>${got?`<span class="mst">${starsHTML(got,'mini')}</span>`:''}${cls==='open'?`<span class="mtag">${st.n}</span>`:''}</button>`; });
   h+=`<div class="mtitle"><p class="eyebrow">Event · Abschnitt ${ROM[a+1]}</p><h2>${EV_AREAS[E.set][a]}</h2></div>`;

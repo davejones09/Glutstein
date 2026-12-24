@@ -110,6 +110,25 @@ Object.assign(DLG,{
  111:[['g','Unter der Brücke kocht der Berg. Spring doch.'],['p','Funke fühlt sich hier richtig wohl.']],
  112:[['g','Wissen Sie, was das Schönste am Tee ist? Man kann alles hineintun.'],['p','Und manches muss man wieder herausholen.'],['g','Um Punkt fünf trinkt die ganze Stadt. Aus meinen Tassen.'],['p','Ihr Tee wird kalt, Mylord.']]
 });
+/* Folge 3 · Der letzte Zug */
+Object.assign(DLG,{
+ 113:[['g','Fahrscheine. Fahrscheine bitte.'],['p','Wir fassen nur Wasser.']],
+ 114:[['g','Ohne Ziel? Ohne Ziel kommt hier keiner weiter.'],['p','Dann fahren wir eben ohne.']],
+ 115:[['g','Im Postwagen liegen Briefe an Leute, die es nicht mehr gibt. Bald auch einer an dich.'],['p','Ich schreibe selten.']],
+ 116:[['g','Abfahrt nach Fahrplan. Wer zurückbleibt, bleibt zurück.'],['p','Greta hat genug Kohle für uns alle.']],
+ 117:[['g','Bitte setzen Sie sich. Die Herrschaften speisen.'],['p','Sie essen ja gar nichts.']],
+ 118:[['g','Ein Gesicht ist nur im Weg. Es lenkt so ab.'],['p','Ich behalte meins.']],
+ 119:[['g','Die Notbremse ist nur für Notfälle. Sie sind ein Notfall.'],['p','Wer hat da gezogen?']],
+ 120:[['g','Sehr geehrte Fahrgäste. Die Schaffner kommen jetzt zu Ihnen.'],['p','Das sind viel zu viele.'],['g','Das ist Absicht.']],
+ 121:[['g','Die Strecke ist verschneit. Steigen Sie aus. Bleiben Sie aus.'],['p','Wir schaufeln uns durch.']],
+ 122:[['g','Wo wir hintreten, friert die Luft.'],['p','Und wo Greta die Feuertür aufmacht, taut sie wieder.']],
+ 123:[['g','Bitte entfernen Sie sich von den Lagerbeständen.'],['p','Das ist kein Lager. Das sind Erinnerungen.']],
+ 124:[['g','Rot heißt Halt. Für immer.'],['p','Daniel kennt jedes Signal hier.']],
+ 125:[['g','In Nirgendwo gibt es keine Türen. Nur Fenster zum Hinausschauen.'],['p','Dann gehen wir eben über die Dächer.']],
+ 126:[['g','Der letzte Wagen ist leer. Fast.'],['p','Wer sitzt da hinten?']],
+ 127:[['g','Alle Signale auf Halt. Ihre Verspätung wird notiert.'],['p','Notier ruhig.']],
+ 128:[['g','Sie haben eine Verspätung von drei Tagen, elf Stunden und vier Minuten.'],['p','Wir sind trotzdem da.'],['g','Dann eben nach Fahrplan.'],['p','Ab heute ist das hier Daniels Stellwerk.']]
+});
 /* Folge 1 · Station Null */
 Object.assign(DLG,{
  81:[['g','Andockring Null. Minus einunddreißig Grad. Willkommen zurück, Besucher Null.'],['p','Ich war noch nie hier.']],
@@ -251,6 +270,59 @@ const SEQ={
   ['seq/f1-schlaefer','Im Reaktor ist es warm. Die Besatzung steht in Reihen, violette Fäden im Rücken, und alle atmen im selben Takt.'],
   ['seq/f1-schlaefer','„Niemand verbrennt hier irgendwen“, sagt Seda. „Meine Mutter stand auch so da. Und jetzt hustet sie.“'],
   ['seq/f1-schlaefer','Die Schläfer sprechen aus einem Mund: „K-7. Bring mir das Warme aus der Tasche.“ K-7 lächelt. „Mein Befehl war: bis Hilfe kommt. Hilfe ist da.“']]},
+ a7:{t:'Folge 3 · Der letzte Zug',music:'menue',slides:[
+  ['seq/f3-fahrkarte','Seit Nebelhafen ist es ruhig am Leuchtturm. Die Karte, die niemand gebunden hat, zeigt nur noch Grau. Heute Morgen liegt etwas daneben: eine kleine grüne Fahrkarte. Einfache Fahrt. Das Feld für das Ziel ist leer.'],
+  ['seq/f3-fahrkarte','„Riecht nach Kohle“, sagt Funke. „Echter Kohle.“ Juna riecht daran und schließt die Augen. „Kaffee“, flüstert sie. Dann ärgert sie sich. „Vergiss es.“'],
+  ['seq/f3-fahrkarte','Im Schlaf murmelt der Stein: „Einsteigen.“ – „Wohin?“ – „Bitte zurückbleiben.“'],
+  ['seq/f3-ankunft','Ein Pfiff weckt euch kurz nach zwei. Wo gestern der Strand war, liegt ein Bahnsteig. Aus dem Nebel kommt eine schwarze Dampflok, drei Lampen im Dreieck, rote Räder, ein runder Tender voller Kohle.'],
+  ['seq/f3-ankunft','Aus dem Führerstand beugt sich ein junger Mann mit Brille. Er sieht euch an, einen nach dem anderen. Dann sieht er Juna, und für einen Moment steht er da, als hätte ihn jemand geschlagen.'],
+  ['seq/f3-ankunft','„Abfahrt in drei Minuten. Kommt nach vorn. Hinten ist es nicht gut.“ – „Warum?“ – „Weil hinten die Schaffner sind.“ Merle bleibt am Turm. „Bring die Fahrkarte zurück.“']]},
+ f3_dustcreek:{t:'Dust Creek',slides:[
+  ['seq/f3-ankunft','Im Führerstand ist es heiß und eng und laut. Die Heizerin heißt Greta, rotes Kopftuch, Arme wie Kranhaken. „Fahrgäste, die noch wissen, wie sie heißen! Haltet’s fest. Hier geht das schnell weg.“'],
+  ['seq/f3-ankunft','Daniel reicht Kaffee herum, ohne zu fragen. Juna bekommt ihren mit zwei Stück Zucker. „Woher wusstest du das?“ – „Rate ich bei allen so.“ Er dreht sich nicht um.'],
+  ['seq/f3-dustcreek','„Bezahlt wird mit dem, was man noch weiß“, sagt Greta. „Der Kontrolleur knipst ein Loch rein. Und das Loch ist da, wo vorher was war.“ Der Stein ist hellwach: „Der Zug ist sein Teller.“'],
+  ['seq/f3-dustcreek','Dust Creek. Wasser fassen. Aus den hinteren Wagen steigen Schaffner ohne Gesicht, nur violetter Rauch unter den Mützen. „Fahrscheine. Fahrscheine bitte.“']]},
+ f3_kontrolleur:{t:'Der Postwagen',slides:[
+  ['seq/f3-dustcreek','Im Postwagen wartet der Kontrolleur. Um seinen Hals hängen Hunderte gelochte Fahrkarten. „Ohne Ziel. Ungültig. Ich nehme eine Erinnerung als Pfand.“ Er greift nach Juna.'],
+  ['seq/f3-dustcreek','Plötzlich steht Daniel zwischen ihnen, eine Kohleschaufel in der Hand. „Die nicht.“ Der Kontrolleur weicht zurück. „Der Fahrdienstleiter wird davon erfahren.“'],
+  ['seq/f3-dustcreek','„Warum ich?“, fragt Juna. „Weil du am wenigsten bezahlt hast.“ Er geht nach vorn. „Der lügt“, flüstert Juna. „Woher weißt du das?“ – „Ich weiß es nicht. Das ist ja das Schlimme.“']]},
+ f3_speisewagen:{t:'Die Lichterstadt',slides:[
+  ['seq/f3-speisewagen','Der Zug fährt durch eine Stadt aus Licht, vollkommen leer. Im Speisewagen sitzen feine Leute an weißen Tischen. Sie essen nicht. Sie trinken nicht. Keiner von ihnen hat ein Gesicht.'],
+  ['seq/f3-speisewagen','Nur eine Frau am letzten Tisch. Sie heißt Vera und zeichnet Karten von den Halten. „Der Zug fährt immer dieselbe Strecke. Und an jedem Halt nimmt er sich mehr. Für den, der am Ende wartet.“'],
+  ['seq/f3-speisewagen','„Der junge Mann vorne fährt, weil sonst keiner da ist. Er wartet auf jemanden.“ Sie sieht Juna an, viel zu lange. „Hat er gesagt.“']]},
+ f3_notbremse:{t:'Die Notbremse',music:'endgegner',slides:[
+  ['seq/f3-notbremse','Ein Ruck. Metall kreischt durch den ganzen Zug. Geschirr fliegt, ein Kronleuchter zerspringt, und dann steht alles still. Mitten auf der Strecke. Kein Licht.'],
+  ['seq/f3-notbremse','Aus einem Lautsprecher, den es gar nicht geben dürfte: „Sehr geehrte Fahrgäste. Aufgrund einer Störung im Betriebsablauf verzögert sich die Weiterfahrt. Die Schaffner kommen jetzt zu Ihnen.“'],
+  ['seq/f3-notbremse','Dann gehen alle Lichter aus. Türen gleiten auf, hinter euch und vor euch. Das Klacken von Lochzangen, Hunderte. „Das schaffen wir nicht“, sagt Seda. „Dann eben nicht“, sagt Juna. „Aber nicht kampflos.“']]},
+ f3_dampf:{t:'Dampf',slides:[
+  ['seq/f3-dampf','Weißer, heißer Dampf schießt durch den Gang. Am Ende des Wagens steht jemand mit Rangierlampe und Schraubenschlüssel und hat die Heizleitung aufgerissen. Die Brille ist beschlagen, und es ist ihm egal.'],
+  ['seq/f3-dampf','Die Schaffner schreien. Ihr Rauch ist nicht für so etwas gemacht. „Runter! Alle auf den Boden!“ Dann ist es still. Daniel wischt seine Brille trocken. „Kaffee steht vorne.“'],
+  ['seq/f3-dampf','„Für Fremde macht man so was nicht“, sagt Juna. „Ich hab mal jemandem versprochen, dass ich Hilfe hole. Hab ich nicht geschafft.“ – „Wem?“ – „Juju?“ Juna runzelt die Stirn. „Was?“ – „Nichts.“'],
+  ['seq/f3-dampf','Später setzt sich Greta zu dir auf die Kohle. „Als er herkam, hatte er ein Bild im Kopf. Das hat er nie hergegeben. Eine Frau mit kurzen Haaren, ein Gewehr, eine Narbe hier.“ Sie zeigt auf ihre Augenbraue.']]},
+ f3_schnee:{t:'Das Weiße Nichts',slides:[
+  ['seq/f3-schnee','Weiß, so weit du sehen kannst. Eine Schneewehe so hoch wie der Kessel liegt vor der Lok. „Wir müssen freischaufeln“, sagt Daniel. „Im Schlafwagen ist es warm. Bleib lieber drin.“ Juna nimmt sich die zweite Schaufel.'],
+  ['seq/f3-schnee','Aus dem Schnee kommen die Bremser, schwere Gestalten mit Ketten voller Bremsklötze. Wo sie hintreten, friert die Luft. Greta reißt oben die Feuertür auf. „Na los, Kleiner! Ich hab genug Feuer für uns alle!“']]},
+ f3_schlafwagen:{t:'Der Schlafwagen',slides:[
+  ['seq/f3-schlafwagen','Im Schlafwagen stehen keine Betten, sondern vereiste Kapseln mit blauen Lichtern. Wie auf Station Null. In jeder liegt eine Erinnerung, eingefroren wie ein Blatt im Eis. „Hier lagert er die Reste“, sagt Vera.'],
+  ['seq/f3-schlafwagen','Vor der letzten Kapsel bleibt Juna stehen. Durch das Eis sieht sie einen Kryoraum und einen jungen Mann mit Schraubenschlüssel, der sich über eine Kapsel beugt. Hinter ihr nimmt Daniel die Brille ab.'],
+  ['seq/f3-schlafwagen','„Ich kenne den. Und ich weiß nicht, wer das ist.“ Ganz leise, wie durch Wasser: „Schlaf gut, Juju.“ Dann wird es rot. Über der Tür hängt ein Signal, und es hat Augen.']]},
+ f3_nirgendwo:{t:'Nirgendwo',slides:[
+  ['seq/f3-nirgendwo','Nirgendwo ist eine Stadt, und sie ist falsch. Häuser ohne Türen, Straßen im Kreis, eine Kirchturmuhr auf zwei Uhr vierzehn. Darüber ein Gewirr aus Hunderten Gleisen.'],
+  ['seq/f3-nirgendwo','In der Mitte steht ein Stellwerk mit rotem Licht. Vor dem Zug ein Signal. Rot. Und dahinter noch eins, und noch eins. „Er hat alles gesperrt“, sagt Daniel. „Das hier ist das Ende der Strecke“, sagt Vera.']]},
+ f3_daecher:{t:'Über die Dächer',slides:[
+  ['seq/f3-daecher','In den Wagen sind jetzt alle Schaffner. Also über die Dächer. Seda vorneweg, Funke glühend auf deiner Schulter, Daniel mit der Rangierlampe hinterher. Aus den Lüftungsklappen greifen Hände aus Rauch nach euch.'],
+  ['seq/f3-daecher','Der letzte Wagen ist leer. Auf einem einzelnen Sitz liegt eine grüne Fahrkarte. Und ganz kurz siehst du auf dem Gang eine kleine Gestalt mit Kapuze, die durch die hintere Tür verschwindet. „Die war die ganze Zeit hier“, flüstert Funke.']]},
+ f3_angebot:{t:'Das Angebot',music:'endgegner',slides:[
+  ['seq/f3-stellwerk','Im Stellwerk steht ein hagerer Mann mit roter Mütze und Taschenuhr. „Sie haben eine Verspätung von drei Tagen, elf Stunden und vier Minuten. Sehr unschön.“'],
+  ['seq/f3-stellwerk','„Fräulein Kade, ich gebe Ihnen Ihre Erinnerung zurück. Und Sie, Lokführer, binden den Zug für immer an meine Signale. Sie bekommt ihren Bruder zurück. Sie verlieren nur den Rest von sich.“'],
+  ['seq/f3-stellwerk','„Bruder?“, flüstert Juna. Daniel hebt den Kopf, und diesmal sieht er nicht weg. „Nein. Der Zug gehört dir nicht. Und sie auch nicht.“ – „Dann eben nach Fahrplan.“ Er legt einen Hebel um.']]},
+ f3ende:{t:'Der Fahrschein',music:'endgegner',slides:[
+  ['seq/f3-stellwerk','Mit jedem Hebel, den Daniel umlegt, springt draußen ein Signal auf Grün, und der Fahrdienstleiter wird kleiner. „Das ist nicht nach Fahrplan.“ Dann zerfällt er zu Rauch. Der Stein: „Er hat gesehen, wer ihn aufgehalten hat.“'],
+  ['seq/f3-finale','Im Führerstand taut die Kapsel. Daniel legt seine Fahrkarte auf das Eis, voller Löcher bis auf eine Ecke. „Das ist das, was ich behalten hab. Du solltest wissen, wer dich eingefroren hat.“'],
+  ['seq/f3-finale','Ein Kryoraum. Ein junges Gesicht mit schiefer Brille. „Ich hol Hilfe. Ich komm wieder, versprochen. Schlaf gut, Juju.“ Juna öffnet die Augen. „Dani.“ Greta dreht sich zum Feuer und schaufelt sehr laut Kohle.'],
+  ['seq/f3-finale','„Komm mit.“ – „Geht nicht. Die müssen alle noch nach Hause.“ Er setzt ihr seine alte Mütze auf. Viel zu groß. „Pass drauf auf. Die hol ich mir wieder.“ Dann ein Pfiff, lang, tief, zweimal.'],
+  ['seq/f3-epilog','Am Morgen ist der Bahnsteig fort. Neben der Tür hängt eine alte blaue Lokführermütze. „Und? Wo führt die Fahrkarte hin?“, fragt Merle. Juna lächelt. „Nach Hause.“'],
+  ['seq/f3-epilog','Auf Veras Karte ist hinter Nirgendwo noch ein Punkt ohne Namen. Daneben, in einer Handschrift, die dir bekannt vorkommt: „Er wartet dort. Und er hat dein Gesicht.“ Im Schlaf murmelt der Stein: „Lasst ihn nicht trinken.“\nFortsetzung folgt …']]},
  f1ende:{t:'Bis Hilfe kommt',music:'endgegner',slides:[
   ['seq/f1-binden','K-7 hat die Notkühlung gezogen. Das Ding fließt in deine leere Karte. „Eine Karte, Besucher Null? Jede Karte ist eine Tür.“'],
   ['seq/f1-binden','Brummers Licht wird wieder weiß. Die Schläfer atmen. K-7 bleibt bei ihnen und hält die Station kalt, bis Hilfe kommt.'],
@@ -307,11 +379,13 @@ const SEQ={
 /* Story-Momente: nach dem ersten Sieg im genannten Gefecht, in dieser Reihenfolge. */
 const BEATS=[[6,'s_bluete'],[8,'s_hanne'],[16,'b0'],[22,'s_alder'],[32,'b1'],[38,'s_lio'],[42,'s_moor'],[44,'s_quelle'],[45,'s_feuer'],[48,'b2'],[53,'s_markt'],[64,'b3'],[73,'s_kuppel'],[73,'s_spiegel'],
  [81,'f1_wal'],[82,'f1_brummer'],[84,'f1_namen'],[85,'f1_k7'],[86,'f1_juna'],[89,'f1_sammlung'],[90,'f1_aufzeichnung'],[91,'f1_brummer2'],[92,'f1_vision'],[94,'f1_schlaefer'],
- [97,'f2_abteilung'],[99,'f2_anschlag'],[101,'f2_casino'],[103,'f2_einsatz'],[105,'f2_daecher'],[108,'f2_nachtzug'],[109,'f2_vulkan'],[111,'f2_kessel']];
+ [97,'f2_abteilung'],[99,'f2_anschlag'],[101,'f2_casino'],[103,'f2_einsatz'],[105,'f2_daecher'],[108,'f2_nachtzug'],[109,'f2_vulkan'],[111,'f2_kessel'],
+ [113,'f3_dustcreek'],[115,'f3_kontrolleur'],[117,'f3_speisewagen'],[119,'f3_notbremse'],[120,'f3_dampf'],[122,'f3_schnee'],[123,'f3_schlafwagen'],[125,'f3_nirgendwo'],[126,'f3_daecher'],[127,'f3_angebot']];
 /* Belohnungen nach dem ersten Ansehen einer Sequenz: [Karte, Sondermotiv] (0 = nur die Karte). */
 const STORY_REW={f1_brummer:[['wartungsdrohne',1]],f1_k7:[['androidin',0]],f1_juna:[['kryoschlaeferin',1]],f1_sammlung:[['sporenbrut',1]],
  f1_schlaefer:[['androidin',1]],f1ende:[['reaktording',1],['infizierter',1],['kryoschlaeferin',2]],
- f2_abteilung:[['butler',0]],f2_anschlag:[['tueftler',0]],f2_casino:[['funkerin',0]],f2_einsatz:[['laura',0]],f2_daecher:[['fahrer',0]],f2ende:[['chefin',0]]};
+ f2_abteilung:[['butler',0]],f2_anschlag:[['tueftler',0]],f2_casino:[['funkerin',0]],f2_einsatz:[['laura',0]],f2_daecher:[['fahrer',0]],f2ende:[['chefin',0]],
+ f3_dustcreek:[['heizerin',0]],f3_kontrolleur:[['postbeamter',0]],f3_speisewagen:[['reisende',0]],f3_dampf:[['lokfuehrer',1]],f3_schnee:[['streckenlaeufer',0]],f3_schlafwagen:[['schlafwagenschaffner',0]],f3ende:[['kryoschlaeferin',3]]};
 
 const LORE={
  lebkuchenwicht:'Riecht nach Zimt und beißt trotzdem.',
@@ -392,6 +466,18 @@ const LORE={
  croupier:'Das Haus gewinnt immer. Dafür sorgt er.',
  stahlkiefer:'Er lächelt selten. Das ist auch besser so.',
  bergamott:'Er hat noch nie verloren. Nicht beim Kartenspiel, nicht beim Tee.',
+ knipser:'Unter der Mütze ist nur Rauch. Und eine Zange.',
+ bremser:'Wo er hintritt, friert die Luft.',
+ kontrolleur:'Um seinen Hals rascheln Hunderte gelochte Fahrkarten.',
+ weichensteller:'Er stellt die Weichen immer so, dass man nie ankommt.',
+ signalgeist:'Rot heißt Halt. Für immer.',
+ fahrdienstleiter:'Höflich, pünktlich und gnadenlos. Alles nach Fahrplan.',
+ streckenlaeufer:'Läuft die Gleise ab, bei jedem Wetter, mit einer Laterne.',
+ postbeamter:'Sortiert Briefe an Leute, die es nicht mehr gibt. Er stellt sie trotzdem zu.',
+ heizerin:'Hat noch keine Erinnerung abgegeben. Sie schaufelt stattdessen.',
+ schlafwagenschaffner:'Deckt jeden zu, auch wenn keiner mehr schläft.',
+ reisende:'Zeichnet Karten von den Halten. Spricht in halben Sätzen.',
+ lokfuehrer:'Kaffee mit zwei Stück. Er weiß wieder, für wen.',
  funkerin:'Sie hört, was die Stadt flüstert. Auch auf Frequenzen, die es nicht gibt.',
  fahrer:'Kein Wagen ist schneller. Kein Fahrer schweigsamer.',
  butler:'In diesem Haus vergiftet man niemanden.',
@@ -606,6 +692,8 @@ const ACH=[
  {id:'kap4',t:'Das Hohle Reich',d:'Besiege den Hohlen König.',g:20,ok:()=>!!S.stars[BOSS_ID(3)]},
  {id:'kap5',t:'Die Sonnenwacht',d:'Besiege die Erzseraphin.',g:30,ok:()=>!!S.stars[BOSS_ID(4)]},
  {id:'kap6',t:'Station Null',d:'Binde das Ding im Reaktor.',g:30,ok:()=>!!S.stars[BOSS_ID(5)]},
+ {id:'kap7',t:'Um Punkt Fünf',d:'Bring Lord Bergamott hinter Gitter.',g:30,ok:()=>!!S.stars[BOSS_ID(6)]},
+ {id:'kap8',t:'Der letzte Zug',d:'Halte den Fahrdienstleiter auf.',g:30,ok:()=>!!S.stars[BOSS_ID(7)]},
  {id:'hero1',t:'Heroisch',d:'Gewinne ein heroisches Gefecht.',g:10,ok:()=>Object.keys(S.hstars).length>0},
  {id:'setb',t:'Setbonus',d:'Gewinne mit 3 Karten eines Sets im Deck.',g:10,ok:()=>!!S.flags.set3},
  {id:'setv',t:'Volles Set',d:'Gewinne mit allen 6 Karten eines Sets im Deck.',g:20,ok:()=>!!S.flags.set6},

@@ -1,0 +1,444 @@
+Glutstein – Folge 3 „Der letzte Zug“ (Lese- und Sprechfassung)
+
+Aufbau wie bei Folge 1 und 2: #K = Kapitel (Kicker|Titel|Bild), ## = Szene, "> = Eintrag (Text|Quelle), @pic = Szenenbild, [ … ] = Geräusch/Musik, NAME: = gesprochene Zeile, (…) = Regie.
+
+#V Zum Lesen und Vertonen
+Diese Fassung erzählt die dritte Folge der Kampagne von Glutstein. Sie beginnt einige Wochen nach Nebelhafen am Leuchtturm von Merle. Eine Fahrkarte ohne Ziel taucht auf, und in der Nacht hält an einem Bahnsteig, den es nicht gibt, ein Zug: eine schwarze Dampflok der Baureihe 38 mit Wannentender, rote Räder, ein langer Zug alter Wagen dahinter.
+Der Zug fährt durch die Risse und hält in anderen Zeiten. Seine Fahrgäste haben mit ihren Erinnerungen bezahlt. Die Folge ist ein Geheimnis auf Schienen: Staub und Kronleuchter, Schnee und Dampf, und mittendrin ein junger Mann im Führerstand, der jemanden wiedererkennt, der ihn nicht erkennt.
+Der Fließtext gehört der Erzählstimme. Sie spricht dich direkt an, denn du bist der Kartenbinder oder die Kartenbinderin.
+Jedes Kapitel beginnt mit einem Eintrag aus dem Fahrtenbuch der Lok. Gelesen werden sie von Daniel, leise und sachlich, wie jemand, der nach Dienstschluss noch schnell etwas aufschreibt. Erst im Finale merkt man, wem diese Einträge eigentlich gelten.
+Hinweis für die Vertonung: Daniel spricht wenig in der ersten Hälfte. Seine Sätze sind kurz und freundlich, aber immer ein kleines bisschen zu genau, als wüsste er mehr. Juna nennt er nie beim Namen, bis zum Finale.
+#ROLES
+ERZÄHLER|Erzählstimme|Ruhig, warm, ein wenig rau. In dieser Folge mit dem Rhythmus eines fahrenden Zugs.
+DU|Kartenbinder / Kartenbinderin|Wenige, knappe Sätze. Zwei Fassungen.
+FUNKE|Ein Funkenwicht|Schnell, frech, knisternd. Liebt die Feuerbüchse der Lok über alles.
+SEDA|Ehemalige Inquisitorin|Jung, klar, beherrscht. Misstraut allem, was zu freundlich lächelt.
+JUNA|Offizierin Juna Kade|Müde, hart, trocken. Sucht immer noch einen Namen.
+MERLE|Die Leuchtturmwärterin|Trocken, wettergegerbt, unerschütterlich.
+DANIEL|Der Lokführer|Mitte zwanzig, Brille, Ruß im Gesicht. Ruhig, freundlich, wortkarg. Hält etwas zurück, das ihm fast das Herz zerreißt.
+GRETA|Die Heizerin|Mitte dreißig, kräftig, rotes Kopftuch, lacht laut. Hat keine Erinnerung mehr abgegeben, sie schaufelt stattdessen.
+VERA|Die Reisende|Elegant, ruhig, rätselhaft. Zeichnet Karten von den Halten. Spricht in halben Sätzen.
+DER FAHRDIENSTLEITER|Diener des Hungers|Höflich, pedantisch, gnadenlos. Spricht in Durchsagen. Für ihn ist alles eine Frage des Fahrplans.
+DIE STIMME|Der Ungebundene im Stein|Spricht nur im Schlaf. Leise, schläfrig, warm. Lügt nie.
+KLEINE ROLLEN|Der Knipser, der Kontrolleur, ein Postbeamter, Fahrgäste ohne Gesicht|Die Schaffner des Hungers flüstern, wenn sie sprechen.
+#ENDROLES
+
+#K Folge 3|Eine Fahrkarte ohne Ziel|f3-fahrkarte
+"> Tag 912. Wasser gefasst, Kohle reicht. Keine Fahrgäste zugestiegen. Ich fahre weiter.|Fahrtenbuch der Lok · Daniel
+## Ein Stück Pappe
+[Geräusch: Wind um den Leuchtturm. Die Flamme faucht. Irgendwo tropft Wasser in einen Eimer.]
+Seit Nebelhafen ist es ruhig geworden am Leuchtturm. So ruhig, dass Merle angefangen hat, den Kompass zu putzen, nur um etwas zu tun zu haben.
+Die Karte, die niemand gebunden hat, liegt immer noch zwischen Teedose und Kompass. Sie blinkt nicht mehr. Seit ein paar Tagen zeigt sie überhaupt nichts. Nur Grau, wie Nebel über einem Feld.
+Heute Morgen liegt etwas anderes daneben.
+Ein kleines Stück Pappe, kaum größer als dein Daumen. Hellgrün, an den Ecken abgestoßen. Oben steht in schwarzer Schrift: Einfache Fahrt. Darunter ein Datum, das keinen Sinn ergibt, und ein Abfahrtsort, den niemand von euch kennt. Das Feld für das Ziel ist leer.
+MERLE: (dreht die Fahrkarte zwischen zwei Fingern) Die war nicht da, als ich ins Bett bin.
+SEDA: Und keiner von uns ist heute Nacht hier unten gewesen.
+FUNKE: (klettert an Merles Ärmel hoch und schnuppert) Riecht nach Kohle. Echter Kohle. Nicht nach eurem nassen Holz.
+Juna steht am Fenster, wie so oft. Sie hat die Arme verschränkt und sieht auf das Meer hinaus, aber jetzt dreht sie sich um.
+JUNA: Zeig mal.
+Merle reicht ihr die Karte. Juna hält sie gegen das Licht, und dann tut sie etwas, das du noch nie bei ihr gesehen hast. Sie riecht daran, und sie schließt dabei die Augen.
+JUNA: (leise) Kaffee.
+DU: Kaffee?
+JUNA: (öffnet die Augen, ärgerlich, als hätte sie etwas Dummes gesagt) Vergiss es. Riecht nach Kohle. Funke hat recht.
+In deiner Tasche wird der Glutstein warm.
+DIE STIMME: (schläfrig) Einsteigen.
+DU: Wohin?
+DIE STIMME: (ein langes Atmen) Bitte zurückbleiben.
+## Der Bahnsteig im Nebel
+[Geräusch: Nacht. Wellen. Dann, weit entfernt und doch ganz deutlich, ein Pfiff. Lang, tief, zweimal.]
+Der Pfiff weckt euch kurz nach zwei.
+Du stehst an der Tür, bevor du richtig wach bist, und als du sie öffnest, ist der Strand verschwunden. Wo gestern noch Sand und Steine waren, liegt jetzt ein Bahnsteig aus alten, feuchten Platten. Eine einzelne Laterne brennt, und unter ihr steht ein Schild ohne Namen. Hinter dem Bahnsteig verlaufen Schienen in den Nebel, schwarz und glänzend, in beide Richtungen, ohne Anfang und ohne Ende.
+MERLE: (hinter dir, im Nachthemd, eine Lampe in der Hand) Das ist neu.
+Dann hörst du ihn kommen.
+[Geräusch: Ein schweres, rhythmisches Stampfen, das langsamer wird. Zischen. Das Kreischen von Bremsen. Dampf, sehr viel Dampf.]
+@pic f3-ankunft
+Erst siehst du nur das Licht. Drei Lampen, ein Dreieck im Nebel. Dann den Rauch, schwarz und schwer, und dann die Lok selbst.
+Sie ist groß. Größer, als du gedacht hast. Ein langer schwarzer Kessel, auf dem zwei Dome sitzen wie die Höcker eines Tiers. Darunter drei Paar mächtige Räder, rot gestrichen, mit Speichen, die im Laternenlicht glänzen. Die Stangen bewegen sich noch, langsamer, langsamer, und dann steht alles still, und nur der Dampf zischt aus den Zylindern und legt sich über den Bahnsteig wie eine warme Decke. Hinter der Lok hängt ein Tender, rund und bauchig wie eine Wanne, bis oben voll mit Kohle. Und dahinter Wagen. Sehr viele Wagen. Du kannst nicht sehen, wo der Zug aufhört.
+FUNKE: (mit offenem Mund, fast andächtig) Die hat ein Feuer im Bauch. Ein richtig großes.
+Aus dem Führerstand beugt sich jemand.
+Ein junger Mann, Mitte zwanzig vielleicht. Kurzes Haar, eine Brille mit schwarzem Rand, auf deren Gläsern sich der Dampf niederschlägt. Er nimmt sie ab, wischt sie am Ärmel trocken und setzt sie wieder auf. Sein Gesicht ist voller Ruß. Unter einer alten, blauen Lokführerjacke trägt er einen grauen Overall, und auf der Brust ist ein Namensschild aufgenäht, dessen Buchstaben so verblasst sind, dass man sie nicht mehr lesen kann.
+Er sieht euch an. Einen nach dem anderen. Merle. Seda. Funke. Dich.
+Dann sieht er Juna.
+Und für einen Moment, nur einen einzigen, steht er da, als hätte ihn jemand geschlagen. Seine Hand krallt sich um die Haltestange. Er öffnet den Mund.
+Dann schließt er ihn wieder.
+DANIEL: (ruhig, ein bisschen heiser) Abfahrt in drei Minuten. Fahrkarten habt ihr?
+DU: Eine.
+DANIEL: (nach einer Pause) Reicht für alle. Kommt nach vorn. Hinten ist es nicht gut.
+SEDA: Warum nicht?
+DANIEL: (sieht an euch vorbei, auf die dunklen Fenster der Wagen) Weil hinten die Schaffner sind.
+Merle bleibt auf dem Bahnsteig stehen. Sie hält die Lampe hoch.
+MERLE: Ich pass auf den Turm auf. (zu dir) Und bring die Fahrkarte zurück. Ich will wissen, wo die hinführt.
+## Der Führerstand
+[Geräusch: Das Fauchen des Feuers. Eine Schaufel, die in Kohle stößt. Ein Pfiff, kurz. Dann das langsame, schwere Anfahren: ein Stampfen, noch eins, schneller.]
+Im Führerstand ist es heiß und eng und laut, und es ist der schönste Ort, an dem du seit Langem warst.
+Vor dir die Rückwand des Kessels, voller Rohre und Hähne und runder Uhren mit zitternden Zeigern. In der Mitte die Feuertür, und wenn die Heizerin sie öffnet, fällt ein goldenes Licht in den Raum, so hell, dass alle Schatten verschwinden.
+Die Heizerin heißt Greta. Sie trägt ein rotes Kopftuch, die Ärmel hochgekrempelt, das Hemd offen gegen die Hitze, und sie hat Arme, mit denen sie Seda vermutlich hochheben könnte. Sie lacht so laut, dass man es durch das Stampfen der Lok hört.
+GRETA: (wirft eine Schaufel Kohle durch die Tür, ohne hinzusehen) Fahrgäste! Hab ich lange nicht gehabt, Fahrgäste, die noch wissen, wie sie heißen. (sie mustert euch) Ihr wisst doch noch, wie ihr heißt?
+SEDA: Natürlich.
+GRETA: Gut. Haltet's fest. Hier im Zug geht das schneller weg, als man denkt.
+Funke hat sich auf den Rand der Feuertür gesetzt, so nah an der Glut, dass seine Ränder weiß leuchten. Er schnurrt. Du hast Funke noch nie schnurren hören.
+Daniel steht am Regler, eine Hand am Hebel, die andere am Fenster. Er schaut nach vorn in den Nebel. Er hat noch kein einziges Wort zu Juna gesagt.
+Neben ihm, an der warmen Kesselwand, steht eine verbeulte Blechkanne. Daneben ein paar Becher. Er gießt ein, einen nach dem anderen, und reicht sie herum, ohne zu fragen. Seda bekommt ihren schwarz. Du bekommst deinen mit Milch.
+Juna bekommt ihren mit zwei Stück Zucker.
+Sie nimmt den Becher, trinkt einen Schluck und erstarrt.
+JUNA: (misstrauisch) Woher wusstest du das?
+DANIEL: (ohne sich umzudrehen) Was?
+JUNA: Zwei Stück.
+DANIEL: (nach einem Moment) Rate ich bei allen so. Die meisten nehmen zwei.
+Er dreht sich nicht um. Aber du siehst, wie sich seine Hand um den Regler schließt, so fest, dass die Knöchel weiß werden.
+DU: Wie heißt du?
+DANIEL: Daniel.
+DU: Und weiter?
+DANIEL: (zuckt die Schultern, schiebt die Brille hoch) Das weiter hab ich bezahlt. Wie alle hier.
+GRETA: (leise, zu dir) Frag ihn nicht danach. Er hat fast alles bezahlt.
+## Was ein Fahrschein kostet
+Während der Zug durch den Nebel fährt, erzählt Greta.
+Der Zug fährt durch die Risse, schon länger, als sie sich erinnern kann. Er hält an Orten, die es nicht mehr gibt oder noch nicht. Wer einsteigt, braucht einen Fahrschein. Und den Fahrschein bezahlt man nicht mit Geld.
+GRETA: Mit dem, was man noch weiß. Der Kontrolleur nimmt dir eine Erinnerung, und dafür darfst du eine Station weiterfahren. Er knipst ein Loch rein, und das Loch ist da, wo vorher was war. (sie tippt sich an die Schläfe) Die da hinten in den Wagen, die fahren schon lange. Viele haben kein Gesicht mehr.
+SEDA: Und wer bekommt die Erinnerungen?
+Greta antwortet nicht. Sie schaut nur auf das Feuer.
+In deiner Tasche ist der Glutstein plötzlich nicht mehr warm, sondern heiß.
+DIE STIMME: (wach, zum ersten Mal ganz wach) Er.
+DU: Wer?
+DIE STIMME: Der Hunger. Der Zug ist sein Teller.
+Vorne im Nebel taucht ein Licht auf. Gelb, warm, und dann ein zweites. Daniel nimmt den Regler zurück, und der Zug wird langsamer.
+DANIEL: Dust Creek. Wasser fassen. (er dreht sich halb um und sieht dich an) Die Schaffner steigen hier gern zu. Passt auf.
+Sein Blick geht dabei an dir vorbei. Zu Juna. Nur ganz kurz.
+
+#K Kapitel I|Dust Creek|f3-dustcreek
+"> Tag 913. Halt Dust Creek, Wasser gefasst. Fahrgäste zugestiegen: vier. Und sie. Sie trinkt ihn immer noch mit zwei Stück.|Fahrtenbuch der Lok · Daniel
+## Der Wasserkran
+[Geräusch: Hitze, Zikaden. Ein Windrad, das quietscht. Das Rauschen von Wasser, das in einen Tender läuft.]
+@pic f3-dustcreek
+Dust Creek ist eine Stadt aus Holz und Staub. Eine einzige Straße, ein Saloon mit schiefer Veranda, ein hoher Wasserturm auf Stelzen und ein Wasserkran am Gleis, den Daniel mit einem langen Haken herüberzieht.
+Die Sonne brennt, obwohl es eben noch Nacht war.
+Daniel sichert die Lok, bevor er absteigt. Bremse fest, Regler zu, ein kurzer Blick auf das Wasserglas. Er macht es ruhig und sorgfältig, wie jemand, der es tausendmal gemacht hat.
+GRETA: (zu dir, stolz) Hat er sich alles selber beigebracht. Kam an wie ein Kind, das nicht weiß, wo oben ist. Jetzt fährt er besser als jeder, den ich kenne.
+DU: Wie lange ist er schon hier?
+GRETA: (rechnet mit den Fingern, gibt auf) Zwei Jahre? Drei? Hier zählt keiner Jahre. Er zählt Tage. Steht alles in seinem Buch.
+## Die Knipser
+Sie kommen, während das Wasser läuft.
+Aus den hinteren Wagen steigen Gestalten in dunklen Uniformen. Schaffnermützen, blank polierte Knöpfe, Zangen in den Händen, mit denen man Fahrkarten locht. Aber unter den Mützen sind keine Gesichter, nur Rauch, violett und dünn, der sich bewegt wie etwas, das atmet.
+DER KNIPSER: (flüsternd, viele Stimmen auf einmal) Fahrscheine. Fahrscheine bitte.
+FUNKE: (springt von der Lok, wird größer, heller) Hier hast du deinen Fahrschein!
+Seda zieht das Schwert. Juna hat ihr Gewehr schon an der Schulter, bevor du merkst, dass sie es überhaupt mitgenommen hat. Wenn sie schießt, ist es wieder dieses weiße, grelle Licht, und die Knipser weichen davor zurück.
+Und du ziehst die erste Karte.
+[Geräusch: Kampf. Das Klacken von Lochzangen, schnell, gierig. Der Pfiff des Windes durch den Staub.]
+## Der Postwagen
+Hinter der Lok hängt ein Postwagen, und in ihm wartet der Kontrolleur.
+Er ist größer als die Knipser, und seine Uniform ist dunkelrot. Um seinen Hals hängt eine Kette voller Fahrkarten, gelocht, gelocht, gelocht, Hunderte davon, und jede raschelt leise, wenn er sich bewegt. Es klingt wie Flüstern.
+DER KONTROLLEUR: (höflich) Sie fahren ohne gültigen Fahrschein.
+DU: Wir haben einen.
+DER KONTROLLEUR: (sieht auf die grüne Karte in deiner Hand) Ohne Ziel. Ungültig. (er hebt die Zange) Ich nehme eine Erinnerung als Pfand. Nur eine kleine.
+Er greift nicht nach dir. Er greift nach Juna.
+Bevor einer von euch etwas tun kann, steht Daniel zwischen ihnen. Du hast ihn nicht kommen hören. Er hält eine Kohleschaufel wie einen Spieß, und er ist sehr ruhig.
+DANIEL: Die nicht.
+DER KONTROLLEUR: (neigt den Kopf) Lokführer. Sie wissen, dass Sie hier nicht hingehören. Ihr Platz ist vorn.
+DANIEL: (leise) Die nicht.
+Für einen Moment stehen sie sich gegenüber. Dann weicht der Kontrolleur zurück, Schritt für Schritt, in das Dunkel des Wagens, und das Flüstern der Fahrkarten wird leiser.
+DER KONTROLLEUR: (schon fast verschwunden) Wie Sie wünschen. Der Fahrdienstleiter wird davon erfahren.
+Juna sieht Daniel an. Lange.
+JUNA: Warum ich?
+DANIEL: (schiebt die Brille hoch, wendet sich ab) Weil du am wenigsten bezahlt hast. Die suchen sich immer die, bei denen noch was zu holen ist.
+Er geht zurück nach vorn. Juna sieht ihm nach.
+JUNA: (zu dir, sehr leise) Der lügt.
+DU: Woher weißt du das?
+JUNA: (zögert) Ich weiß es nicht. Das ist ja das Schlimme.
+
+#K Kapitel II|Die Lichterstadt|f3-speisewagen
+"> Tag 914. Halt Lichterstadt. Fahrgäste ohne Gesicht: dreiundzwanzig. Ich habe es ihr nicht gesagt. Wie sagt man so was.|Fahrtenbuch der Lok · Daniel
+## Der Speisewagen
+[Geräusch: Leise Walzermusik, die von einem alten Grammofon kommt. Gläser. Das gleichmäßige Rattern der Räder auf den Schienenstößen.]
+Die Lichterstadt sieht man durch die Fenster, als der Zug durch sie hindurchfährt. Eine Stadt aus hellem Stein, mit breiten Straßen voller Gaslaternen, mit Kuppeln und Brücken und einem eisernen Turm, an dem tausend Lichter hängen. Es ist die schönste Stadt, die du je gesehen hast, und sie ist vollkommen leer.
+Um euch den Weg nach hinten freizukämpfen, müsst ihr durch den Speisewagen.
+@pic f3-speisewagen
+Er ist prachtvoll. Rotes Samt, weiße Tischdecken, Kronleuchter, die im Takt der Räder klirren. An den Tischen sitzen Fahrgäste in feiner Kleidung, Damen mit Hüten, Herren mit Taschenuhren. Sie essen nicht. Sie trinken nicht. Sie sitzen nur da.
+Und keiner von ihnen hat ein Gesicht. Wo das Gesicht sein sollte, ist es glatt und hell wie ein Ei.
+SEDA: (sehr leise, die Hand am Schwert) Sind die tot?
+VERA: Nein. Nur leer.
+Die Stimme kommt vom letzten Tisch. Dort sitzt eine Frau, die ein Gesicht hat. Grauer Mantel, ein breiter Hut, eine Karte auf dem Tisch, an der sie zeichnet, mit einem silbernen Stift. Sie sieht nicht auf.
+VERA: Setzt euch. Ihr steht im Weg.
+## Vera
+Sie heißt Vera, sagt sie, und sie zeichnet Karten. Nicht von Ländern. Von den Halten.
+VERA: Dust Creek. Lichterstadt. Das Weiße Nichts. Nirgendwo. (sie tippt mit dem Stift auf jeden Punkt) Der Zug fährt immer dieselbe Strecke. Und an jedem Halt nimmt er sich mehr.
+DU: Wofür?
+VERA: Für den, der am Ende der Strecke wartet. (sie sieht endlich auf, und ihre Augen sind sehr hell) Ihr wisst, wen ich meine.
+Der Glutstein wird schwer in deiner Tasche.
+VERA: Der Zug fährt ihn füttern. Seit Jahren. Und der junge Mann vorne fährt den Zug, weil sonst niemand da ist. Die Schaffner lassen ihn, solange er pünktlich ist.
+JUNA: Warum steigt er nicht einfach aus?
+VERA: (lächelt, aber nicht fröhlich) Weil er auf jemanden wartet. (sie sieht Juna an, viel zu lange) Hat er gesagt.
+Juna sagt nichts. Aber du siehst, wie ihre Finger über den Rand des Bechers streichen, den sie noch immer in der Hand hält. Zwei Stück Zucker.
+## Die Fahrgäste ohne Gesicht
+[Geräusch: Das Grammofon leiert, bleibt hängen. Dieselben drei Takte, wieder und wieder.]
+Es beginnt mit einer Bewegung. Ein Herr am Fenster dreht den Kopf. Dann eine Dame. Dann alle.
+Die Fahrgäste ohne Gesicht stehen auf, ganz langsam, und aus ihren glatten Gesichtern quillt violetter Rauch.
+VERA: (packt ihre Karten zusammen, ruhig) Ah. Sie haben gemerkt, dass ihr noch etwas habt.
+Du kämpfst dich durch den Speisewagen. Tische fallen um, Gläser zerspringen, die Kronleuchter schwingen. Funke brennt so hell, dass die Samtvorhänge Funken fangen und Seda sie mit bloßen Händen ausschlagen muss.
+Und als der letzte Fahrgast zu Boden sinkt, ist der Rauch weg. Unter ihm sitzt ein ganz normaler Mann, der verwirrt um sich schaut und dann anfängt zu weinen, weil er sich plötzlich an den Namen seiner Tochter erinnert.
+FUNKE: (leise) Hast du gesehen? Er hat was zurückgekriegt.
+DU: Der Rauch hat es festgehalten.
+DIE STIMME: (schläfrig) Wärme lässt sie wandern.
+## Die Notbremse
+[Geräusch: Ein Ruck. Ein Kreischen von Metall, das durch den ganzen Zug geht, lauter als alles. Dann ein Stoß, der dich von den Füßen reißt.]
+@pic f3-notbremse
+Der Zug bremst.
+Nicht so, wie Daniel bremst, sanft und sicher. Sondern mit einer Gewalt, die alle durch den Wagen schleudert. Geschirr fliegt, ein Kronleuchter reißt ab und zerschellt. Die Räder kreischen, Funken sprühen an den Fenstern vorbei, und dann steht der Zug.
+Still. Mitten auf der Strecke. Kein Bahnhof, kein Licht. Nur Dunkelheit vor den Fenstern.
+Von irgendwoher, aus einem Lautsprecher, den es in einem so alten Zug gar nicht geben dürfte, kommt eine Stimme. Höflich. Knisternd. Sehr ruhig.
+DER FAHRDIENSTLEITER: (Durchsage) Sehr geehrte Fahrgäste. Aufgrund einer Störung im Betriebsablauf verzögert sich die Weiterfahrt. Die Ursache sind Fahrgäste ohne gültigen Fahrschein. Wir bitten um Ihr Verständnis. (eine Pause) Die Schaffner kommen jetzt zu Ihnen.
+Dann gehen alle Lichter aus.
+## Zu viele
+[Geräusch: Türen, die aufgleiten. Viele. Hinter euch, vor euch. Das Klacken von Lochzangen, Hunderte, wie ein Schwarm Heuschrecken.]
+Sie kommen von beiden Seiten.
+Aus den Wagen dahinter und aus dem Gang vor euch. Knipser, Kontrolleure, und Gestalten, die du noch nicht kennst: Bremser mit schweren Ketten, Weichensteller mit langen Eisenstangen, und hoch oben an der Decke etwas, das aussieht wie ein Signal, rot glühend, das dich anstarrt.
+Es sind zu viele. Viel zu viele.
+SEDA: (Rücken an Rücken mit dir) Das schaffen wir nicht.
+JUNA: (lädt durch, ruhig) Dann eben nicht. Aber nicht kampflos.
+Du ziehst deine Karten. Alle, die du hast.
+(Im Spiel: Gefecht 8. Dieser Kampf ist nicht zu gewinnen.)
+## Dunkel
+[Geräusch: Kampf. Dann wird es leiser. Das Klacken der Zangen wird zu einem Flüstern. Dein eigener Herzschlag.]
+Du verlierst.
+Nicht auf einmal, sondern Stück für Stück. Funke wird kleiner, dunkler, bis er nur noch ein Glimmen ist in deiner Hand. Seda kniet, das Schwert vor sich in den Boden gestemmt. Juna hat keine Munition mehr, sie hält das Gewehr wie einen Knüppel.
+Der Kontrolleur beugt sich über sie. Seine Zange glänzt.
+DER KONTROLLEUR: (flüsternd) Nur eine kleine Erinnerung.
+Und dann wird es weiß.
+(Im Spiel: Niederlage. „Nochmal“ ist gesperrt. „Weiter …“)
+
+#K Zwischenspiel|Dampf|f3-dampf
+"> Tag 914, nachts. Notbremse. Ich habe die Lok verlassen. Greta hält sie. Ich hab gesagt, ich lass sie nie wieder allein.|Fahrtenbuch der Lok · Daniel
+## Von hinten
+[Geräusch: Ein Zischen, das anschwillt zu einem Brüllen. Dampf, sehr heiß, sehr laut. Das Klirren von Glas.]
+@pic f3-dampf
+Es ist Dampf. Weißer, heißer Dampf, der durch den Gang schießt wie eine Welle.
+Er kommt von hinten, vom Ende des Wagens, wo jemand mit einer Rangierlampe in der einen Hand und einem Schraubenschlüssel in der anderen den Dampfschlauch der Heizung aufgerissen hat. Er steht mitten in der Wolke, und die Brille auf seiner Nase ist so beschlagen, dass er nichts sehen kann, und es ist ihm egal.
+Die Schaffner schreien. Ihr Rauch ist nicht für so etwas gemacht. Der Dampf drückt sie gegen die Wände, durch die Fenster, hinaus in die Dunkelheit, und wo er sie trifft, zerfasern sie wie Nebel in der Sonne.
+DANIEL: (durch den Dampf, laut zum ersten Mal) Runter! Alle runter, auf den Boden!
+Ihr werft euch hin. Der Dampf fegt über euch hinweg. Es ist heiß, so heiß, dass es auf der Haut brennt, und dann ist es vorbei.
+Stille.
+Daniel dreht das Ventil zu. Er nimmt die Brille ab und wischt sie trocken, an einem Ärmel, der selbst nass ist, und es hilft nichts, und er setzt sie trotzdem wieder auf.
+DANIEL: (ruhig, als wäre nichts) Kaffee steht vorne.
+## Wer bist du
+Juna steht als Erste auf. Sie geht auf ihn zu, und sie bleibt so dicht vor ihm stehen, dass er zurückweichen müsste, aber er tut es nicht.
+JUNA: Du bist nicht einfach ein Lokführer.
+DANIEL: Doch.
+JUNA: Du bist von vorn bis hierher durch den ganzen Zug. Allein. Durch die Schaffner. (ihre Stimme wird härter) Für Fremde macht man so was nicht.
+Daniel sieht sie an. Hinter seiner nassen Brille sind seine Augen sehr müde und sehr alt für sein Gesicht.
+DANIEL: (leise) Ich hab mal jemandem versprochen, dass ich Hilfe hole. Hab ich nicht geschafft. (er schiebt die Brille hoch) Jetzt mach ich halt das hier.
+JUNA: Wem?
+Er öffnet den Mund. Er will es sagen, du siehst es ihm an, das Wort liegt ihm auf der Zunge.
+DANIEL: (fast unhörbar) Juju?
+Juna runzelt die Stirn. Sie sieht ihn an wie jemanden, der etwas in einer fremden Sprache gesagt hat.
+JUNA: Was?
+Und du siehst, wie etwas in Daniels Gesicht zerbricht, ganz leise, und wie er es sofort wieder zusammensetzt.
+DANIEL: Nichts. (er dreht sich um) Wir müssen weiter. Der Fahrdienstleiter hat die Strecke gesperrt. Ich muss die Signale überfahren, und das geht nur, wenn ihr mit nach vorn kommt.
+## Was Greta weiß
+Später, im Führerstand, während Daniel mit der Steuerung ringt, um den schweren Zug wieder anzufahren, setzt sich Greta neben dich auf die Kohle.
+GRETA: (leise) Er hat dir nichts gesagt, oder.
+DU: Was sollte er sagen?
+GRETA: (sieht zu Juna hinüber, die am Fenster sitzt und hinausschaut) Als er herkam, vor zweieinhalb Jahren, hatte er zwei Sachen dabei. Einen Schraubenschlüssel und ein Bild in seinem Kopf. Das Bild hat er nicht hergegeben. Alles andere schon. Seinen Namen, wo er herkommt, wer seine Eltern sind. Nur das Bild nicht. Jeden Abend hat er's mir beschrieben, damit er's nicht vergisst. Eine Frau mit kurzen Haaren, ein Gewehr, und eine Narbe hier. (sie zeigt auf ihre Augenbraue)
+Du siehst zu Juna. Zu der kleinen, hellen Narbe über ihrer linken Augenbraue.
+GRETA: Er sagt, es geht nicht. Wenn er's ihr erzählt, glaubt sie ihm nicht. Und wenn sie ihm glaubt, weiß sie's trotzdem nicht. Er sagt, er will, dass sie sich erinnert. Nicht, dass sie's nur hört.
+DIE STIMME: (schläfrig) Worte bringen nichts zurück.
+DU: Was dann?
+DIE STIMME: Der Fahrschein.
+
+#K Kapitel III|Das Weiße Nichts|f3-weissesnichts
+"> Tag 915. Halt Weißes Nichts. Strecke verschneit. Ich habe sie im Schlafwagen gesehen, vor der Kapsel. Sie hat mich nicht erkannt. Natürlich nicht. Ich hab sie ja eingefroren.|Fahrtenbuch der Lok · Daniel
+## Schnee
+[Geräusch: Wind, eisig, heulend. Das Knirschen von Schnee unter Rädern, die immer langsamer werden. Dann bleibt alles stehen.]
+@pic f3-schnee
+Das Weiße Nichts ist genau das. Weiß, so weit du sehen kannst. Kein Baum, kein Haus, kein Himmel, nur Schnee, der von allen Seiten kommt, und irgendwo darunter die Schienen.
+Der Zug steckt fest. Eine Schneewehe so hoch wie der Kessel hat sich vor die Lok gelegt.
+DANIEL: (schon in Handschuhen, eine Schaufel in der Hand) Lok ist gesichert, Greta hält den Druck. Wir müssen freischaufeln, sonst friert uns das Wasser im Tender ein. (er sieht zu Juna) Und im Schlafwagen ist es warm. Bleib lieber drin.
+JUNA: (nimmt sich die zweite Schaufel) Nein.
+Er sagt nichts. Aber du siehst, wie er lächelt, ganz kurz, als hätte er genau das erwartet.
+Ihr schaufelt. Und während ihr schaufelt, kommen die Bremser.
+## Die Bremser
+Sie kommen aus dem Schnee, schwere Gestalten in dicken Mänteln, mit Ketten über den Schultern, an denen Bremsklötze hängen wie Gewichte. Wo sie hintreten, friert die Luft.
+Du kämpfst im Schnee, bis zu den Knien darin versunken. Funke ist hier schwach, der Wind reißt an ihm. Aber jedes Mal, wenn er zu erlöschen droht, öffnet Greta oben die Feuertür, und das Licht fällt hinaus in den Schnee wie ein goldener Teppich, und Funke wird wieder hell.
+GRETA: (von oben, lachend) Na los, Kleiner! Ich hab genug Feuer für uns alle!
+## Der Schlafwagen
+[Geräusch: Eine Tür, die aufgeschoben wird. Drinnen ist es still. Ein feines Summen, wie von Maschinen.]
+Der Schlafwagen ist nicht so, wie er sein sollte.
+@pic f3-schlafwagen
+Statt Betten stehen in den Abteilen Kapseln. Lange, gläserne Kapseln, vereist, mit kleinen Lichtern daran, die blau blinken. Du kennst diese Kapseln. Du hast sie schon einmal gesehen, auf Station Null, im Kryoraum.
+Juna bleibt in der Tür stehen. Ihr Gesicht ist ganz weiß.
+JUNA: (flüsternd) Das gibt es nicht.
+VERA: (die hinter euch eingestiegen ist, leise) Doch. Kälte hält fest, was der Hunger nicht schnell genug fressen kann. Hier lagert er die Reste. Für später.
+In jeder Kapsel liegt keine Person, sondern ein Bild. Eine Erinnerung, eingefroren wie ein Blatt im Eis. Ein Hochzeitstag. Ein Hund auf einer Wiese. Ein Lied, das man durch das Glas fast hören kann.
+Juna geht den Gang entlang. Langsam, als würde sie von etwas gezogen. Und vor der letzten Kapsel bleibt sie stehen.
+Durch das vereiste Glas siehst du einen Raum. Metallwände, blaues Licht. Ein Kryoraum. In der Mitte eine offene Kapsel, und daneben steht jemand. Ein Junge, oder fast ein Mann, du kannst es nicht genau sagen. Er hat etwas in der Hand, einen Schraubenschlüssel, und er beugt sich über die Kapsel, und er sagt etwas.
+Aber sein Gesicht ist nur ein Umriss. Verschwommen hinter dem Eis.
+JUNA: (legt die Hand auf das Glas) Wer ist das?
+Hinter ihr steht Daniel. Er hat die Schaufel noch in der Hand, Schnee auf der Jacke. Er sieht auf die Kapsel, und dann auf Juna, und er sagt nichts. Er kann nichts sagen. Du siehst, wie er schluckt, und wie er die Brille abnimmt, obwohl sie gar nicht beschlagen ist.
+JUNA: (ohne sich umzudrehen) Ich kenne den. (ihre Stimme bricht) Ich kenne den, und ich weiß nicht, wer das ist.
+Ein Geräusch dringt durch das Eis, ganz leise, wie aus großer Ferne.
+[Geräusch: Eine junge, weiche Männerstimme, gedämpft, wie durch Wasser: „Schlaf gut, Juju.“]
+Juna zuckt zurück, als hätte das Glas sie verbrannt.
+## Der Signalgeist
+Bevor jemand etwas sagen kann, wird es rot.
+Am Ende des Gangs, über der Tür, hängt plötzlich ein Signal. Ein großes, rundes Licht, das rot glüht. Es ist kein Signal. Es hat Augen.
+DER FAHRDIENSTLEITER: (Durchsage, freundlich) Bitte entfernen Sie sich von den Lagerbeständen. Lagerbestände sind Eigentum des Fahrplans.
+Der Signalgeist löst sich von der Wand, und die Kapseln um euch herum beginnen zu knistern, als würde das Eis dicker.
+Du kämpfst. Zwischen den Kapseln, auf dem engen Gang. Und neben dir kämpft Daniel, mit nichts als einem Schraubenschlüssel, und er steht immer, immer zwischen dem Signal und Juna.
+(Im Spiel: Ab hier ist Daniel als Karte im Deck dabei.)
+## Danach
+Als das rote Licht erlischt, ist es sehr still im Schlafwagen.
+Juna sitzt auf dem Boden vor der letzten Kapsel. Sie hat die Knie an die Brust gezogen. Daniel steht ein paar Schritte entfernt, als traue er sich nicht näher.
+JUNA: (ohne aufzusehen) Ich hab die ganze Zeit gedacht, mir fehlt ein Name. (sie lacht leise, hart) Mir fehlt ein ganzer Mensch.
+Daniel macht einen Schritt auf sie zu. Dann bleibt er stehen.
+DANIEL: (sehr leise) Wir bringen die Kapsel nach vorn. In den Tender, da bleibt sie kalt. (er zögert) Und am Ende der Strecke, da kann man sie aufmachen.
+JUNA: Woher weißt du das?
+DANIEL: (dreht sich weg) Ich fahr die Strecke seit zweieinhalb Jahren.
+
+#K Kapitel IV|Nirgendwo|f3-nirgendwo
+"> Tag 916. Halt Nirgendwo. Alle Signale Halt. Er weiß Bescheid. Er hat mir ein Angebot gemacht.|Fahrtenbuch der Lok · Daniel
+## Die Stadt, die es nie gab
+[Geräusch: Kein Wind. Kein Laut. Nur das Atmen der Lok, die im Stand vor sich hin zischt.]
+@pic f3-nirgendwo
+Nirgendwo ist eine Stadt, und sie ist falsch.
+Die Häuser haben Fenster, aber keine Türen. Die Straßen führen im Kreis. Eine Kirchturmuhr zeigt zwei Uhr vierzehn und bewegt sich nicht. Und über allem hängt kein Himmel, sondern ein Gewirr aus Gleisen, Hunderte davon, die sich kreuzen und verknoten und in alle Richtungen in die Dunkelheit führen.
+In der Mitte, wo alle Gleise zusammenlaufen, steht ein Stellwerk. Ein hohes, schmales Haus aus dunklem Backstein mit großen Fenstern ganz oben, hinter denen ein rotes Licht brennt.
+Und vor dem Zug steht ein Signal. Rot.
+Und dahinter noch eins. Und noch eins. Alle Signale, so weit du sehen kannst, zeigen Halt.
+DANIEL: (am Fenster, sehr still) Er hat alles gesperrt.
+VERA: (die neben dir steht, ihre Karte in der Hand) Das hier ist das Ende der Strecke. Hinter dem Stellwerk wartet er. (sie sieht dich an) Der, für den der Zug fährt.
+## Über die Dächer
+Um zum Stellwerk zu kommen, müsst ihr nach hinten. Durch den ganzen Zug, über die Dächer der Wagen, denn in den Wagen sind sie jetzt alle. Knipser, Kontrolleure, Bremser, Weichensteller, ein ganzer Zug voller Schaffner, die nur noch eins wollen: euch.
+@pic f3-daecher
+Du rennst über die Dächer. Seda vorneweg, das Schwert in der Hand. Funke auf deiner Schulter, glühend. Juna neben dir. Und hinter dir, mit der Rangierlampe, Daniel, der jeden Sprung von Wagen zu Wagen kennt, als wäre er ihn schon tausendmal gegangen.
+Unter euch rattern die Lochzangen. Aus den Lüftungsklappen greifen Hände aus Rauch nach euren Füßen.
+Und dann, am Ende des Zugs, auf dem letzten Wagen, ist plötzlich niemand mehr.
+Der letzte Wagen ist leer. Durch das Dachfenster siehst du einen einzelnen Sitz. Auf ihm liegt eine Fahrkarte, grün, an den Ecken abgestoßen.
+Und auf dem Gang, ganz kurz, eine kleine Gestalt mit Kapuze, die durch die hintere Tür hinausgeht und verschwindet.
+SEDA: (atemlos) Hast du das gesehen?
+DU: Ja.
+FUNKE: (leise) Die war die ganze Zeit hier.
+## Das Angebot
+[Geräusch: Eine Tür, die sich öffnet. Treppenstufen, Holz, alt. Das Klacken von Hebeln, die umgelegt werden.]
+Im Stellwerk ist es warm. Zu warm.
+Der Raum oben ist lang und schmal. Unter den großen Fenstern steht eine Reihe von Hebeln, Dutzende, blank poliert, und an der Wand hängt eine Tafel mit Gleisen, auf der kleine rote Lichter wandern wie Ameisen.
+Am Pult steht der Fahrdienstleiter.
+Er ist ein großer, hagerer Mann in einer dunklen Uniform mit goldenen Knöpfen. Er trägt eine rote Mütze. Sein Gesicht ist das einzige im ganzen Zug, das wirklich wie ein Gesicht aussieht, und gerade das macht es so unheimlich. Er lächelt höflich. Er hat eine Taschenuhr in der Hand.
+DER FAHRDIENSTLEITER: Sie haben eine Verspätung von drei Tagen, elf Stunden und vier Minuten. (er klappt die Uhr zu) Sehr unschön.
+Er sieht euch nicht an. Er sieht Daniel an.
+DER FAHRDIENSTLEITER: Lokführer. Ich mache Ihnen ein Angebot. Sie wissen, welches.
+DANIEL: (heiser) Nein.
+DER FAHRDIENSTLEITER: (freundlich, zu Juna) Wissen Sie, was er abgegeben hat, um hier fahren zu dürfen? Seinen Namen. Seine Kindheit. Das Gesicht seiner Mutter. Alles. Nur Sie hat er behalten. (er dreht die Uhr zwischen den Fingern) Und Sie wissen nicht einmal, wer er ist.
+Juna sieht zu Daniel. Daniel sieht auf den Boden.
+DER FAHRDIENSTLEITER: Ich gebe Ihnen Ihre Erinnerung zurück, Fräulein Kade. Sofort. Die ganze. (zu Daniel) Und Sie, Lokführer, binden den Zug für immer an meine Signale. Keine Halte mehr außer meinen. Keine Fahrgäste mehr außer meinen. Ein guter Tausch. Sie bekommt ihren Bruder zurück. Sie verlieren nur den Rest von sich.
+Es ist still im Stellwerk. Nur die roten Lichter auf der Tafel wandern.
+JUNA: (sehr leise) Bruder?
+Daniel hebt den Kopf. Er sieht sie an, und diesmal sieht er nicht weg.
+DANIEL: (ruhig) Nein. Der Zug gehört dir nicht. Und sie auch nicht.
+DER FAHRDIENSTLEITER: (seufzt, wie ein Beamter, dem man ein falsch ausgefülltes Formular hinlegt) Dann eben nach Fahrplan.
+Er legt einen Hebel um.
+
+#K Kapitel V|Der Fahrdienstleiter|f3-stellwerk
+"> Tag 916. Stellwerk Nirgendwo. Ich habe nein gesagt. Wenn das hier mein letzter Eintrag ist: Greta, die Lok zieht nach rechts beim Anfahren. Gegensteuern.|Fahrtenbuch der Lok · Daniel
+## Alle Signale auf Halt
+[Geräusch: Das Kreischen von Weichen, die sich umstellen, überall. Ein tiefes Brummen, das aus dem Boden kommt. Durchsagen, viele auf einmal, übereinander.]
+@pic f3-stellwerk
+Der Fahrdienstleiter wächst.
+Seine Uniform reißt nicht, sie wird einfach größer, und aus den Ärmeln wachsen Signalarme, rot und weiß gestreift, und auf seiner Brust öffnet sich eine Tafel voller roter Lichter, und jedes davon ist ein Auge.
+DER FAHRDIENSTLEITER: (überall gleichzeitig, aus jedem Lautsprecher) Halt. Halt. Halt.
+Du kämpfst gegen ihn, und es ist der schwerste Kampf, den du je hattest.
+Seda schlägt die Signalarme ab, aber sie wachsen nach. Funke brennt sich durch die Hebel. Juna hat keine Munition mehr, aber sie hat ihre Fäuste und dieses Gesicht, und sie hört nicht auf.
+Und Daniel.
+Daniel steht an der Hebelbank. Er kennt diese Hebel. Er hat zweieinhalb Jahre lang auf die Signale geschaut, die von hier gestellt werden. Er weiß, welcher Hebel welches Signal stellt.
+DANIEL: (schreit über den Lärm) Haltet ihn beschäftigt! Ich stell die Strecke frei!
+Er legt einen Hebel um. Und noch einen. Draußen vor dem Fenster springt das erste Signal um, von Rot auf Grün.
+DER FAHRDIENSTLEITER: (zum ersten Mal nicht mehr höflich) Das ist nicht Ihr Stellwerk!
+DANIEL: (legt den nächsten Hebel um) Ab heute schon.
+Und mit jedem Signal, das auf Fahrt springt, wird der Fahrdienstleiter kleiner. Seine Lichter erlöschen eins nach dem anderen. Seine Durchsagen werden leiser, stottern, brechen ab.
+(Im Spiel: Gefecht 16, der Endgegner. Bedingung: Juna und Daniel im Deck.)
+## Verspätung
+Am Ende ist er nur noch ein hagerer Mann in einer zu großen Uniform, der auf dem Boden des Stellwerks sitzt und auf seine Taschenuhr starrt.
+DER FAHRDIENSTLEITER: (flüsternd) Das ist nicht nach Fahrplan.
+DU: Nein.
+Er klappt die Uhr zu. Und dann zerfällt er, ganz still, zu violettem Rauch, der durch das offene Fenster hinausweht, in die Richtung, in die alle Gleise führen. Dorthin, wo der Hunger wartet.
+In deiner Tasche wird der Glutstein heiß.
+DIE STIMME: (ganz wach) Er hat gesehen, wer ihn aufgehalten hat.
+Draußen springt das letzte Signal auf Grün.
+
+#K Finale|Der Fahrschein|f3-finale
+"> Tag 916, später. Für Juju.|Fahrtenbuch der Lok · Daniel
+## Die Kapsel
+[Geräusch: Die Lok, die im Stand atmet. Das Knacken von Eis, das in der Wärme taut.]
+Sie holen die Kapsel aus dem Tender.
+Daniel und Seda tragen sie zusammen hinauf in den Führerstand, und Greta macht ihnen Platz und öffnet die Feuertür, und das goldene Licht fällt auf das Eis.
+@pic f3-finale
+DANIEL: (zu Juna, ohne sie anzusehen) Ich muss dir was geben. Ist eigentlich deins.
+Er greift in die Innentasche seiner Jacke und holt etwas heraus. Eine Fahrkarte. Seine. Grün, an den Ecken abgestoßen, voller Löcher, so viele Löcher, dass kaum noch Pappe übrig ist.
+Bis auf eine Stelle. Eine kleine Ecke, die nicht gelocht ist. Die einzige.
+DANIEL: Das ist das, was ich behalten hab. (er hält sie ihr hin) Wenn ich sie dir gebe, ist es weg bei mir. Dann weiß ich nicht mehr, warum ich hier bin. (er lächelt schief) Aber ich glaub, ich hab's eh lang genug gewusst.
+JUNA: (sieht auf die Fahrkarte, auf ihn) Dann behalt sie.
+DANIEL: Nein. (er legt sie auf das Eis der Kapsel) Du solltest wissen, wer dich eingefroren hat.
+Die Fahrkarte schmilzt in das Eis wie ein Tropfen in warmes Wasser. Und das Eis taut.
+## Schlaf gut
+[Geräusch: Leise, zuerst kaum hörbar, dann deutlicher: das Summen von Kryomaschinen. Ein Alarm, weit weg. Schritte auf Metall.]
+Es kommt nicht als Bild. Es kommt als Gefühl, das durch Juna hindurchgeht, und du siehst es an ihrem Gesicht, an jeder einzelnen Sekunde davon.
+Ein Kryoraum. Kälte, die von unten kommt. Sie liegt in einer Kapsel und kann sich nicht bewegen, und sie hat Angst, so große Angst, weil sie schon nicht mehr weiß, ob sie Kaffee mag, und sie weiß, was das bedeutet.
+Und über ihr ein Gesicht. Jung. Eine Brille mit schwarzem Rand, ein bisschen schief. Ein Schraubenschlüssel in der Hand, mit dem er gerade die Kapsel verriegelt hat.
+DANIEL: (in der Erinnerung, jung, weich, mit zitternder Stimme) Ich hol Hilfe. Ich komm wieder, versprochen. (er legt die Hand auf das Glas) Schlaf gut, Juju.
+Juna öffnet die Augen.
+Sie sieht den Mann vor sich an. Den Ruß, die Bartstoppeln, die Schultern, die breiter sind, als sie sein sollten. Das Gesicht, das zweieinhalb Jahre älter ist als in ihrer Erinnerung, obwohl es für sie nur ein paar Wochen her ist. Ihr kleiner Bruder, der jetzt älter aussieht als sie.
+JUNA: (kaum hörbar) Dani.
+Daniel sagt nichts. Er nimmt die Brille ab. Und dann weint er, ganz still, und Juna zieht ihn an sich, so fest, dass ihm die Luft wegbleibt, und hält ihn, und hört nicht auf.
+Greta dreht sich zum Feuer und schaufelt sehr laut Kohle.
+## Abfahrt
+Später sitzen sie nebeneinander auf dem Rand des Tenders, die Beine baumelnd, und trinken Kaffee mit zwei Stück Zucker.
+JUNA: Komm mit.
+DANIEL: (schüttelt den Kopf) Geht nicht. Ohne Lokführer bleibt der Zug stehen. Mitten in den Rissen. Mit allen drin. (er nickt nach hinten, zu den Wagen, in denen die Fahrgäste langsam ihre Gesichter wiederbekommen) Die müssen alle noch nach Hause. Das dauert.
+JUNA: Und dann?
+DANIEL: (zuckt die Schultern) Dann komm ich halt vorbei. Ich weiß ja jetzt, wo du wohnst. (er grinst) Leuchtturm. Kann man nicht verfehlen.
+Er steht auf, nimmt seine alte Lokführermütze ab und setzt sie ihr auf den Kopf. Sie ist ihr viel zu groß.
+DANIEL: Pass drauf auf. Die hol ich mir wieder.
+Der Bahnsteig taucht im Nebel auf. Die eine Laterne. Das Schild ohne Namen. Und dahinter, ganz schwach, das Licht des Leuchtturms.
+Ihr steigt aus. Juna als Letzte.
+Daniel steht oben im Führerstand, eine Hand am Regler. Er schiebt die Brille hoch.
+DANIEL: (ruft) Zurückbleiben, bitte!
+[Geräusch: Ein Pfiff, lang, tief, zweimal. Dann das schwere Stampfen, langsam, dann schneller, schneller, bis es im Nebel verklingt.]
+Juna steht auf dem Bahnsteig und sieht dem Zug nach, bis auch das letzte rote Schlusslicht im Nebel verschwunden ist.
+JUNA: (leise) Bis bald, Dani.
+
+#K Epilog|Ein Schlusslicht|f3-epilog
+"> Tag 917. Strecke frei. Fahrgäste an Bord: dreihundertzwölf, alle mit Gesicht. Kaffee mit zwei Stück. Ich weiß wieder, für wen.|Fahrtenbuch der Lok · Daniel
+## Am Leuchtturm
+[Geräusch: Möwen. Wellen. Das Klappern von Bechern.]
+Am Morgen ist der Bahnsteig verschwunden. Wo er war, liegen wieder Sand und Steine.
+Merle hat Kaffee gemacht. Sie stellt Juna einen Becher hin und sagt nichts, als Juna zwei Stück Zucker hineinwirft, ohne nachzudenken.
+An dem Haken neben der Tür, wo sonst Merles Ölzeug hängt, hängt jetzt eine alte, blaue Lokführermütze.
+MERLE: (nach einer Weile) Und? Wo führt die Fahrkarte hin?
+JUNA: (lächelt, zum ersten Mal richtig, seit du sie kennst) Nach Hause.
+## Was bleibt
+Die Karte, die niemand gebunden hat, ist wieder wach. Sie zeigt kein Bild mehr. Sie blinkt nur. Lang, lang, kurz. Lang, lang, kurz. Wie ein Zug, der in der Ferne pfeift.
+Und auf Veras Karte, die sie dir beim Abschied in die Hand gedrückt hat, sind alle Halte eingezeichnet. Dust Creek. Lichterstadt. Das Weiße Nichts. Nirgendwo. Und hinter Nirgendwo, mit silbernem Stift, ganz klein, noch ein Punkt. Ohne Namen.
+Daneben hat Vera etwas geschrieben, in einer Handschrift, die dir merkwürdig bekannt vorkommt.
+"Er wartet dort. Und er hat dein Gesicht."
+In deiner Tasche schläft der Glutstein. Aber kurz bevor du die Karte wegsteckst, murmelt er etwas, ganz leise, wie im Traum.
+DIE STIMME: (schläfrig) Lasst ihn nicht trinken.
+[Geräusch: Weit weg, über dem Meer, ein Pfiff. Lang, tief, zweimal.]
+#END
+
+#A Anhang|Fäden für die Kampagne
+## Was Folge 3 festlegt
+- Der Zug der Risse ist der Teller des Hungers: Er sammelt Erinnerungen als Fahrscheine ein und bringt sie zum Ende der Strecke.
+- Kälte hält Erinnerungen fest, Wärme und Dampf lösen sie. Die Schaffner sind aus Rauch, Dampf vertreibt sie.
+- Juna hat ihre Erinnerung an ihren Bruder Daniel Kade zurück. Er hat sie auf Station Null in den Kryoschlaf gelegt, um sie vor dem Hunger zu retten, und ist dann durch Riss Null gegangen, um Hilfe zu holen.
+- Im Zug läuft die Zeit schneller. Für Juna waren es ein paar Wochen, für Daniel zweieinhalb Jahre. Er ist jetzt älter als sie.
+- Daniel fährt den Zug weiter, bis alle Fahrgäste zu Hause sind. Er kann wiederkommen.
+- Der Hunger hat jetzt gesehen, wer seinen Fahrdienstleiter aufgehalten hat.
+## Offene Fragen
+- Die Kapuzengestalt saß im letzten Wagen. Ist sie Vera? Oder folgt sie Vera?
+- Hinter Nirgendwo gibt es noch einen Halt ohne Namen. „Er wartet dort. Und er hat dein Gesicht.“
+- „Lasst ihn nicht trinken.“ Die Stimme im Stein hat es jetzt selbst gesagt.
+- Wer schläft in Merles Bett, und wem gehört das Luftschiff? Merle sagt immer noch: eins nach dem anderen.
+## Wo es im Spiel hinpasst
+- Folge 3 ist ein Gebiet mit 16 Gefechten in vier Halten: Dust Creek (1–4), Lichterstadt (5–8), Weißes Nichts (9–12), Nirgendwo (13–16). Endgegner ist der Fahrdienstleiter.
+- Gefecht 8 ist der Kampf, den man verlieren muss: Gegnerwerte als „???“, kurzer Kampf, „Nochmal“ gesperrt, danach „Weiter …“ und die Zwischensequenz „Dampf“. Das Gefecht zählt danach als geschafft (3 Sterne), Daniel wird freigeschaltet.
+- Bedingungen (Vorschlag): Gefecht 4 mit Greta, Gefecht 12 mit mindestens 3 Karten der Zugbesatzung, Endgegner mit Juna und Daniel.
+- Die Gegner sind „Die Schaffner“: Knipser, Kontrolleur, Bremser, Weichensteller, Signalgeist und der Fahrdienstleiter.
+- „Die Zugbesatzung“ ist das Set der Verbündeten: Heizerin Greta, ein Postbeamter, ein Schlafwagenschaffner, ein Streckenläufer, Vera die Reisende (Gold) und Daniel der Lokführer (Diamant).
+- Sequenzen: Fahrkarte, Ankunft, Dust Creek, Speisewagen, Notbremse, Dampf, Schnee, Schlafwagen, Nirgendwo, Dächer, Stellwerk, Finale und Epilog.
