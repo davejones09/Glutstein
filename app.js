@@ -137,7 +137,9 @@ const STORY_ONLY={wartungsdrohne:[1],sporenbrut:[1],infizierter:[1],androidin:[1
 ['wahrsagerin','pilzhueterin','ghul','netzflickerin','fischerin','zirkusdirektor','fliegerass','totenherrin','dschinn','abgrundkoenigin','messingkoloss','runenschmiedin','messerwerferin','sphinx','geisterschiff','erwachter','schwanenritter','enterkapitaen','eklipsenwaechter','vampirjaegerin','himmelsschiff','mangrovenriese','tiefenkrake'].forEach(id=>SKINS[id]=1);
 const SKIN_NAMES={mitternachtsfuerstin:['Fürstin','Fürst'],lichtritter:['Ritter','Ritterin'],kryoschlaeferin:['Ansteckung','Der Sprung','Mit Mütze'],lokfuehrer:['Im Dampf']};
 for(const id in SKINS) for(let v=1;v<=SKINS[id];v++) ART[id+'-s'+(v>1?v:'')]=`bilder/${id}-s${v>1?v:''}.jpg`;
-function skinSrc(id,v){ return v&&ART[id+'-s'+(v>1?v:'')]||ART[id]; }
+/* In Deck, Album und Laden reichen kleine Bilder (bilder/klein, erzeugt mit tools/klein.py). Spart auf dem iPad viel Speicher. */
+let THUMB=false;
+function skinSrc(id,v){ const p=v&&ART[id+'-s'+(v>1?v:'')]||ART[id]; return THUMB?p.replace('bilder/','bilder/klein/'):p; }
 function skinName(id,v){ return (SKIN_NAMES[id]&&SKIN_NAMES[id][v-1])||'Motiv '+v; }
 /* Freie Sets: jede Karte kommt erst in Truhen, wenn ihr Element in der Kampagne erreicht ist. Feuer nach 3 Gefechten, sonst nach dem Endgegner des Gebiets. */
 const ELEM_GATE={feuer:3,wasser:BOSS_ID(1),erde:BOSS_ID(2),schatten:BOSS_ID(3),licht:BOSS_ID(4)};
@@ -884,7 +886,7 @@ function kwLong(k){ return Object.entries(k).map(([x,v])=>`<b>${KW[x].n}${KWP[x]
 function skinOn(id){ const v=S.skinOn[id]|0; return ownSkins(id).includes(v)?v:0; }
 function cardHTML(c,cls){
   const d=CARD[c.id], lvl=c.lvl||1, star=c.star||1, st=stats(c.id,lvl,star), a=c.a??st.a, h=c.h??st.h, mh=c.mh??st.h, k=c.k||kwOf(c.id,star), kw=kwLine(k), sk=c.skin??skinOn(c.id), src=skinSrc(c.id,sk), ho=c.holo??holoOn(c.id), sb=d.set==='spiegelbruch', an=c.anim??animOn(c.id,sk), inB=c.uid!=null;
-  return `<span class="card r${d.r}${sk?' sp':''}${an?' anim':''}${ho?' holo':''}${sb?' sb':''} ${cls||''}" style="--art:url(${src});--ec:${CCOL[d.cat][1]}"><span class="frm"></span><img class="elc" src="bilder/items/${d.cat}-1.png" alt="" title="${CATS[d.cat]}">${an?`<video class="anim" src="${animSrc(c.id)}" poster="${src}" muted loop playsinline ${inB?'preload="metadata"':'autoplay preload="auto"'}></video>`:''}${sk?'<span class="glint"></span>':''}${sb?`<span class="sbx" style="--sbd:${(hash(c.id)%40)/10}s"><i class="sbo"></i><i class="sbc"></i><i class="sbs"></i></span>`:''}${ho?`<span class="holo-l" style="--hd:-${(hash(c.id)%40)/10}s"><i class="hv"></i><i class="hs"></i><i class="hg"></i><i class="hg"></i></span>`:''}${c.lend?'<span class="lendb">Leihkarte</span>':''}<span class="setb" style="--fc:${SCOL(d.set)}" title="Set ${SETS[d.set].n}">${SETS[d.set].l}</span><span class="lvl">${lvl}</span><span class="plate"><span class="stc">${'★'.repeat(star)}</span><b class="nm">${d.n}</b>${kw?`<span class="kw">${kw}</span>`:''}</span><span class="atk${a>st.a?' up':''}">${a}</span><span class="rarl">${RAR[d.r]}</span><span class="hp${h<mh?' hurt':''}">${Math.max(0,h)}</span></span>`;
+  return `<span class="card r${d.r}${sk?' sp':''}${an?' anim':''}${ho?' holo':''}${sb?' sb':''} ${cls||''}" style="--art:url(${src});--ec:${CCOL[d.cat][1]}"><span class="frm"></span><img class="elc" src="bilder/items/${d.cat}-1.png" alt="" title="${CATS[d.cat]}">${an?`<video class="anim" src="${animSrc(c.id)}" poster="${src}" muted loop playsinline ${inB?'preload="metadata"':'autoplay preload="auto"'}></video>`:''}${sk?'<span class="glint"></span>':''}${sb?`<span class="sbx" style="--sbd:${(hash(c.id)%40)/10}s"><i class="sbo"></i><i class="sbc"></i><i class="sbs"></i></span>`:''}${ho?`<span class="holo-l" style="--hd:-${(hash(c.id)%40)/10}s"><i class="hs"></i></span>`:''}${c.lend?'<span class="lendb">Leihkarte</span>':''}<span class="setb" style="--fc:${SCOL(d.set)}" title="Set ${SETS[d.set].n}">${SETS[d.set].l}</span><span class="lvl">${lvl}</span><span class="plate"><span class="stc">${'★'.repeat(star)}</span><b class="nm">${d.n}</b>${kw?`<span class="kw">${kw}</span>`:''}</span><span class="atk${a>st.a?' up':''}">${a}</span><span class="rarl">${RAR[d.r]}</span><span class="hp${h<mh?' hurt':''}">${Math.max(0,h)}</span></span>`;
 }
 function itemIcon(cat,q,size){ const z=Math.round((size||22)*1.25); return `<img class="itm" src="bilder/items/${cat}-${q}.png" width="${z}" height="${z}" alt="">`; }
 function skipIcon(z){ z=Math.round(z*1.25); return `<img class="itm" src="bilder/items/rolle.png" width="${z}" height="${z}" alt="">`; }
@@ -941,10 +943,14 @@ function render(){
     const dot=(b.dataset.tab==='event'&&evDot())||(b.dataset.tab==='shop'&&(achOpen()||S.chests.length))||(b.dataset.tab==='album'&&albumOpen())||(b.dataset.tab==='deck'&&deckRoom([],[])>0); b.querySelector('.dot')?.remove(); if(dot) b.insertAdjacentHTML('beforeend','<i class="dot" aria-label="neu"></i>');
   });
   if(tab==='turm'&&!turmOpen()) tab='map';
-  $('#view').className=tab==='map'||tab==='event'||tab==='turm'?'mapmode':''; $('#view').innerHTML=({map:viewMap,event:viewEvent,turm:viewTurm,deck:viewDeck,album:viewAlbum,arena:viewArena,shop:viewShop})[tab]();
+  $('#view').className=tab==='map'||tab==='event'||tab==='turm'?'mapmode':''; THUMB=tab==='deck'||tab==='album'||tab==='shop'; $('#view').innerHTML=({map:viewMap,event:viewEvent,turm:viewTurm,deck:viewDeck,album:viewAlbum,arena:viewArena,shop:viewShop})[tab]();
+  THUMB=false; watchCards();
   setTimeout(storyCheck,0); setTimeout(saveReminder,50);
   if(S.seasonMsg&&$('#sheet').hidden){ const m=S.seasonMsg; S.seasonMsg=null; persist(); openSheet(`<p class="eyebrow">Saison beendet</p><h2>Belohnung für die ${LEAGUES[m.best].n}</h2><p class="r-line"><span class="gem"></span>+${m.gems} Glutsteine</p><p class="r-line"><span class="coin"></span>+${m.gold} Gold</p><p class="muted">Deine Pokale wurden für die neue Saison um 30 % gesenkt.</p><button class="btn primary" data-act="close">Weiter</button>`); }
 }
+/* Nur Karten, die man gerade sieht, dürfen sich bewegen. Alles außerhalb des Bildschirms friert ein (spart auf dem iPad sehr viel). */
+const visIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{ const c=e.target; c.classList.toggle('off',!e.isIntersecting); const v=c.querySelector('video'); if(v){ if(e.isIntersecting) v.play().catch(()=>{}); else v.pause(); } }),{rootMargin:'120px'}):null;
+function watchCards(){ if(!visIO) return; visIO.disconnect(); document.querySelectorAll('#view .card').forEach(c=>{ c.classList.add('off'); visIO.observe(c); }); }
 function tasksHTML(){
   const d=daily(), done=dailyDone();
   return `<section class="panelbox"><div class="sec-h"><p class="eyebrow">Tagesaufgaben</p><span class="count">${d.claimed?'erledigt':'Belohnung: Silbertruhe'}</span></div>
