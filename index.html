@@ -197,6 +197,8 @@ nav button{position:relative}
 .back{display:block;width:100%;aspect-ratio:5/7;border-radius:7%/5%;background:url(bilder/rueckseite.jpg) center/cover;box-shadow:0 0 0 2px #7a5a2a,0 4px 10px rgba(0,0,0,.45)}
 
 .grid{display:grid;gap:22px 10px}
+/* Karten außerhalb des Bildschirms werden gar nicht erst gezeichnet. */
+#view .grid>.tile{content-visibility:auto;contain-intrinsic-size:auto 120px auto 200px}
 .g3{grid-template-columns:repeat(3,1fr)}
 .g4{grid-template-columns:repeat(4,1fr);gap:20px 8px}
 .tile{position:relative;display:block;width:100%}
@@ -248,6 +250,7 @@ input[type=range]{width:100%;accent-color:var(--glutstein);height:32px}
 .ch{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13.5px;color:var(--nebel);border:1.5px solid var(--linie);border-radius:12px;padding:10px 6px;background:rgba(0,0,0,.3)}
 .ch b{color:var(--bein);font:700 17px/1.1 var(--display)}
 .ch img{width:64px;height:64px;object-fit:contain}
+.card.off,.card.off *,.card.off::before,.card.off::after,.card.off *::before,.card.off *::after{animation-play-state:paused!important}
 .wutb{position:absolute;left:50%;top:15%;transform:translateX(-50%);z-index:3;padding:1px 7px;border-radius:99px;background:rgba(150,30,10,.92);color:#ffe2c8;font:700 clamp(8px,1.6vw,11px)/1.4 var(--body,system-ui);letter-spacing:.02em;box-shadow:0 0 8px rgba(255,90,30,.6);white-space:nowrap;pointer-events:none}
 .wutb.max{background:rgba(200,40,10,.97);box-shadow:0 0 12px rgba(255,120,40,.9)}
 .hd-top{position:relative;height:84px;flex-shrink:0;border-radius:14px;overflow:hidden;margin-bottom:6px;border:1.5px solid var(--linie)}
@@ -386,7 +389,7 @@ input[type=range]{width:100%;accent-color:var(--glutstein);height:32px}
 /* ====== Kartenrahmen nach Seltenheit, Werte-Symbole, Tischeffekte ====== */
 .card{box-shadow:0 4px 10px rgba(0,0,0,.45);border-radius:4%/3%}
 .card.r2{box-shadow:0 4px 10px rgba(0,0,0,.45)}
-.card.r3{box-shadow:0 0 14px rgba(130,220,255,.55),0 4px 10px rgba(0,0,0,.45);animation:diamant2 2.4s ease-in-out infinite}
+.card.r3{box-shadow:0 0 18px rgba(150,228,255,.7),0 4px 10px rgba(0,0,0,.45)}
 @keyframes diamant2{50%{box-shadow:0 0 22px rgba(180,240,255,.9),0 4px 10px rgba(0,0,0,.45)}}
 .card>.frm{inset:0;z-index:1;background:url(bilder/rahmen-0.png) 0 0/100% 100% no-repeat;pointer-events:none}
 .card.r1>.frm{background-image:url(bilder/rahmen-1.png)}
@@ -630,7 +633,7 @@ img.pt.bi-pt{width:min(46vh,240px);height:min(46vh,240px);filter:drop-shadow(0 0
 @keyframes bifade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* Album: komplette Sets */
 .panelbox.setdone{border-color:#d6a848;box-shadow:0 0 0 1px rgba(214,168,72,.35),0 0 18px rgba(214,168,72,.18) inset}
-.done-ck{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(#ffe08a,#d6a032);color:#2a1a06;font:900 15px/1 var(--body);box-shadow:0 0 10px rgba(255,200,80,.6);animation:ckglow 2.6s ease-in-out infinite}
+.done-ck{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(#ffe08a,#d6a032);color:#2a1a06;font:900 15px/1 var(--body);box-shadow:0 0 14px rgba(255,205,90,.8)}
 @keyframes ckglow{50%{box-shadow:0 0 18px rgba(255,210,100,.95)}}
 /* Hauptmenü: zufällige Karte */
 .m-card{position:absolute;left:calc(50% + min(32vw,270px));top:50%;width:min(22vw,40vh*.667,170px);aspect-ratio:2/3;object-fit:cover;border-radius:10px;border:2px solid #d6a848;transform:translateY(-50%) rotate(6deg);box-shadow:0 10px 30px rgba(0,0,0,.7),0 0 26px rgba(255,140,50,.4);animation:mcard 5s ease-in-out infinite alternate;z-index:0}
@@ -685,17 +688,15 @@ img.pt.bi-pt{width:min(46vh,240px);height:min(46vh,240px);filter:drop-shadow(0 0
 :root{--hx:50%;--hy:50%}
 .card .holo-l{position:absolute;inset:var(--iy,0) var(--ix,0);z-index:0;pointer-events:none;border-radius:2%;overflow:hidden}
 .card .holo-l i{position:absolute;inset:0;display:block}
-/* feiner Regenbogenschleier, folgt dem Neigen */
-.card .holo-l .hv{mix-blend-mode:soft-light;opacity:.22;background:linear-gradient(125deg,#ff4d8a,#ffd84d,#5dff9a,#4dc8ff,#b05dff,#ff4d8a,#ffd84d);background-size:300% 300%;background-position:var(--hx) var(--hy);transition:background-position .2s linear}
-/* schmaler Schimmerstreifen, der von selbst über die Karte wandert */
-.card .holo-l .hs{inset:-20% -60%;mix-blend-mode:screen;opacity:1;background:linear-gradient(110deg,transparent 42%,rgba(255,90,150,.22) 45%,rgba(255,225,110,.28) 47%,rgba(120,255,170,.28) 49%,rgba(110,210,255,.28) 51%,rgba(190,120,255,.22) 53%,transparent 56%);
- animation:holoSweep 4.2s ease-in-out infinite;animation-delay:var(--hd,0s);translate:calc((var(--hx) - 50%) * .25) 0}
+/* Holo: Das Bild bleibt klar. Ein Regenbogen läuft wie Folie durch den Rahmen, ab und zu wandert ein heller Glanzstreifen über die Karte. */
+.card.r0{--fm:url(bilder/rahmen-0.png)}.card.r1{--fm:url(bilder/rahmen-1.png)}.card.r2{--fm:url(bilder/rahmen-2.png)}.card.r3{--fm:url(bilder/rahmen-3.png)}
+.card.holo>.frm::after,.card.holo>.frm::before{content:'';position:absolute;inset:0;-webkit-mask:var(--fm) 0 0/100% 100% no-repeat;mask:var(--fm) 0 0/100% 100% no-repeat}
+.card.holo>.frm::after{background:linear-gradient(120deg,#ff5d9e,#ffd75e,#6dffa8,#5ecbff,#b46dff,#ff5d9e,#ffd75e,#6dffa8);background-size:300% 300%;mix-blend-mode:color;opacity:.68;animation:hfoil 6s linear infinite;animation-delay:var(--hd,0s)}
+.card.holo>.frm::before{background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);background-size:300% 100%;mix-blend-mode:overlay;animation:hfoil 3.6s linear infinite}
+@keyframes hfoil{from{background-position:0% 50%}to{background-position:100% 50%}}
+.card .holo-l .hs{inset:-30% -80%;mix-blend-mode:overlay;background:linear-gradient(115deg,transparent 47%,rgba(255,255,255,.7) 49.5%,transparent 52%);animation:holoSweep 6s ease-in-out infinite;animation-delay:var(--hd,0s);will-change:transform}
 @keyframes holoSweep{0%{transform:translateX(-45%)}55%,100%{transform:translateX(45%)}}
-/* kleine Glitzerpunkte */
-.card .holo-l .hg{mix-blend-mode:screen;background:radial-gradient(circle at 22% 30%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 70% 18%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 60% 62%,rgba(255,255,255,.9) 0 1px,transparent 3px);opacity:0;animation:holoGlit 3.1s ease-in-out infinite;animation-delay:var(--hd,0s)}
-.card .holo-l .hg+.hg{background:radial-gradient(circle at 38% 48%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 82% 40%,rgba(255,255,255,.9) 0 1px,transparent 3px),radial-gradient(circle at 30% 75%,rgba(255,255,255,.9) 0 1px,transparent 3px);animation-duration:3.7s;animation-delay:calc(var(--hd,0s) - 1.6s)}
-@keyframes holoGlit{0%,60%,100%{opacity:0}70%{opacity:1}80%{opacity:.2}}
-@media (prefers-reduced-motion:reduce){.card .holo-l .hs,.card .holo-l .hg{animation:none}}
+@media (prefers-reduced-motion:reduce){.card .holo-l .hs,.card.holo>.frm::after,.card.holo>.frm::before{animation:none}}
 .card.holo{box-shadow:0 0 0 2px var(--fr),0 0 12px rgba(160,200,255,.55),0 4px 10px rgba(0,0,0,.45)}
 .card.holo .nm::before{content:"🌈 ";font-size:.8em}
 #battle .card .holo-l{opacity:.6}
@@ -2352,7 +2353,9 @@ const STORY_ONLY={wartungsdrohne:[1],sporenbrut:[1],infizierter:[1],androidin:[1
 ['wahrsagerin','pilzhueterin','ghul','netzflickerin','fischerin','zirkusdirektor','fliegerass','totenherrin','dschinn','abgrundkoenigin','messingkoloss','runenschmiedin','messerwerferin','sphinx','geisterschiff','erwachter','schwanenritter','enterkapitaen','eklipsenwaechter','vampirjaegerin','himmelsschiff','mangrovenriese','tiefenkrake'].forEach(id=>SKINS[id]=1);
 const SKIN_NAMES={mitternachtsfuerstin:['Fürstin','Fürst'],lichtritter:['Ritter','Ritterin'],kryoschlaeferin:['Ansteckung','Der Sprung','Mit Mütze'],lokfuehrer:['Im Dampf']};
 for(const id in SKINS) for(let v=1;v<=SKINS[id];v++) ART[id+'-s'+(v>1?v:'')]=`bilder/${id}-s${v>1?v:''}.jpg`;
-function skinSrc(id,v){ return v&&ART[id+'-s'+(v>1?v:'')]||ART[id]; }
+/* In Deck, Album und Laden reichen kleine Bilder (bilder/klein, erzeugt mit tools/klein.py). Spart auf dem iPad viel Speicher. */
+let THUMB=false;
+function skinSrc(id,v){ const p=v&&ART[id+'-s'+(v>1?v:'')]||ART[id]; return THUMB?p.replace('bilder/','bilder/klein/'):p; }
 function skinName(id,v){ return (SKIN_NAMES[id]&&SKIN_NAMES[id][v-1])||'Motiv '+v; }
 /* Freie Sets: jede Karte kommt erst in Truhen, wenn ihr Element in der Kampagne erreicht ist. Feuer nach 3 Gefechten, sonst nach dem Endgegner des Gebiets. */
 const ELEM_GATE={feuer:3,wasser:BOSS_ID(1),erde:BOSS_ID(2),schatten:BOSS_ID(3),licht:BOSS_ID(4)};
@@ -3099,7 +3102,7 @@ function kwLong(k){ return Object.entries(k).map(([x,v])=>`<b>${KW[x].n}${KWP[x]
 function skinOn(id){ const v=S.skinOn[id]|0; return ownSkins(id).includes(v)?v:0; }
 function cardHTML(c,cls){
   const d=CARD[c.id], lvl=c.lvl||1, star=c.star||1, st=stats(c.id,lvl,star), a=c.a??st.a, h=c.h??st.h, mh=c.mh??st.h, k=c.k||kwOf(c.id,star), kw=kwLine(k), sk=c.skin??skinOn(c.id), src=skinSrc(c.id,sk), ho=c.holo??holoOn(c.id), sb=d.set==='spiegelbruch', an=c.anim??animOn(c.id,sk), inB=c.uid!=null;
-  return `<span class="card r${d.r}${sk?' sp':''}${an?' anim':''}${ho?' holo':''}${sb?' sb':''} ${cls||''}" style="--art:url(${src});--ec:${CCOL[d.cat][1]}"><span class="frm"></span><img class="elc" src="bilder/items/${d.cat}-1.png" alt="" title="${CATS[d.cat]}">${an?`<video class="anim" src="${animSrc(c.id)}" poster="${src}" muted loop playsinline ${inB?'preload="metadata"':'autoplay preload="auto"'}></video>`:''}${sk?'<span class="glint"></span>':''}${sb?`<span class="sbx" style="--sbd:${(hash(c.id)%40)/10}s"><i class="sbo"></i><i class="sbc"></i><i class="sbs"></i></span>`:''}${ho?`<span class="holo-l" style="--hd:-${(hash(c.id)%40)/10}s"><i class="hv"></i><i class="hs"></i><i class="hg"></i><i class="hg"></i></span>`:''}${c.lend?'<span class="lendb">Leihkarte</span>':''}<span class="setb" style="--fc:${SCOL(d.set)}" title="Set ${SETS[d.set].n}">${SETS[d.set].l}</span><span class="lvl">${lvl}</span><span class="plate"><span class="stc">${'★'.repeat(star)}</span><b class="nm">${d.n}</b>${kw?`<span class="kw">${kw}</span>`:''}</span><span class="atk${a>st.a?' up':''}">${a}</span><span class="rarl">${RAR[d.r]}</span><span class="hp${h<mh?' hurt':''}">${Math.max(0,h)}</span>${c.wn?`<span class="wutb" title="Wut: +${c.wn*10} % Angriff">Wut ${c.wn}</span>`:''}</span>`;
+  return `<span class="card r${d.r}${sk?' sp':''}${an?' anim':''}${ho?' holo':''}${sb?' sb':''} ${cls||''}" style="--art:url(${src});--ec:${CCOL[d.cat][1]}"><span class="frm"></span><img class="elc" src="bilder/items/${d.cat}-1.png" alt="" title="${CATS[d.cat]}">${an?`<video class="anim" src="${animSrc(c.id)}" poster="${src}" muted loop playsinline ${inB?'preload="metadata"':'autoplay preload="auto"'}></video>`:''}${sk?'<span class="glint"></span>':''}${sb?`<span class="sbx" style="--sbd:${(hash(c.id)%40)/10}s"><i class="sbo"></i><i class="sbc"></i><i class="sbs"></i></span>`:''}${ho?`<span class="holo-l" style="--hd:-${(hash(c.id)%40)/10}s"><i class="hs"></i></span>`:''}${c.lend?'<span class="lendb">Leihkarte</span>':''}<span class="setb" style="--fc:${SCOL(d.set)}" title="Set ${SETS[d.set].n}">${SETS[d.set].l}</span><span class="lvl">${lvl}</span><span class="plate"><span class="stc">${'★'.repeat(star)}</span><b class="nm">${d.n}</b>${kw?`<span class="kw">${kw}</span>`:''}</span><span class="atk${a>st.a?' up':''}">${a}</span><span class="rarl">${RAR[d.r]}</span><span class="hp${h<mh?' hurt':''}">${Math.max(0,h)}</span>${c.wn?`<span class="wutb" title="Wut: +${c.wn*10} % Angriff">Wut ${c.wn}</span>`:''}</span>`;
 }
 function itemIcon(cat,q,size){ const z=Math.round((size||22)*1.25); return `<img class="itm" src="bilder/items/${cat}-${q}.png" width="${z}" height="${z}" alt="">`; }
 function skipIcon(z){ z=Math.round(z*1.25); return `<img class="itm" src="bilder/items/rolle.png" width="${z}" height="${z}" alt="">`; }
@@ -3156,10 +3159,14 @@ function render(){
     const dot=(b.dataset.tab==='event'&&evDot())||(b.dataset.tab==='shop'&&(achOpen()||S.chests.length))||(b.dataset.tab==='album'&&albumOpen())||(b.dataset.tab==='deck'&&deckRoom([],[])>0); b.querySelector('.dot')?.remove(); if(dot) b.insertAdjacentHTML('beforeend','<i class="dot" aria-label="neu"></i>');
   });
   if(tab==='turm'&&!turmOpen()) tab='map';
-  $('#view').className=tab==='map'||tab==='event'||tab==='turm'?'mapmode':''; $('#view').innerHTML=({map:viewMap,event:viewEvent,turm:viewTurm,deck:viewDeck,album:viewAlbum,arena:viewArena,shop:viewShop})[tab]();
+  $('#view').className=tab==='map'||tab==='event'||tab==='turm'?'mapmode':''; THUMB=tab==='deck'||tab==='album'||tab==='shop'; $('#view').innerHTML=({map:viewMap,event:viewEvent,turm:viewTurm,deck:viewDeck,album:viewAlbum,arena:viewArena,shop:viewShop})[tab]();
+  THUMB=false; watchCards();
   setTimeout(storyCheck,0); setTimeout(saveReminder,50);
   if(S.seasonMsg&&$('#sheet').hidden){ const m=S.seasonMsg; S.seasonMsg=null; persist(); openSheet(`<p class="eyebrow">Saison beendet</p><h2>Belohnung für die ${LEAGUES[m.best].n}</h2><p class="r-line"><span class="gem"></span>+${m.gems} Glutsteine</p><p class="r-line"><span class="coin"></span>+${m.gold} Gold</p><p class="muted">Deine Pokale wurden für die neue Saison um 30 % gesenkt.</p><button class="btn primary" data-act="close">Weiter</button>`); }
 }
+/* Nur Karten, die man gerade sieht, dürfen sich bewegen. Alles außerhalb des Bildschirms friert ein (spart auf dem iPad sehr viel). */
+const visIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{ const c=e.target; c.classList.toggle('off',!e.isIntersecting); const v=c.querySelector('video'); if(v){ if(e.isIntersecting) v.play().catch(()=>{}); else v.pause(); } }),{rootMargin:'120px'}):null;
+function watchCards(){ if(!visIO) return; visIO.disconnect(); document.querySelectorAll('#view .card').forEach(c=>{ c.classList.add('off'); visIO.observe(c); }); }
 function tasksHTML(){
   const d=daily(), done=dailyDone();
   return `<section class="panelbox"><div class="sec-h"><p class="eyebrow">Tagesaufgaben</p><span class="count">${d.claimed?'erledigt':'Belohnung: Silbertruhe'}</span></div>

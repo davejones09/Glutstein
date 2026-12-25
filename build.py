@@ -1,4 +1,7 @@
-import hashlib, json, os
+import hashlib, json, os, runpy
+# Kleine Kartenbilder für Deck, Album und Laden auf Stand bringen (braucht Pillow, sonst bleibt alles wie es ist).
+try: runpy.run_path('tools/klein.py')
+except ImportError: print('Pillow fehlt, kleine Kartenbilder nicht aktualisiert')
 s=open('src.html',encoding='utf8').read()
 js=open('engine.js',encoding='utf8').read()+'\n'+open('content.js',encoding='utf8').read()+'\n'+open('app.js',encoding='utf8').read()
 assert s.count('/*JS*/')==1
