@@ -135,6 +135,7 @@ const RAR=['Bronze','Silber','Gold','Diamant'], RAR_DESC=['gewöhnlich','ungewö
 /* Schlüsselwörter in Punkten. Ein Punkt entspricht: Schild 15 % weniger Schaden, Einschlag 50 % des Angriffs, Heilung 8 % der Lebenspunkte,
    Segen 6 % für alle eigenen Karten, Rache 40 % des Angriffs auf den Helden. */
 const KWP={schild:15,einschlag:50,heilung:4,segen:3,rache:40};
+const WUT_MAX=5;
 for(const k in SET_FX){ const [a,b]=SET_FX[k]; SET_BONUS[k]=['Set-Karten '+fxText(a),'zusätzlich '+fxText(b)].map(t=>t.replace('Set-Karten Held','Held').replace('Set-Karten gegnerische','Gegnerische')); }
 const KW={
   schild:{n:'Schild',v:1,d:v=>`Erleidet pro Treffer ${Math.round(v*15)} % weniger Schaden.`},
@@ -142,7 +143,7 @@ const KW={
   flug:{n:'Flug',d:()=>'Fliegt über die Karte gegenüber und trifft den Helden mit 50 % ihres Angriffs, solange gegenüber kein Flieger steht.'},
   heilung:{n:'Heilung',v:1,d:v=>`Heilt sich zu Rundenbeginn um ${Math.round(v*8)} % ihrer Lebenspunkte.`},
   segen:{n:'Segen',v:1,d:v=>`Heilt zu Rundenbeginn alle eigenen Karten um ${v*6} % ihrer Lebenspunkte.`},
-  wut:{n:'Wut',d:()=>'Erhält +10 % Angriff, wenn sie einen Treffer überlebt.'},
+  wut:{n:'Wut',d:()=>'Erhält +10 % Angriff, wenn sie einen Treffer überlebt. Höchstens 5-mal (+50 %).'},
   rache:{n:'Rache',v:1,d:v=>`Fügt beim Tod dem gegnerischen Helden ${v*40} % ihres Angriffs zu.`},
   einschlag:{n:'Einschlag',v:1,d:v=>`Einmalig in der ersten Runde: ${v*50} % ihres Angriffs als Schaden an der Karte gegenüber.`},
   anfuehrer:{n:'Anführer',d:()=>'Einmalig in der ersten Runde: Nachbarkarten erhalten +15 % Angriff.'}
@@ -668,7 +669,8 @@ function fightLane(B,l){
     if(p.hero) hurtHero(B,other(p.s),(p.why==='flug'?p.c.a*.5*(1+((p.c.fx&&p.c.fx.flyHero)||0)):p.c.a)*m,ev,p.why,n,l);
     else{ const r=dmgCard(B,other(p.s),l,boosted(p.c,p.o,p.c.a*m),ev,stPct(p.c,p.o),n); if(r.over>0&&p.c.k.durchbruch) hurtHero(B,other(p.s),r.over,ev,'durchbruch',n,l); if(!r.dead&&p.o.k.wut) wut.push([other(p.s),p.o]); }
   });
-  wut.forEach(([s,c])=>{ if(c.h>0){ const add=Math.round(c.a0*.1); c.a+=add; ev.push({t:'buff',s,l,n:CARD[c.id].n,why:'wut',d:add}); } });
+  /* Wut: +10 % vom Grundangriff je überlebtem Treffer, höchstens 5-mal (+50 %). */
+  wut.forEach(([s,c])=>{ if(c.h>0&&(c.wn||0)<WUT_MAX){ c.wn=(c.wn||0)+1; const add=Math.round(c.a0*.1); c.a+=add; ev.push({t:'buff',s,l,n:CARD[c.id].n,why:'wut',d:add,wn:c.wn}); } });
   killDead(B,ev); checkOver(B,ev);
   return ev;
 }
