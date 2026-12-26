@@ -1,8 +1,25 @@
 /* Offline-Speicher der Web-App. Wird von build.py erzeugt, nicht von Hand bearbeiten (Vorlage: sw-vorlage.js). */
 const VERSION='glutstein-/*VERSION*/';
 const DATEIEN=/*DATEIEN*/;
+/* Beim Update nur geänderte Dateien laden: Was den gleichen Fingerabdruck hat wie im alten Speicher, wird von dort übernommen. */
+const LISTE='__dateien';
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(VERSION).then(c=>Promise.all(DATEIEN.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
+  e.waitUntil((async()=>{
+    const neu=await caches.open(VERSION);
+    let alt=null, altFp={};
+    for(const k of await caches.keys()){ if(k===VERSION||!k.startsWith('glutstein-')) continue; const c=await caches.open(k), l=await c.match(LISTE); if(l){ try{ alt=c; altFp=await l.json(); break; }catch(x){} } if(!alt) alt=c; }
+    const todo=Object.entries(DATEIEN);
+    let i=0;
+    const worker=async()=>{ while(i<todo.length){ const [f,fp]=todo[i++];
+      try{
+        const hit=alt&&fp&&altFp[f]===fp?await alt.match(f):null;
+        if(hit) await neu.put(f,hit); else await neu.add(new Request(f,{cache:'reload'}));
+      }catch(x){}
+    } };
+    await Promise.all(Array.from({length:6},worker));
+    await neu.put(LISTE,new Response(JSON.stringify(DATEIEN),{headers:{'content-type':'application/json'}}));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k.startsWith('glutstein-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
