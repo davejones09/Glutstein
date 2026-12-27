@@ -492,6 +492,15 @@ main.mapmode{padding:8px 10px;overflow:hidden}
 .sq-skip{position:absolute;top:12px;right:14px;padding:8px 14px;border-radius:99px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);font:700 14px/1 var(--body);z-index:2}
 @media (prefers-reduced-motion:reduce){.sq-img.on,.pl-done,.mnode.open .mn{animation:none}}
 /* Hochkant auf dem Handy: Hinweis zum Drehen */
+/* Intro beim Spielstart */
+#intro{position:fixed;inset:0;z-index:120;background:#050302;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:opacity .6s}
+#intro.weg{opacity:0;pointer-events:none}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+.in-los{position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;background:radial-gradient(circle at 50% 42%,#3a1206,#050302 55%)}
+.in-los img{height:44%;mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,#000 60%,transparent);mask:radial-gradient(closest-side,#000 60%,transparent);animation:inpuls 2.2s ease-in-out infinite}
+.in-los b{font:700 clamp(22px,7vmin,40px)/1.1 var(--display)}
+.in-skip{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));min-height:44px;padding:8px 18px;border-radius:99px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);font:700 15px/1 var(--body)}
+@keyframes inpuls{50%{transform:scale(1.05);filter:brightness(1.35)}}
 #rotate{display:none;position:fixed;inset:0;z-index:200;background:#0c0a08;color:var(--bein);flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
 #rotate b{font:700 26px/1.1 var(--display)}#rotate p{color:var(--nebel)}
 #rotate svg{animation:rot 2.4s ease-in-out infinite}
@@ -767,6 +776,7 @@ body.tremble{animation:tremble .35s}
 <div id="seq" data-act="seqNext" hidden></div>
 <div id="bossin" data-act="bossSkip" hidden></div>
 <div id="art" hidden></div>
+<div id="intro" hidden></div>
 <div id="rotate" aria-live="polite"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 15a9 9 0 0 0 6 6M21 9a9 9 0 0 0-6-6"/><path d="M3 15l0-3M3 15l3 0M21 9l0 3M21 9l-3 0"/></svg><b>Bitte dreh dein Handy quer</b><p>Glutstein wird im Querformat gespielt.</p></div>
 
 <script>

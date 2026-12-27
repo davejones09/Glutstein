@@ -3,7 +3,7 @@ import hashlib, json, os, runpy
 try: runpy.run_path('tools/klein.py')
 except ImportError: print('Pillow fehlt, kleine Kartenbilder nicht aktualisiert')
 s=open('src.html',encoding='utf8').read()
-js=open('engine.js',encoding='utf8').read()+'\n'+open('content.js',encoding='utf8').read()+'\n'+open('app.js',encoding='utf8').read()
+js=open('engine.js',encoding='utf8').read()+'\n'+open('content.js',encoding='utf8').read()+'\n'+open('intro.js',encoding='utf8').read()+'\n'+open('app.js',encoding='utf8').read()
 assert s.count('/*JS*/')==1
 html=s.replace('/*JS*/',js)
 open('index.html','w',encoding='utf8').write(html)

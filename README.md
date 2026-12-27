@@ -10,6 +10,7 @@ Solo-Kartenspiel mit automatischen Kämpfen. Fünf Elemente (Feuer, Wasser, Erde
 | `engine.js` | Spielregeln und Daten (Karten, Sets, Kampagne, Kampf). Kein DOM, in Node testbar |
 | `content.js` | Dialoge, Kartentexte, Erfolge, Tipps |
 | `app.js` | Oberfläche, Wirtschaft, Truhen, Musik, Tischeffekte, Sequenzen |
+| `intro.js` | Intro beim Spielstart (Bilder, Bewegungen, Ablauf). Der Ton dazu ist `musik/intro.mp3`, gemischt mit `tools/intro-ton.py` |
 | `build.py` | Fügt alles zu `index.html` zusammen und erzeugt `sw.js` (Offline-Speicher) |
 | `manifest.webmanifest`, `sw-vorlage.js` | Web-App fürs iPad: Symbol, Vollbild, Querformat, offline spielbar |
 | `bilder/` | Kartenbilder, Rahmen, Symbole, Tische, Landkarten, Sequenzen |

@@ -170,7 +170,7 @@ function seasonIdx(){ return Math.floor((Date.now()-SEASON_START)/(SEASON_DAYS*8
 function fresh(){
   const decks=[STARTER.slice(),STARTER.slice(),STARTER.slice()];
   return {v:6,gold:150,gems:0,skips:0,items:Object.fromEntries(Object.keys(CATS).map(c=>[c,[0,0,0,0]])),chests:[],cards:Object.fromEntries(STARTER.map(id=>[id,{lvl:1,star:1,dup:0}])),decks,di:0,unlocked:[],setsOpen:[],stars:{},hstars:{},foeSets:[],campV:2,skinNew:{},hero:'sammler',heroes:FREE_HEROES.slice(),sex:'m',skins:{},skinOn:{},album:{},seen:{},stat:{fights:0,kills:0,best:null},lastSave:Date.now(),remind:'',ch:{wk:0,prog:{},all:0},chDecks:{},xp:0,plvl:1,back:'standard',backs:['standard'],
-  vol:{m:.6,s:.8,a:.45,v:1},fxOff:false,muted:false,speed:1,opened:0,name:'Neuling_'+(100+Math.floor(Math.random()*900)),tr:0,league:0,aw:0,al:0,wins:0,theme:'tanne',themes:['tanne'],
+  vol:{m:.6,s:.8,a:.45,v:1},fxOff:false,introOff:false,muted:false,speed:1,opened:0,name:'Neuling_'+(100+Math.floor(Math.random()*900)),tr:0,league:0,aw:0,al:0,wins:0,theme:'tanne',themes:['tanne'],
   table:mkTable(0),daily:null,uid:Math.floor(Math.random()*1e9),tut:true,tipSeen:{},ach:{},flags:{},holo:{},holoOff:{},animSeen:{},animOff:{},evPlayed:[],evDone:[],turm:null,season:seasonIdx(),seasonBest:0,seasonMsg:null};
 }
 function cleanDeck(d,cards){ return [...new Set(Array.isArray(d)?d:[])].filter(id=>cards[id]).slice(0,DECK_MAX); }
@@ -191,7 +191,7 @@ function sane(j){
   s.speed=[1,2,4].includes(s.speed)?s.speed:1;
   const cl=v=>Math.min(1,Math.max(0,+v||0));
   s.vol=s.vol&&typeof s.vol==='object'?{m:cl(s.vol.m),s:cl(s.vol.s),a:s.vol.a==null?f.vol.a:cl(s.vol.a),v:s.vol.v==null?f.vol.v:cl(s.vol.v)}:f.vol;
-  s.fxOff=!!s.fxOff; if(s.ev&&(!SETS[s.ev.set]||!Array.isArray(s.ev.pts)||!Array.isArray(s.ev.tasks))) s.ev=null; if(!Array.isArray(s.foeSets)) s.foeSets=[];
+  s.fxOff=!!s.fxOff; s.introOff=!!s.introOff; if(s.ev&&(!SETS[s.ev.set]||!Array.isArray(s.ev.pts)||!Array.isArray(s.ev.tasks))) s.ev=null; if(!Array.isArray(s.foeSets)) s.foeSets=[];
   if(s.league>=4&&Array.isArray(s.backs)&&!s.backs.includes('champion')) s.backs.push('champion');
   if(!Array.isArray(s.evPlayed)) s.evPlayed=[]; s.evPlayed=s.evPlayed.filter(x=>SETS[x]);
   if(!Array.isArray(s.evDone)) s.evDone=[]; s.evDone=s.evDone.filter(x=>SETS[x]);
@@ -432,7 +432,7 @@ const SFX={
   rare3:()=>{ if(!sample('funkeln',.75,.9)) [523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.6,'triangle',.08,i*.07)); tone(80,.8,'sine',.18,0,.5); }
 };
 function sfx(n){ if(!AC||skip) return; try{ if(AC.state==='suspended') AC.resume(); SFX[n]&&SFX[n](); }catch(e){} }
-document.addEventListener('pointerdown',()=>{ if(audioInit()){ if(AC.state==='suspended') AC.resume(); if(!curLoop&&!B) music(wantLoop); } },{capture:true});
+document.addEventListener('pointerdown',()=>{ if(audioInit()){ if(AC.state==='suspended') AC.resume(); if(!curLoop&&!B&&!IN) music(wantLoop); } },{capture:true});
 document.addEventListener('visibilitychange',()=>{ if(!AC) return; if(document.hidden) AC.suspend(); else AC.resume(); });
 
 /* ====== Tischeffekte: bewegte Teilchen am Tisch, Treffer-Effekte und Umgebungsgeräusche je Spieltisch ====== */
@@ -1119,6 +1119,7 @@ function sheetSettings(){
   <label class="slider" for="vola">Umgebung<input type="range" id="vola" min="0" max="100" value="${Math.round(S.vol.a*100)}" data-vol="a"><span id="vola-v">${Math.round(S.vol.a*100)}</span></label>
   <label class="slider" for="volv">Sprache<input type="range" id="volv" min="0" max="100" value="${Math.round(S.vol.v*100)}" data-vol="v"><span id="volv-v">${Math.round(S.vol.v*100)}</span></label></section>
   <section><h3>Tischeffekte</h3><div class="decknum"><span>Bewegte Effekte am Tisch und bei Treffern<br><small class="muted">Für ältere Handys ausschalten.</small></span><button class="btn${S.fxOff?'':' primary'}" data-act="fxToggle">${S.fxOff?'Aus':'An'}</button></div></section>
+  <section><h3>Intro</h3><div class="decknum"><span>Intro beim Spielstart zeigen</span><button class="btn${S.introOff?'':' primary'}" data-act="introToggle">${S.introOff?'Aus':'An'}</button></div></section>
   ${statsHTML()}
   <section><h3>So wird gespielt</h3><ol class="steps">
   <li>Jede Seite hat einen Helden, drei Karten auf dem Feld und einen gemischten Ziehstapel. Die nächste Karte ist sichtbar.</li>
@@ -1560,6 +1561,7 @@ const ACT={
   holoSel(x){ const [id,v]=x.split(':'); if(!(S.holo||{})[id]) return; if(+v) delete S.holoOff[id]; else S.holoOff[id]=1; persist(); render(); sheetCard(id); },
   skinSel(x){ const [id,v]=x.split(':'), n=+v; if(n&&!ownSkins(id).includes(n)) return; S.skinOn[id]=n; persist(); render(); sheetCard(id); },
   saveNow(){ sheetSettings(); setTimeout(()=>{ const el=$('#savecode'); if(el) el.scrollIntoView({block:'center'}); ACT.export(); },60); },
+  introToggle(){ S.introOff=!S.introOff; persist(); sfx('tap'); sheetSettings(); }, introLos(){ introLos(); }, introSkip(){ introEnde(false); },
   fxToggle(){ S.fxOff=!S.fxOff; persist(); ambApply(); sheetSettings(); },
   levelUp(id){ if(!canLevel(id)) return; const o=S.cards[id], d=CARD[id], c=lvlCost(o.lvl); S.items[d.cat][d.r]-=c.n; S.gold-=c.g; o.lvl++; track('lvl:'+d.cat); persist(); render(); sheetCard(id); sfx('up'); },
   starUp(id){ if(!canStar(id)) return; const o=S.cards[id], u=STAR_UP[o.star+1]; o.dup-=u.d; S.gold-=u.g; o.star++; track('star'); persist(); render(); sheetCard(id); sfx('up'); toast(`${CARD[id].n} hat jetzt ${'★'.repeat(o.star)}.`); if(ANIM[id]&&animOk(id)&&!S.animSeen[id]) setTimeout(()=>animCheck(false),700); },
@@ -1836,7 +1838,7 @@ Object.assign(ACT,{
   menuBack(){ if(menuStep==='held'){ menuStep='name'; } else menuStep='main'; renderMenu(); },
   menuName(){ const i=$('#ngname'), v=i?i.value.trim().slice(0,16):''; if(!v){ toast('Bitte gib einen Namen ein.'); return; } NG.name=v; menuStep='held'; renderMenu(); sfx('tap'); },
   menuSex(x){ NG.sex=x==='w'?'w':'m'; renderMenu(); sfx('tap'); },
-  menuStart(){ if(!NG.sex||!NG.name) return; S=Object.assign(fresh(),{vol:S.vol,muted:S.muted,speed:S.speed,name:NG.name,sex:NG.sex,hero:NG.sex==='w'?'sammlerin':'sammler'}); persist(); applyTheme(); tab='map'; mapArea=null; hideMenu(); },
+  menuStart(){ if(!NG.sex||!NG.name) return; S=Object.assign(fresh(),{vol:S.vol,muted:S.muted,speed:S.speed,introOff:S.introOff,name:NG.name,sex:NG.sex,hero:NG.sex==='w'?'sammlerin':'sammler'}); persist(); applyTheme(); tab='map'; mapArea=null; hideMenu(); },
   menuOpen(){ openMenu(); }
 });
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el||el.disabled) return; const f=ACT[el.dataset.act]; f&&f(el.dataset.id,el); });
@@ -1848,6 +1850,7 @@ document.addEventListener('pointerdown',e=>{
 });
 /* Tastatur am PC: Leertaste/Enter = Weiter, Esc = Schließen oder Überspringen, F11 = Vollbild. */
 function keyTarget(){
+  if(IN) return IN.los?null:document.querySelector('.in-los');
   const vis=sel=>{ const el=document.querySelector(sel); return el&&el.offsetParent!==null&&!el.disabled?el:null; };
   if(!$('#seq').hidden) return $('#seq');
   if(!$('#bossin').hidden) return $('#bossin');
@@ -1858,6 +1861,7 @@ document.addEventListener('keydown',e=>{
   const typing=/^(INPUT|TEXTAREA)$/.test((e.target&&e.target.tagName)||'');
   if(e.key==='F11'){ e.preventDefault(); try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(x){} return; }
   if(e.key==='Escape'){
+    if(IN){ introEnde(false); return; }
     if(!$('#seq').hidden){ ACT.seqSkip(); return; }
     if(!$('#bossin').hidden){ ACT.bossSkip(); return; }
     if(!$('#sheet').hidden&&!$('#sheet').dataset.modal) closeSheet();
@@ -1872,9 +1876,62 @@ document.addEventListener('keydown',e=>{
   const q=()=>{ if(!raf) raf=requestAnimationFrame(setH); };
   addEventListener('mousemove',e=>{ last=performance.now(); hx=e.clientX/innerWidth*100; hy=e.clientY/innerHeight*100; q(); },{passive:true});
   addEventListener('deviceorientation',e=>{ if(e.gamma==null) return; last=performance.now(); hx=50+Math.max(-45,Math.min(45,e.gamma))*1.1; hy=50+Math.max(-45,Math.min(45,(e.beta||0)-40))*1.1; q(); },{passive:true}); }
+/* ====== Intro beim Spielstart (Bilder und Ablauf: intro.js) ======
+   Erst „Tippen zum Starten“, weil Handys ohne Antippen keinen Ton abspielen. Die Zeit kommt von der Tonspur, damit Bild und Musik zusammenbleiben. */
+const INTRO_MUSIK=5.45; /* ab hier läuft in musik/intro.mp3 das Menüstück „menue-2“ von vorn */
+let IN=null;
+function introZeigen(then){
+  const el=$('#intro'); el.className=''; el.hidden=false; $('#menu').inert=true; $('#app').inert=true;
+  el.innerHTML='<canvas></canvas><button class="in-los" data-act="introLos"><img src="bilder/icon-512.png" alt=""><b>Tippen zum Starten</b></button>';
+  IN={then,los:false,cv:el.querySelector('canvas'),fein:S.fxOff?1000:1700,t:0};
+  IN.da=Promise.all([GI.load(f=>'bilder/'+f).then(b=>{ GI.warm(); return b; }),fetch('musik/intro.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>null)]);
+  IN.da.catch(()=>{});
+  addEventListener('resize',introGroesse); introGroesse();
+}
+function introGroesse(){ if(!IN) return; const c=IN.cv, d=Math.min(devicePixelRatio||1,IN.fein/Math.max(1,c.clientWidth)); c.width=Math.max(2,Math.round(c.clientWidth*d)); c.height=Math.max(2,Math.round(c.clientHeight*d)); }
+async function introLos(){
+  const me=IN; if(!me||me.los) return; me.los=true;
+  const b=$('.in-los b'), lt=setTimeout(()=>{ b.textContent='Lädt …'; },250), frist=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(no,ms))]);
+  audioInit();
+  /* Bilder nicht rechtzeitig da (langsames Netz): ohne Intro weiter ins Menü. */
+  try{ const [bilder,roh]=await frist(me.da,8000); me.I=bilder;
+    if(AC&&roh) try{ await frist(AC.resume(),800); me.buf=await frist(new Promise((ok,no)=>AC.decodeAudioData(roh,ok,no)),4000); }catch(e){}
+  }catch(e){ clearTimeout(lt); if(IN===me) introEnde(false); return; }
+  clearTimeout(lt); if(IN!==me) return;
+  $('.in-los').remove(); const s=document.createElement('button'); s.className='in-skip'; s.dataset.act='introSkip'; s.textContent='Überspringen'; $('#intro').appendChild(s);
+  if(me.buf&&AC.state==='running'){ me.g=AC.createGain(); me.g.connect(mOut); me.q=AC.createBufferSource(); me.q.buffer=me.buf; me.q.connect(me.g); me.t0=AC.currentTime+.06; me.q.start(me.t0); }
+  me.start=me.last=performance.now(); me.n=0; me.raf=requestAnimationFrame(introBild);
+}
+function introBild(now){
+  const me=IN; if(!me) return; me.raf=requestAnimationFrame(introBild);
+  const dt=now-me.last; me.last=now;
+  if(me.q) me.t=Math.max(me.t,AC.currentTime-me.t0-(AC.outputLatency||0)); else me.t+=Math.min(.1,Math.max(0,dt/1000));
+  /* Das Menüstück läuft ab hier stumm mit, am Ende wird nur noch übergeblendet. */
+  if(me.q&&!me.mit&&me.t>=INTRO_MUSIK){ me.mit=AU['menue-2']; try{ me.mit.a.currentTime=0; }catch(e){} me.mit.a.play().catch(()=>{}); }
+  /* Ruckelt es auf älteren Geräten, einmal gröber zeichnen. */
+  if(!me.grob&&dt<400){ me.n++; me.sum=(me.sum||0)+dt; if(me.n===45){ if(me.sum/45>38){ me.grob=true; me.fein*=.6; introGroesse(); } me.n=me.sum=0; } }
+  if(me.t>GI.LOGO+1.5&&!me.ziel){ const l=$('.m-logo'), r=l&&l.getBoundingClientRect(), k=me.cv.width/me.cv.clientWidth; me.ziel=r&&r.width?{x:(r.left+r.width/2)*k,y:(r.top+r.height/2)*k,w:Math.min(r.width,r.height*720/395)*k}:null; }
+  GI.draw(me.cv.getContext('2d'),me.cv.width,me.cv.height,me.t,me.I,me.ziel);
+  if(me.t>GI.LOGO+.6){ const s=$('.in-skip'); if(s) s.remove(); }
+  if(me.t>=GI.LOGO+2.8) introEnde(true);
+}
+/* Ins Hauptmenü überblenden. Nach dem ganzen Intro läuft das Menüstück an derselben Stelle weiter. */
+function introEnde(ganz){
+  const me=IN; if(!me) return; IN=null; removeEventListener('resize',introGroesse);
+  const el=$('#intro'); el.classList.add('weg'); setTimeout(()=>{ cancelAnimationFrame(me.raf); el.hidden=true; el.innerHTML=''; },650);
+  $('#menu').inert=false; $('#app').inert=false;
+  const cat=tabMusic();
+  if(AC){
+    if(ganz&&me.mit&&!me.mit.a.paused&&cat==='menue'){ menuFirst=false; curCat=wantLoop='menue'; curLoop=me.mit.a._n='menue-2'; fade(me.mit.g,1,.9); }
+    else{ if(me.mit) me.mit.a.pause(); music(cat); }
+    if(me.q){ fade(me.g,0,ganz?1:.5); me.q.stop(AC.currentTime+1.1); }
+  }
+  me.then&&me.then();
+}
 function start(data){
   S=data&&data.save?sane(data.save):load(); tab=(data&&data.tab)||'map'; menuOn=!(data&&data.tab); wantLoop=tabMusic();
-  applyTheme(); render(); persist(); renderMenu(); animCheck(true);
+  applyTheme(); render(); persist(); renderMenu();
+  if(menuOn&&!(data&&data.save)&&!S.introOff&&!RM) introZeigen(()=>animCheck(true)); else animCheck(true);
 }
 /* Web-App: Offline-Speicher anmelden (nur auf der eigenen Seite, nicht eingebettet). Neue Version: Hinweis zum Neuladen, damit kein Kampf abbricht. */
 if('serviceWorker' in navigator&&window.top===window&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)){
