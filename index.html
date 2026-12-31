@@ -204,6 +204,26 @@ nav button{position:relative}
 .flag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);font:800 10.5px/1 var(--body);padding:3px 7px;border-radius:99px;background:var(--bein);color:var(--tinte);white-space:nowrap;letter-spacing:.04em;text-transform:uppercase;z-index:3}
 .flag.up{background:var(--glutstein)}
 .flag.off{background:var(--tuch-tief);color:var(--nebel);box-shadow:inset 0 0 0 1px var(--linie)}
+/* Deck bauen per Ziehen */
+#view .tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.drag-ghost{position:fixed;z-index:200;pointer-events:none;transform:scale(1.08) rotate(-2deg);filter:drop-shadow(0 12px 18px rgba(0,0,0,.6));transition:transform .12s}
+.drag-ghost.shake{animation:drShake .36s}
+@keyframes drShake{20%,60%{transform:scale(1.08) translateX(-8px)}40%,80%{transform:scale(1.08) translateX(8px)}}
+.tile.drag-src{opacity:.35}
+body.dragging{cursor:grabbing}
+#deckrow.drop-zone{outline:2px dashed rgba(232,144,47,.6);outline-offset:6px;border-radius:10px}
+#deckrow.drop-on{outline-color:var(--glut,#e8902f);background:rgba(232,144,47,.08)}
+#deckrow .tile.drop-on{outline:3px solid var(--glut,#e8902f);outline-offset:3px;border-radius:9px}
+#coll.drop-on{outline:2px dashed rgba(232,144,47,.6);outline-offset:4px;border-radius:10px}
+.tile.fit .card{box-shadow:0 0 0 2px #7fd7a0,0 0 12px rgba(127,215,160,.5)}
+.flag.fit{background:#7fd7a0;color:#0f2618}
+.tile.lend{opacity:.92}
+.deckfor{border:1.5px solid var(--glut,#e8902f);border-radius:12px;padding:7px 12px;background:rgba(232,144,47,.07);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.deckfor p{margin:0}.deckfor b{font:700 17px/1.2 var(--display);color:var(--bein)}
+.deckfor ul{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;padding:0;list-style:none;font-size:14px}
+.deckfor li.ok{color:#9fe0b4}.deckfor li.no{color:#ffb39a}
+.deckgo{position:sticky;bottom:8px;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:fit-content;max-width:100%;margin:12px 0 0 auto;padding:6px;border-radius:14px;background:rgba(18,13,10,.94);border:1.5px solid var(--linie);box-shadow:0 6px 18px rgba(0,0,0,.55);flex-shrink:0}
+.dg-why{max-width:320px;padding:0 6px;color:#ffb39a;font-size:13.5px;line-height:1.25}
 .empty-slot{aspect-ratio:5/7;border:1.5px dashed var(--linie);border-radius:8px;display:grid;place-items:center;color:var(--nebel);font-size:13px;background:rgba(0,0,0,.2)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:8px 12px;border-radius:99px;border:1.5px solid var(--linie);font:700 14px/1 var(--body);color:var(--nebel);display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.3)}
@@ -3334,6 +3354,7 @@ function render(){
     const dot=(b.dataset.tab==='event'&&evDot())||(b.dataset.tab==='shop'&&(achOpen()||S.chests.length))||(b.dataset.tab==='album'&&albumOpen())||(b.dataset.tab==='deck'&&deckRoom([],[])>0); b.querySelector('.dot')?.remove(); if(dot) b.insertAdjacentHTML('beforeend','<i class="dot" aria-label="neu"></i>');
   });
   if(tab==='turm'&&!turmOpen()) tab='map';
+  if(tab!=='deck') deckFor=null;
   $('#view').className=tab==='map'||tab==='event'||tab==='turm'?'mapmode':''; THUMB=tab==='deck'||tab==='album'||tab==='shop'; $('#view').innerHTML=({map:viewMap,event:viewEvent,turm:viewTurm,deck:viewDeck,album:viewAlbum,arena:viewArena,shop:viewShop})[tab]();
   THUMB=false; watchCards();
   setTimeout(storyCheck,0); setTimeout(saveReminder,50);
@@ -3394,11 +3415,12 @@ function viewMap(){
   h+=`<button class="link" data-act="replayStory" data-id="${a}">Geschichte ansehen</button><div class="facts"><div><b>${total}/${STAGES.length*3}</b><span>Sterne</span></div><div><b>${BASE.filter(c=>S.cards[c.id]).length}</b><span>Karten</span></div><div><b>${Object.keys(S.hstars).length}</b><span>heroisch</span></div></div></section>${turmOpen()?`<section class="panelbox turmbox"><img src="bilder/spiegelturm.jpg" alt=""><div><p class="eyebrow">Neu · Spiegelturm</p><h3>${turm().done?'Spitze erobert':`Stockwerk ${turm().fl}/${TURM_N}`}</h3><button class="btn primary block" data-act="turmOpen">Zum Spiegelturm</button></div></section>`:areaKnown(6)?`<section class="panelbox turmbox locked"><img src="bilder/spiegelturm.jpg" alt=""><div><p class="eyebrow">Spiegelturm</p><p class="muted">Öffnet sich, wenn Folge 2 geschafft ist.</p></div></section>`:''}${tasksHTML()}</aside></div>`;
   return h;
 }
-function tile(id,inRow){
+function tile(id,inRow,fit){
   const o=S.cards[id];
   if(!o) return `<div class="tile"><span class="back" aria-label="Noch nicht gefunden"></span><span class="q" aria-hidden="true">?</span></div>`;
   const flag=S.skinNew&&S.skinNew[id]?'<span class="flag sk">✦ Neues Sondermotiv</span>':canUp(id)?'<span class="flag up">aufwertbar</span>':!inRow&&deck().includes(id)?'<span class="flag">im Deck</span>':'';
-  return `<button class="tile" data-act="card" data-id="${id}" aria-label="${CARD[id].n}">${cardHTML({id,lvl:o.lvl,star:o.star})}${flag}</button>`;
+  const fl=flag||(fit?'<span class="flag fit">passt</span>':'');
+  return `<button class="tile${fit?' fit':''}" data-act="card" data-id="${id}" ${inRow?'data-in="1"':''} aria-label="${CARD[id].n}">${cardHTML({id,lvl:o.lvl,star:o.star})}${fl}</button>`;
 }
 function itemsPanel(){
   return `<section class="panelbox"><div class="sec-h"><h2>Gegenstände</h2><span class="count">zum Leveln</span></div>
@@ -3412,17 +3434,89 @@ function filterHTML(){
 /* Stärke zum Sortieren: Angriff + Leben + Wert der freigeschalteten Fähigkeiten. Tanks stehen so genauso weit vorne wie Angreifer. */
 const KW_VAL={flug:110,durchbruch:50,einschlag:45,schild:70,heilung:45,segen:60,wut:50,rache:35,anfuehrer:60};
 function power(id){ const o=S.cards[id], st=stats(id,o.lvl,o.star), k=kwOf(id,o.star); return st.a+st.h+Object.entries(k).reduce((x,[kk,v])=>x+KW_VAL[kk]*(KW[kk].v?v:1),0)*mult(o.star,o.lvl,CARD[id].r); }
+/* Deck für ein bestimmtes Gefecht: aus dem Gefechtsfenster geöffnet. Zeigt Bedingungen, Leihkarten und „Ins Gefecht“. */
+let deckFor=null;
+function deckForConds(){ const c=deckFor; return c&&c.mode==='kampagne'?stageCond(c.stage,c.hero):[]; }
+function condState(c,dk,lend){
+  if(c.t==='card') return dk.includes(c.id)?['ok','']:lend.includes(c.id)?['ok','geliehen']:['no',''];
+  if(c.t==='cat'||c.t==='set'){ const own=dk.filter(id=>condMatch(c,id)).length, l=lend.filter(id=>condMatch(c,id)).length; return own>=c.n?['ok',`${own}/${c.n}`]:own+l>=c.n?['ok',`${own}/${c.n}, ${l} geliehen`]:['no',`${own}/${c.n}`]; }
+  if(c.t==='max') return dk.length+lend.length<=c.n?['ok','']:['no',''];
+  if(c.t==='nor') return dk.concat(lend).some(id=>CARD[id].r>=c.r)?['no','']:['ok',''];
+  return ['ok',''];
+}
 function viewDeck(){
-  const dk=deck().slice().sort((a,b)=>power(b)-power(a));
-  let h=`<section><div class="chips">${[0,1,2].map(i=>`<button class="chip" data-act="deckSlot" data-id="${i}" aria-pressed="${S.di===i}">Deck ${i+1}</button>`).join('')}</div>
-  <div class="sec-h"><h2>Deck ${S.di+1}</h2><span class="count">${dk.length}/${DECK_MAX} Karten</span></div>${(()=>{ const n=rarCounts(dk); return `<div class="rarbar">${RAR_CAP.map(([r,m],k)=>`<span class="${n[k]>m?'over':n[k]===m?'full':''}">${['Diamant','Gold &amp; Diamant','ab Silber'][k]} ${n[k]}/${m}</span>`).join('')}${rarOk(dk)?'':'<button class="btn" data-act="autoFitDeck">Anpassen</button>'}</div>`; })()}
-  <p class="muted">${DECK_MIN} bis ${DECK_MAX} Karten, jede nur einmal. Drei starten auf dem Feld, der Rest liegt gemischt im Ziehstapel. Tippe eine Karte an, um sie zu leveln oder zu verbessern.</p><div class="grid g4">`;
-  for(let i=0;i<DECK_MAX;i++) h+= dk[i] ? tile(dk[i],true) : `<div class="empty-slot">frei</div>`;
+  const dk=deck().slice().sort((a,b)=>power(b)-power(a)), cs=deckForConds(), res=deckFor?condCheck(cs,dk):{lend:[],block:[]}, cap=deckFor?deckCap(cs):DECK_MAX, all=dk.concat(res.lend);
+  const fitC=cs.filter(c=>c.t==='cat'||c.t==='set'), fits=id=>!dk.includes(id)&&fitC.some(c=>condMatch(c,id));
+  let h='';
+  if(deckFor) h+=`<section class="deckfor"><p><span class="eyebrow">Deck für</span> <b>${esc(deckFor.title||'')}</b></p>${cs.length?`<ul>${cs.map(c=>{ const [st,tx]=condState(c,dk,res.lend); return `<li class="${st}">${st==='ok'?'✓':'✗'} ${condText(c)}${tx?` <span class="muted">(${tx})</span>`:''}</li>`; }).join('')}</ul>`:'<p class="muted">Keine Bedingungen. Bau dein Deck, wie du willst.</p>'}</section>`;
+  h+=`<section><div class="chips">${[0,1,2].map(i=>`<button class="chip" data-act="deckSlot" data-id="${i}" aria-pressed="${S.di===i}">Deck ${i+1}</button>`).join('')}</div>
+  <div class="sec-h"><h2>Deck ${S.di+1}</h2><span class="count">${all.length}/${cap} Karten${res.lend.length?`, davon ${res.lend.length} geliehen`:''}</span></div>${(()=>{ const n=rarCounts(all); return `<div class="rarbar">${RAR_CAP.map(([r,m],k)=>`<span class="${n[k]>m?'over':n[k]===m?'full':''}">${['Diamant','Gold &amp; Diamant','ab Silber'][k]} ${n[k]}/${m}</span>`).join('')}${rarOk(dk)?'':'<button class="btn" data-act="autoFitDeck">Anpassen</button>'}</div>`; })()}
+  <p class="muted">${DECK_MIN} bis ${DECK_MAX} Karten, jede nur einmal. Drei starten auf dem Feld, der Rest liegt gemischt im Ziehstapel. Tippe eine Karte an, um sie zu leveln. Halte eine Karte kurz fest, um sie ins Deck, heraus oder auf eine Deckkarte zum Tauschen zu ziehen.</p><div class="grid g4" id="deckrow">`;
+  for(let i=0;i<Math.max(cap,all.length);i++){
+    if(dk[i]) h+=tile(dk[i],true);
+    else if(i<all.length){ const o=lendObjs([all[i]])[0]; h+=`<div class="tile lend" title="Wird für dieses Gefecht geliehen">${cardHTML(o)}</div>`; }
+    else h+=`<div class="empty-slot">frei</div>`;
+  }
   h+=`</div>${dk.length?`<p class="flabel">Setbonus</p>${bonusHTML(dk)}`:''}</section>
-  <section><div class="sec-h"><h2>Sammlung</h2><span class="count">${BASE.filter(c=>S.cards[c.id]).length}/${BASE.length} Karten · stärkste zuerst</span></div>${filterHTML()}
-  <div class="grid g3">${BASE.filter(c=>S.cards[c.id]&&(fCat==='alle'||c.cat===fCat)&&(fSet==='alle'||c.set===fSet)).sort((a,b)=>power(b.id)-power(a.id)).map(c=>tile(c.id)).join('')||'<p class="muted">Keine Karten in diesem Filter.</p>'}</div></section>${itemsPanel()}`;
+  <section id="coll"><div class="sec-h"><h2>Sammlung</h2><span class="count">${BASE.filter(c=>S.cards[c.id]).length}/${BASE.length} Karten · stärkste zuerst</span></div>${filterHTML()}
+  <div class="grid g3">${BASE.filter(c=>S.cards[c.id]&&(fCat==='alle'||c.cat===fCat)&&(fSet==='alle'||c.set===fSet)).sort((a,b)=>(fits(b.id)-fits(a.id))||power(b.id)-power(a.id)).map(c=>tile(c.id,false,fits(c.id))).join('')||'<p class="muted">Keine Karten in diesem Filter.</p>'}</div></section>${itemsPanel()}`;
+  if(deckFor){ const ok=!res.block.length&&dk.length>=DECK_MIN;
+    h+=`<div class="deckgo">${ok?'':`<span class="dg-why">${esc(res.block[0]||`Mindestens ${DECK_MIN} Karten nötig.`)}</span>`}<button class="btn" data-act="deckBack">Zurück</button><button class="btn primary" data-act="deckGo" ${ok?'':'disabled'}>Ins Gefecht</button></div>`; }
   return h;
 }
+/* ====== Karten ziehen: Finger kurz halten, dann ins Deck, heraus oder auf eine Deckkarte (tauschen) ====== */
+let DR=null, drSuppress=0;
+function drTarget(x,y){
+  const el=document.elementFromPoint(x,y); if(!el) return null;
+  const t=el.closest('#deckrow .tile[data-in]'); if(t) return {k:'swap',el:t,id:t.dataset.id};
+  if(el.closest('#deckrow')) return {k:'deck',el:$('#deckrow')};
+  if(el.closest('#coll')||el.closest('.deckgo')==null&&!el.closest('#deckrow')&&el.closest('#view')) return {k:'out',el:$('#coll')};
+  return null;
+}
+function drMark(t){ document.querySelectorAll('.drop-on').forEach(e=>e.classList.remove('drop-on')); if(t&&t.el) t.el.classList.add('drop-on'); }
+function drStart(){
+  const src=DR.el, r=src.getBoundingClientRect(), g=src.cloneNode(true);
+  g.classList.add('drag-ghost'); g.removeAttribute('data-act'); g.style.width=r.width+'px'; g.style.left=r.left+'px'; g.style.top=r.top+'px';
+  document.body.appendChild(g); DR.g=g; DR.dx=DR.x0-r.left; DR.dy=DR.y0-r.top; DR.on=true; src.classList.add('drag-src');
+  DR.sc=drScroller(); DR.x=DR.x0; DR.y=DR.y0; requestAnimationFrame(drAuto);
+  document.body.classList.add('dragging'); $('#deckrow')&&$('#deckrow').classList.add('drop-zone'); if(navigator.vibrate) navigator.vibrate(12); sfx('place');
+}
+function drScroller(){ let e=$('#view'); while(e&&e!==document.body){ const o=getComputedStyle(e).overflowY; if((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight) return e; e=e.parentElement; } return document.scrollingElement; }
+function drAuto(){ if(!DR||!DR.on) return; const sc=DR.sc, r=sc===document.scrollingElement?{top:0,bottom:innerHeight}:sc.getBoundingClientRect(), y=DR.y, edge=44;
+  const v=y<r.top+edge?-(r.top+edge-y)/5:y>r.bottom-edge?(y-(r.bottom-edge))/5:0; if(v){ sc.scrollTop+=v; drMove(DR.x,DR.y,1); } requestAnimationFrame(drAuto); }
+function drMove(x,y,auto){ if(!DR||!DR.on) return; DR.x=x; DR.y=y; DR.g.style.left=(x-DR.dx)+'px'; DR.g.style.top=(y-DR.dy)+'px'; const t=drTarget(x,y); DR.t=(t&&((DR.inD&&t.k==='out')||(!DR.inD&&t.k!=='out')))?t:null; drMark(DR.t); }
+function drEnd(){
+  if(!DR) return; clearTimeout(DR.tm); const d=DR; DR=null;
+  document.body.classList.remove('dragging'); drMark(null); const z=$('#deckrow'); z&&z.classList.remove('drop-zone');
+  if(!d.on) return;
+  drSuppress=Date.now();
+  const back=msg=>{ if(msg) toast(msg); d.g.classList.add('shake'); setTimeout(()=>{ d.g.remove(); d.el.classList.remove('drag-src'); },380); };
+  const t=d.t, dk=deck(), id=d.id;
+  if(!t) return back();
+  let nd=null;
+  if(d.inD&&t.k==='out'){ if(dk.length<=DECK_MIN) return back(`Ein Deck braucht mindestens ${DECK_MIN} Karten.`); nd=dk.filter(x=>x!==id); }
+  else if(!d.inD&&t.k==='swap'){ nd=dk.map(x=>x===t.id?id:x); if(!rarOk(nd)) return back(rarMsg(nd)); }
+  else if(!d.inD&&t.k==='deck'){ if(dk.length>=DECK_MAX) return back('Das Deck ist voll. Zieh die Karte auf eine Deckkarte, um zu tauschen.'); nd=dk.concat(id); if(!rarOk(nd)) return back(rarMsg(nd)); }
+  if(!nd) return back();
+  d.g.remove(); S.decks[S.di]=nd; persist(); sfx('place'); render();
+  toast(t.k==='swap'?`${CARD[id].n} ersetzt ${CARD[t.id].n}.`:t.k==='out'?`${CARD[id].n} aus dem Deck genommen.`:`${CARD[id].n} ist jetzt im Deck.`);
+}
+function rarMsg(ids){ const n=rarCounts(ids); return n[0]>RAR_CAP[0][1]?'Nur 1 Diamant pro Deck.':n[1]>RAR_CAP[1][1]?'Höchstens 3 Gold- und Diamantkarten pro Deck.':'Höchstens 6 Karten ab Silber pro Deck.'; }
+document.addEventListener('pointerdown',e=>{
+  if(tab!=='deck'||e.button>0) return; const el=e.target.closest('#view .tile[data-id]'); if(!el||el.classList.contains('lend')) return;
+  DR={el,id:el.dataset.id,inD:!!el.dataset.in,x0:e.clientX,y0:e.clientY,on:false,mouse:e.pointerType==='mouse'};
+  if(!DR.mouse) DR.tm=setTimeout(()=>{ if(DR&&!DR.on) drStart(); },260);
+});
+document.addEventListener('pointermove',e=>{ if(!DR) return; const dist=Math.hypot(e.clientX-DR.x0,e.clientY-DR.y0);
+  if(!DR.on){ if(DR.mouse&&dist>6) drStart(); else if(!DR.mouse&&dist>10){ clearTimeout(DR.tm); DR=null; return; } }
+  if(DR&&DR.on) drMove(e.clientX,e.clientY); });
+document.addEventListener('pointerup',drEnd); document.addEventListener('pointercancel',e=>{ if(DR&&DR.on) return; if(DR){ clearTimeout(DR.tm); DR=null; } });
+/* Während des Ziehens nicht scrollen (iPad). */
+document.addEventListener('touchmove',e=>{ if(DR&&DR.on){ e.preventDefault(); const t=e.touches[0]; drMove(t.clientX,t.clientY); } },{passive:false});
+document.addEventListener('touchend',()=>{ if(DR&&DR.on) drEnd(); });
+/* Nach dem Ziehen nicht noch die Karte öffnen. */
+document.addEventListener('click',e=>{ if(Date.now()-drSuppress<400){ e.stopPropagation(); e.preventDefault(); } },true);
+document.addEventListener('contextmenu',e=>{ if(tab==='deck'&&e.target.closest('#view .tile')) e.preventDefault(); });
 let albumOpenSets=null;
 function viewAlbum(){
   if(!albumOpenSets) albumOpenSets=new Set(knownSets().filter(x=>allOf(x)&&!S.album[x]));
@@ -3831,7 +3925,7 @@ function startDuel(seed){ const r=S.table.rivals.find(x=>x.s===seed)||byDist()[0
 function stageDialog(st,hero){
   const lines=DLG[st.id]||[];
   openSheet(`<p class="eyebrow">${AREAS[st.area].n} · Gefecht ${st.i+1}${hero?' · Heroisch':''}</p><h2>${st.n}</h2><div class="dlg">${lines.map(([w,t])=>w==='g'?`<div class="line">${foeAv(st)}<div class="bubble"><b>${st.n}</b>${kb(t)}</div></div>`:`<div class="line p"><div class="bubble"><b>${esc(S.name)}</b>${kb(t)}</div>${heroImg(S.hero)}</div>`).join('')}</div>
-  <div class="row-btns"><button class="btn" data-act="close">Zurück</button><button class="btn primary" data-act="fightGo" data-id="${st.id}${hero?'h':''}">Kampf beginnen</button></div>`);
+  <div class="row-btns"><button class="btn" data-act="close">Zurück</button><button class="btn" data-act="deckForStage" data-id="${st.id}${hero?'h':''}">Deck anpassen</button><button class="btn primary" data-act="fightGo" data-id="${st.id}${hero?'h':''}">Kampf beginnen</button></div>`);
 }
 function startStage(id,hero){ const st=STAGES.find(s=>s.id===id); if(!st||!isOpen(st)) return; if(deck().length<DECK_MIN){ startBattle({}); return; } stageDialog(st,hero); }
 function finish(){
@@ -3912,7 +4006,7 @@ const ACT={
   seqNext(){ seqNext(); }, seqSkip(){ seqEnd(); },
   replaySeq(id){ playSeq(id); }, replayStory(id){ const a=+id; if(SQ||!areaKnown(a)) return; playChain(areaStory(a)); },
   fightHero(id){ startStage(+id,true); },
-  fightGo(id){ const hero=String(id).endsWith('h'), st=STAGES.find(s=>s.id===parseInt(id)); const go=()=>startBattle({mode:'kampagne',stage:st,hero,title:`${st.n}${hero?' · Heroisch':''}`,opp:st.n}); if(st.boss&&deck().length>=DECK_MIN){ closeSheet(); bossIntro(st,hero,go); } else go(); },
+  fightGo(id,el,small){ const hero=String(id).endsWith('h'), st=STAGES.find(s=>s.id===parseInt(id)); const go=()=>startBattle({mode:'kampagne',stage:st,hero,title:`${st.n}${hero?' · Heroisch':''}`,opp:st.n,okSmall:small?1:0}); if(st.boss&&deck().length>=DECK_MIN){ closeSheet(); bossIntro(st,hero,go); } else go(); },
   bossSkip(){ if(BI) BI.done(); },
   rival(id){ sfx('tap'); sheetRival(+id); },
   duel(id){ startDuel(+id); },
@@ -3947,7 +4041,10 @@ const ACT={
   fightSmall(){ const c=pendingFight; if(!c) return; pendingFight=null; c.okSmall=1; startBattle(c); },
   fillDeck(){ const c=pendingFight, cs=c&&c.mode==='kampagne'?stageCond(c.stage,c.hero):[]; autoFit(cs); render(); if(c){ pendingFight=null; c.okSmall=1; startBattle(c); } },
   autoFitDeck(){ autoFit([]); render(); sfx('place'); },
-  toDeck(){ closeSheet(); tab='deck'; render(); },
+  toDeck(){ deckFor=pendingFight||null; pendingFight=null; closeSheet(); tab='deck'; render(); window.scrollTo(0,0); },
+  deckForStage(id){ const hero=String(id).endsWith('h'), st=STAGES.find(s=>s.id===parseInt(id)); deckFor={mode:'kampagne',stage:st,hero,title:`${st.n}${hero?' · Heroisch':''}`,opp:st.n}; closeSheet(); tab='deck'; render(); },
+  deckBack(){ const c=deckFor; deckFor=null; tab=c&&c.mode==='event'?'event':c&&c.mode==='turm'?'turm':'map'; render(); if(c&&c.mode==='kampagne') stageDialog(c.stage,c.hero); },
+  deckGo(){ const c=deckFor; if(!c) return; deckFor=null; c.okSmall=1; if(c.mode==='kampagne'){ tab='map'; render(); ACT.fightGo(c.stage.id+(c.hero?'h':''),null,1); } else { tab=c.mode==='event'?'event':c.mode==='turm'?'turm':'arena'; render(); startBattle(c); } },
   animSel(x){ const [id,v]=x.split(':'); if(!animOk(id)) return; if(+v){ delete S.animOff[id]; S.skinOn[id]=ANIM[id]; } else S.animOff[id]=1; persist(); render(); sheetCard(id); },
   holoSel(x){ const [id,v]=x.split(':'); if(!(S.holo||{})[id]) return; if(+v) delete S.holoOff[id]; else S.holoOff[id]=1; persist(); render(); sheetCard(id); },
   skinSel(x){ const [id,v]=x.split(':'), n=+v; if(n&&!ownSkins(id).includes(n)) return; S.skinOn[id]=n; persist(); render(); sheetCard(id); },
