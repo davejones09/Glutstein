@@ -204,6 +204,26 @@ nav button{position:relative}
 .flag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);font:800 10.5px/1 var(--body);padding:3px 7px;border-radius:99px;background:var(--bein);color:var(--tinte);white-space:nowrap;letter-spacing:.04em;text-transform:uppercase;z-index:3}
 .flag.up{background:var(--glutstein)}
 .flag.off{background:var(--tuch-tief);color:var(--nebel);box-shadow:inset 0 0 0 1px var(--linie)}
+/* Deck bauen per Ziehen */
+#view .tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.drag-ghost{position:fixed;z-index:200;pointer-events:none;transform:scale(1.08) rotate(-2deg);filter:drop-shadow(0 12px 18px rgba(0,0,0,.6));transition:transform .12s}
+.drag-ghost.shake{animation:drShake .36s}
+@keyframes drShake{20%,60%{transform:scale(1.08) translateX(-8px)}40%,80%{transform:scale(1.08) translateX(8px)}}
+.tile.drag-src{opacity:.35}
+body.dragging{cursor:grabbing}
+#deckrow.drop-zone{outline:2px dashed rgba(232,144,47,.6);outline-offset:6px;border-radius:10px}
+#deckrow.drop-on{outline-color:var(--glut,#e8902f);background:rgba(232,144,47,.08)}
+#deckrow .tile.drop-on{outline:3px solid var(--glut,#e8902f);outline-offset:3px;border-radius:9px}
+#coll.drop-on{outline:2px dashed rgba(232,144,47,.6);outline-offset:4px;border-radius:10px}
+.tile.fit .card{box-shadow:0 0 0 2px #7fd7a0,0 0 12px rgba(127,215,160,.5)}
+.flag.fit{background:#7fd7a0;color:#0f2618}
+.tile.lend{opacity:.92}
+.deckfor{border:1.5px solid var(--glut,#e8902f);border-radius:12px;padding:7px 12px;background:rgba(232,144,47,.07);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.deckfor p{margin:0}.deckfor b{font:700 17px/1.2 var(--display);color:var(--bein)}
+.deckfor ul{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;padding:0;list-style:none;font-size:14px}
+.deckfor li.ok{color:#9fe0b4}.deckfor li.no{color:#ffb39a}
+.deckgo{position:sticky;bottom:8px;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:fit-content;max-width:100%;margin:12px 0 0 auto;padding:6px;border-radius:14px;background:rgba(18,13,10,.94);border:1.5px solid var(--linie);box-shadow:0 6px 18px rgba(0,0,0,.55);flex-shrink:0}
+.dg-why{max-width:320px;padding:0 6px;color:#ffb39a;font-size:13.5px;line-height:1.25}
 .empty-slot{aspect-ratio:5/7;border:1.5px dashed var(--linie);border-radius:8px;display:grid;place-items:center;color:var(--nebel);font-size:13px;background:rgba(0,0,0,.2)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:8px 12px;border-radius:99px;border:1.5px solid var(--linie);font:700 14px/1 var(--body);color:var(--nebel);display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.3)}
